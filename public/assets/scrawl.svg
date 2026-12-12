@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <defs>
+    <clipPath id="scrawl-sweater-clip">
+      <path d="M 114 172 C 102 184, 96 210, 96 232 C 96 244, 112 246, 120 238 L 122 252 C 142 258, 182 258, 204 252 L 206 236 C 216 244, 228 240, 226 226 C 224 204, 218 182, 204 172 C 186 164, 134 164, 114 172 Z" />
+    </clipPath>
+    <clipPath id="scrawl-tail-clip">
+      <path d="M 116 226 C 84 228, 52 208, 46 178 C 42 158, 56 140, 74 146 C 68 158, 72 174, 82 184 C 94 196, 112 198, 124 196 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- FLUFFY INK-SPLATTERED TAIL -->
+  <g id="scrawl-tail">
+    <path d="M 116 226 C 84 228, 52 208, 46 178 C 42 158, 56 140, 74 146 C 68 158, 72 174, 82 184 C 94 196, 112 198, 124 196 Z"
+          fill="#ede6d6" />
+    <g clip-path="url(#scrawl-tail-clip)">
+      <!-- Cream tail shadow -->
+      <path d="M 44 196 C 68 216, 98 220, 126 210 L 126 236 L 44 236 Z" fill="#d4cab6" />
+      <!-- Ink-dipped jagged charcoal tip -->
+      <path d="M 40 138 L 84 138 L 80 176 L 68 170 L 62 184 L 52 176 L 42 186 Z" fill="#2b2633" />
+      <!-- Ink splatters on cream part -->
+      <circle cx="72" cy="196" r="4.5" fill="#2b2633" />
+      <circle cx="86" cy="208" r="3" fill="#2b2633" />
+      <circle cx="62" cy="188" r="2.5" fill="#2b2633" />
+    </g>
+    <path d="M 116 226 C 84 228, 52 208, 46 178 C 42 158, 56 140, 74 146 C 68 158, 72 174, 82 184 C 94 196, 112 198, 124 196 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Floating ink droplets near tail tip -->
+    <circle cx="44" cy="134" r="4" fill="#2b2633" stroke="#1a1620" stroke-width="2" />
+    <circle cx="58" cy="126" r="2.5" fill="#2b2633" />
+    <circle cx="38" cy="149" r="2.2" fill="#2b2633" />
+  </g>
+
+  <!-- LEGS & FEET (resting at y=275) -->
+  <g id="scrawl-feet">
+    <!-- Left leg & foot -->
+    <path d="M 134 248 L 132 266 C 122 267, 118 275, 130 275 L 152 275 C 158 275, 158 268, 152 265 L 150 248 Z"
+          fill="#2f2b36" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="133" y1="274" x2="133" y2="269" stroke="#1a1620" stroke-width="3.2" stroke-linecap="round" />
+    <line x1="142" y1="274" x2="142" y2="269" stroke="#1a1620" stroke-width="3.2" stroke-linecap="round" />
+
+    <!-- Right leg & foot -->
+    <path d="M 176 248 L 176 266 C 170 268, 170 275, 178 275 L 202 275 C 212 275, 210 266, 198 265 L 194 248 Z"
+          fill="#2f2b36" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="186" y1="274" x2="186" y2="269" stroke="#1a1620" stroke-width="3.2" stroke-linecap="round" />
+    <line x1="195" y1="274" x2="195" y2="269" stroke="#1a1620" stroke-width="3.2" stroke-linecap="round" />
+  </g>
+
+  <!-- PEEKING POSSUM PAWS UNDER SLEEVES -->
+  <g id="scrawl-paws">
+    <ellipse cx="106" cy="242" rx="9" ry="7" fill="#ede6d6" stroke="#1a1620" stroke-width="5.5" />
+    <ellipse cx="216" cy="238" rx="9" ry="7" fill="#ede6d6" stroke="#1a1620" stroke-width="5.5" />
+  </g>
+
+  <!-- OVERSIZED FADED BURGUNDY & CHARCOAL STRIPED KNIT SWEATER -->
+  <g id="scrawl-sweater">
+    <path d="M 114 172 C 102 184, 96 210, 96 232 C 96 244, 112 246, 120 238 L 122 252 C 142 258, 182 258, 204 252 L 206 236 C 216 244, 228 240, 226 226 C 224 204, 218 182, 204 172 C 186 164, 134 164, 114 172 Z"
+          fill="#7c3242" />
+    <g clip-path="url(#scrawl-sweater-clip)">
+      <!-- Charcoal horizontal stripes -->
+      <rect x="90" y="182" width="144" height="14" fill="#3a3542" />
+      <rect x="90" y="210" width="144" height="14" fill="#3a3542" />
+      <rect x="90" y="238" width="144" height="16" fill="#3a3542" />
+      <!-- Ribbed bottom hem -->
+      <rect x="116" y="246" width="96" height="14" fill="#5e2432" />
+      <!-- Cel-shading shadow on left side and under collar -->
+      <path d="M 92 164 L 132 164 C 126 196, 128 232, 146 258 L 92 258 Z" fill="#1a1620" opacity="0.24" />
+      <ellipse cx="162" cy="176" rx="46" ry="12" fill="#1a1620" opacity="0.22" />
+      <!-- Subtle knit rib vertical stitches on hem -->
+      <line x1="136" y1="248" x2="136" y2="257" stroke="#3d1721" stroke-width="2.5" />
+      <line x1="152" y1="249" x2="152" y2="258" stroke="#3d1721" stroke-width="2.5" />
+      <line x1="168" y1="249" x2="168" y2="258" stroke="#3d1721" stroke-width="2.5" />
+      <line x1="184" y1="248" x2="184" y2="257" stroke="#3d1721" stroke-width="2.5" />
+    </g>
+    <!-- Sweater outline & sleeve crease lines -->
+    <path d="M 114 172 C 102 184, 96 210, 96 232 C 96 244, 112 246, 120 238 L 122 252 C 142 258, 182 258, 204 252 L 206 236 C 216 244, 228 240, 226 226 C 224 204, 218 182, 204 172 C 186 164, 134 164, 114 172 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 122 204 L 120 238" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+    <path d="M 202 202 L 206 236" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+
+    <!-- Chunky ribbed collar -->
+    <path d="M 124 168 C 140 180, 184 180, 198 168 C 202 176, 198 186, 190 188 C 172 194, 148 194, 132 188 C 122 185, 120 176, 124 168 Z"
+          fill="#632635" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- ROUND POSSUM EARS (behind head) -->
+  <g id="scrawl-ears">
+    <!-- Left ear with punk notch -->
+    <path d="M 124 94 C 106 86, 98 68, 108 58 C 118 48, 136 58, 144 74 Z"
+          fill="#2f2b36" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 122 86 C 112 80, 110 70, 115 65 C 120 60, 130 66, 134 76 Z" fill="#ede6d6" />
+    <!-- Right ear -->
+    <path d="M 198 92 C 216 84, 224 66, 214 56 C 204 46, 186 56, 178 72 Z"
+          fill="#2f2b36" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 198 84 C 208 78, 210 68, 205 63 C 200 58, 190 64, 186 74 Z" fill="#ede6d6" />
+  </g>
+
+  <!-- SCRUFFY CROW-POSSUM HEAD -->
+  <g id="scrawl-head">
+    <!-- Base charcoal head with scruffy cheek tufts -->
+    <path d="M 114 114 C 112 82, 136 66, 164 66 C 192 66, 214 82, 214 114 L 222 122 L 213 130 L 219 140 L 207 148 C 200 166, 182 174, 162 174 C 140 174, 122 164, 114 148 L 103 140 L 110 130 L 102 122 Z"
+          fill="#2f2b36" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Newsprint-cream possum face mask -->
+    <path d="M 120 126 C 120 104, 144 96, 164 110 C 184 96, 208 104, 208 128 C 208 152, 188 168, 164 168 C 140 168, 120 152, 120 126 Z"
+          fill="#ede6d6" stroke="#1a1620" stroke-width="5" stroke-linejoin="round" />
+    <!-- Soft cel-shadow crescent on lower-left face mask -->
+    <path d="M 124 138 C 134 158, 164 166, 194 156 C 178 168, 146 168, 130 154 C 126 150, 124 144, 124 138 Z"
+          fill="#d4cab6" />
+
+    <!-- MESSY EMO HEAD TUFT / BANGS -->
+    <path d="M 114 102 C 116 74, 138 56, 164 56 C 170 44, 184 42, 192 46 C 184 52, 182 58, 184 62 C 198 66, 212 80, 214 102 C 202 92, 194 88, 186 86 L 194 102 C 182 96, 174 92, 166 90 L 172 114 C 158 104, 150 98, 142 96 L 146 112 C 134 106, 124 102, 114 102 Z"
+          fill="#2f2b36" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Specular sheen on emo bangs -->
+    <path d="M 146 70 C 158 66, 172 68, 180 74" fill="none" stroke="#5a5369" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="186" cy="79" r="2.8" fill="#776e8a" />
+
+    <!-- BIG EXPRESSIVE EYES (facing slightly right) -->
+    <!-- Left eye -->
+    <g>
+      <ellipse cx="144" cy="128" rx="12.5" ry="14" fill="#16121c" stroke="#1a1620" stroke-width="3.5" />
+      <path d="M 137 134 C 141 140, 149 140, 152 134 C 147 136, 141 136, 137 134 Z" fill="#c79e63" />
+      <circle cx="148" cy="124" r="4.5" fill="#ffffff" />
+      <circle cx="140" cy="132" r="2" fill="#ffffff" />
+      <!-- Slightly unimpressed/cool upper brow lid -->
+      <path d="M 129 119 L 159 123" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Right eye -->
+    <g>
+      <ellipse cx="190" cy="126" rx="12" ry="13.5" fill="#16121c" stroke="#1a1620" stroke-width="3.5" />
+      <path d="M 183 132 C 187 138, 194 138, 197 132 C 193 134, 187 134, 183 132 Z" fill="#c79e63" />
+      <circle cx="193" cy="122" r="4.3" fill="#ffffff" />
+      <circle cx="186" cy="130" r="1.9" fill="#ffffff" />
+      <path d="M 176 121 L 204 117" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+    </g>
+
+    <!-- TINY SHARP BEAK-SNOUT WITH DEADPAN SMIRK -->
+    <g id="scrawl-beak">
+      <path d="M 162 138 C 168 134, 182 134, 190 142 C 182 150, 168 152, 160 146 Z"
+            fill="#474152" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- Beak highlight -->
+      <path d="M 168 139 L 179 140" fill="none" stroke="#756d85" stroke-width="2.5" stroke-linecap="round" />
+      <!-- Deadpan smirk line extending slightly right -->
+      <path d="M 160 152 C 170 154, 182 153, 188 148" fill="none" stroke="#1a1620" stroke-width="4.5" stroke-linecap="round" />
+    </g>
+  </g>
+</svg>

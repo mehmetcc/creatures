@@ -1,7 +1,9 @@
 import type {
   Critter,
   GameState,
+  ItemCategory,
   MinigameId,
+  PaintBrushId,
   RoomId,
   SpeciesId,
   ToastMessage,
@@ -10,6 +12,9 @@ import {
   COVE_TICKER_NEWS,
   EMOTES,
   ITEMS_BY_ID,
+  MIX_TRACKS,
+  MOOD_OPTIONS,
+  PAINT_BRUSHES,
   ROOMS,
   SAFE_CHAT_PHRASES,
   SHOP_ITEMS,
@@ -21,67 +26,193 @@ import { store } from "./store";
 import { sfx } from "./audio";
 import { WorldEngine } from "./world";
 import { MinigameHost, type MinigameResult } from "./minigames";
+import { ZineSketchpad, type SketchTool } from "./sketchpad";
 
-type ModalKind = "adopt" | "map" | "shop" | "bag" | "stamps" | "arcade" | null;
-type ShopTab = "food" | "hat" | "furniture";
-type BagTab = "food" | "hat" | "furniture";
+type ModalKind =
+  | "adopt"
+  | "sketch"
+  | "bag"
+  | "shop"
+  | "profile"
+  | "map"
+  | "stamps"
+  | "arcade"
+  | null;
 
-const RANDOM_NAMES = [
-  "Pebbles",
-  "Mochi",
-  "Sprout",
-  "Zippy",
-  "Waddles",
-  "Biscuit",
-  "Bubbles",
-  "Truffle",
-  "Sunny",
-  "Pip",
-  "Fizz",
-  "Clover",
-  "Noodle",
-  "Puddle",
-  "Sparky",
-  "Buttercup",
+type ShopFilter = "all" | ItemCategory;
+type BagTab = "wearables" | "brushes" | "food" | "furniture";
+type WearableSlot = "hat" | "eyewear" | "neck";
+
+const INDIE_RANDOM_NAMES = [
+  "Salem",
+  "Juno",
+  "Bowie",
+  "Clementine",
+  "Riot",
+  "Vesper",
+  "Nyx",
+  "Pixel",
+  "Peyton",
+  "Milo",
 ];
 
 const BADGE_COLORS = [
-  "#2563eb",
-  "#ec4899",
-  "#16a34a",
-  "#f59e0b",
-  "#9333ea",
-  "#0891b2",
-  "#e11d48",
-  "#ea580c",
+  "#b8324a",
+  "#3c8c99",
+  "#d4a23e",
+  "#7b68a6",
+  "#6ea86b",
+  "#c45d78",
+  "#5a78a8",
+  "#8c7a6b",
+];
+
+const SKETCH_SWATCHES = [
+  "#1c1822",
+  "#b8324a",
+  "#3c8c99",
+  "#d4a23e",
+  "#5c4d7d",
+  "#4c7c52",
+  "#f4eedf",
 ];
 
 const BARNABY_QUOTES = [
-  "Welcome to Barnaby's! Everything's 100% certified waddle-tested!",
-  "Fresh Starberry Tarts right out of the cove oven — grab 'em while they sparkle!",
-  "A snazzy hat makes your critter 42% more likely to be invited to Den parties!",
-  "Need more GP? Hit the Fizzpop Arcade or dig for pearls at Tidepool Cove!",
-  "Fun fact: every critter has a secret favorite food for bonus Happiness & XP!",
+  "if it's on a major label, I don't stock it. try the crate by the radiator.",
+  "freshly pressed vinyl, lukewarm black coffee, and paint brushes that smell like 2003.",
+  "yes, the striped scarf adds +10 brooding. no, I don't offer refunds on angst.",
+  "need Gold Pebbles? play the back-wall cabinets at TRIC or dig driftwood at Midnight Pier.",
+  "every critter has a favorite late-night snack. figure it out and they'll level faster.",
 ];
 
 const MAP_PINS: {
   room: RoomId;
   label: string;
-  icon: string;
+  icon: IconName;
   left: string;
   top: string;
 }[] = [
-  { room: "plaza", label: "Critter Plaza", icon: "☀️", left: "50%", top: "49%" },
-  { room: "cove", label: "Tidepool Cove", icon: "🌊", left: "71%", top: "75%" },
-  { room: "den", label: "Critter Den", icon: "🏡", left: "22%", top: "47%" },
-  { room: "arcade", label: "Fizzpop Arcade", icon: "🕹️", left: "70%", top: "24%" },
+  { room: "plaza", label: "Rainy Record Row", icon: "vinyl", left: "50%", top: "49%" },
+  { room: "cove", label: "Midnight Pier", icon: "moon", left: "71%", top: "75%" },
+  { room: "den", label: "The Attic Studio", icon: "sketchbook", left: "22%", top: "47%" },
+  { room: "arcade", label: "TRIC Club", icon: "arcade", left: "70%", top: "24%" },
 ];
 
-const MINIGAME_META: { id: MinigameId; label: string; icon: string }[] = [
-  { id: "berry-catch", label: "Berry Catch", icon: "🍓" },
-  { id: "bubble-pop", label: "Bubble Pop", icon: "🫧" },
-  { id: "snowball-splat", label: "Snowball Splat", icon: "🎯" },
+const MINIGAME_META: {
+  id: MinigameId;
+  label: string;
+  subtitle: string;
+  icon: IconName;
+}[] = [
+  {
+    id: "berry-catch",
+    label: "Vinyl Rescue",
+    subtitle: "Catch falling rare 7-inch pressings & avoid static junk.",
+    icon: "vinyl",
+  },
+  {
+    id: "bubble-pop",
+    label: "Static Burst",
+    subtitle: "Pop floating CRT static orbs before the signal drops.",
+    icon: "star",
+  },
+  {
+    id: "snowball-splat",
+    label: "Wheatpaste Splat",
+    subtitle: "Slap gig flyers onto moving alley posters for big GP.",
+    icon: "brush",
+  },
 ];
+
+type IconName =
+  | "vinyl"
+  | "map"
+  | "shop"
+  | "bag"
+  | "brush"
+  | "sketchbook"
+  | "stamp"
+  | "arcade"
+  | "headphones"
+  | "rain"
+  | "volume"
+  | "volumeOff"
+  | "heart"
+  | "coffee"
+  | "moon"
+  | "star"
+  | "profile"
+  | "skull"
+  | "cloud"
+  | "play"
+  | "stop"
+  | "prev"
+  | "next"
+  | "pen"
+  | "trash"
+  | "pin"
+  | "coin"
+  | "door"
+  | "eye";
+
+const ICON_PATHS: Record<IconName, string> = {
+  vinyl:
+    '<circle cx="7.5" cy="7.5" r="6.2"/><circle cx="7.5" cy="7.5" r="2.2"/><path d="M4.2 5.2a4.2 4.2 0 0 1 2.2-1.7"/>',
+  map:
+    '<path d="M1.5 3.2 5.5 1.8l4 1.6 4-1.6v9.8l-4 1.6-4-1.6-4 1.4z"/><path d="M5.5 1.8v9.8M9.5 3.4v9.8"/>',
+  shop:
+    '<path d="M2 5.5 3.2 2h8.6L13 5.5"/><path d="M2 5.5h11v7.5H2z"/><path d="M5.5 13V9h4v4"/>',
+  bag:
+    '<path d="M3 5h9l.8 8H2.2z"/><path d="M5.2 5V3.7a2.3 2.3 0 0 1 4.6 0V5"/>',
+  brush:
+    '<path d="m11.5 2 1.5 1.5-5.6 5.6-1.5-1.5z"/><path d="M5.8 7.7C4.2 7.7 3.5 9 3 10.5c-.4 1-.9 1.6-1.5 1.8 1.5.8 3.8.5 4.9-.8.7-.8.9-2.1-.6-3.8z"/>',
+  sketchbook:
+    '<rect x="3" y="1.8" width="9.5" height="11.4" rx="1"/><path d="M1.8 4h2.2M1.8 7.5h2.2M1.8 11h2.2M5.8 5.2h4.6M5.8 8h3.4"/>',
+  stamp:
+    '<path d="M5.5 6.8V4.2a2 2 0 1 1 4 0v2.6"/><path d="M2.5 9.2h10v2.3h-10z"/><path d="M4 9.2c0-1.5 1.2-2.4 3.5-2.4s3.5.9 3.5 2.4"/><path d="M2 13h11"/>',
+  arcade:
+    '<rect x="2.2" y="2" width="10.6" height="6.8" rx="1"/><path d="M2.2 8.8 1.5 13h12l-.7-4.2"/><circle cx="5.2" cy="10.8" r="0.8"/><path d="M8.6 10.8h2.2"/>',
+  headphones:
+    '<path d="M2.5 9.2V7.5a5 5 0 0 1 10 0v1.7"/><rect x="1.8" y="8.6" width="2.4" height="4.2" rx="1"/><rect x="10.8" y="8.6" width="2.4" height="4.2" rx="1"/>',
+  rain:
+    '<path d="M3.5 8.5a2.6 2.6 0 0 1 .4-5.1 3.5 3.5 0 0 1 6.7-.5A2.3 2.3 0 0 1 11.2 8.5z"/><path d="m4.5 10.5-.8 2.3M7.7 10.5l-.8 2.3M10.9 10.5l-.8 2.3"/>',
+  volume:
+    '<path d="M2 5.5h2.8L8.2 2.8v9.4L4.8 9.5H2z"/><path d="M10.5 5.2a3.2 3.2 0 0 1 0 4.6M12.2 3.5a5.5 5.5 0 0 1 0 8"/>',
+  volumeOff:
+    '<path d="M2 5.5h2.8L8.2 2.8v9.4L4.8 9.5H2z"/><path d="m10.2 5.2 3.6 4.6M13.8 5.2l-3.6 4.6"/>',
+  heart:
+    '<path d="M7.5 13 2.6 8.2a3.1 3.1 0 0 1 4.4-4.4l.5.5.5-.5a3.1 3.1 0 0 1 4.4 4.4z"/>',
+  coffee:
+    '<path d="M2.5 5.2h7.8v5.2a2.8 2.8 0 0 1-2.8 2.8H5.3a2.8 2.8 0 0 1-2.8-2.8z"/><path d="M10.3 6.2h1.5a1.6 1.6 0 0 1 0 3.2h-1.5"/><path d="M4.8 2.2c0 1 .8 1 .8 2M7.6 2.2c0 1 .8 1 .8 2"/>',
+  moon:
+    '<path d="M11.6 9.8A5.2 5.2 0 0 1 5.2 3.4a5.4 5.4 0 1 0 6.4 6.4z"/>',
+  star:
+    '<path d="m7.5 1.6 1.8 3.9 4.2.5-3.1 2.9.8 4.2-3.7-2.1-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z"/>',
+  profile:
+    '<circle cx="7.5" cy="4.8" r="2.7"/><path d="M2.4 13.2a5.1 5.1 0 0 1 10.2 0"/>',
+  skull:
+    '<path d="M3 7.2a4.5 4.5 0 1 1 9 0c0 1.6-.8 2.8-1.8 3.4V12.5H4.8v-1.9C3.8 10 3 8.8 3 7.2z"/><circle cx="5.7" cy="7.2" r="0.9"/><circle cx="9.3" cy="7.2" r="0.9"/><path d="M6.4 12.5v-1.5M8.6 12.5v-1.5"/>',
+  cloud:
+    '<path d="M3.8 11.2a2.8 2.8 0 0 1 .3-5.6 3.7 3.7 0 0 1 7-.4 2.5 2.5 0 0 1 .4 6z"/>',
+  play: '<polygon points="4,2.5 12.2,7.5 4,12.5"/>',
+  stop: '<rect x="3.2" y="3.2" width="8.6" height="8.6"/>',
+  prev: '<polygon points="11.5,2.8 5,7.5 11.5,12.2"/><line x1="3.4" y1="2.8" x2="3.4" y2="12.2"/>',
+  next: '<polygon points="3.5,2.8 10,7.5 3.5,12.2"/><line x1="11.6" y1="2.8" x2="11.6" y2="12.2"/>',
+  pen: '<path d="m10.8 2 2.2 2.2-7.5 7.5-3 .8.8-3z"/>',
+  trash:
+    '<path d="M2.5 4h10M5.5 4V2.4h4V4M3.8 4l.7 8.8h6l.7-8.8"/>',
+  pin: '<path d="M5 2.2h5l-.6 3.6 1.8 1.8v1.2H3.8V7.6l1.8-1.8zM7.5 8.8v4.2"/>',
+  coin:
+    '<circle cx="7.5" cy="7.5" r="5.8"/><path d="M7.5 4.2v6.6M5.8 6c0-.8.8-1.3 1.7-1.3s1.7.5 1.7 1.3c0 1.4-3.4 1.2-3.4 2.7 0 .8.8 1.3 1.7 1.3s1.7-.5 1.7-1.3"/>',
+  door:
+    '<rect x="3.2" y="1.8" width="8.6" height="11.4"/><circle cx="9.6" cy="7.5" r="0.8"/>',
+  eye:
+    '<path d="M1.5 7.5s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4z"/><circle cx="7.5" cy="7.5" r="1.8"/>',
+};
+
+export function iconSvg(name: IconName): string {
+  return `<span class="cc-ico" aria-hidden="true"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg></span>`;
+}
 
 function escapeHtml(text: string): string {
   return text
@@ -92,332 +223,385 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function getMoodLabel(c: Critter): string {
-  if (c.hunger < 38) return "Peckish 🍓";
-  if (c.energy < 38) return "Sleepy 💤";
-  if (c.happiness >= 85 && c.hunger >= 75) return "Ecstatic! ✨";
-  if (c.happiness >= 65) return "Happy! 😊";
-  return "Cozy 🙂";
+function getCritterMoodStatus(c: Critter): string {
+  if (c.hunger < 30) return "starving";
+  if (c.energy < 30) return "exhausted";
+  if (c.happiness < 45) return "melancholic";
+  if (c.energy >= 88 && c.happiness >= 75) return "caffeinated";
+  return "vibing";
 }
 
-function formatCoveTime(): string {
-  const now = new Date();
-  let hours = now.getHours();
-  const mins = String(now.getMinutes()).padStart(2, "0");
-  const ampm = hours >= 12 ? "PM" : "AM";
-  hours = hours % 12 || 12;
-  return `${hours}:${mins} ${ampm} CST`;
+function getEmoteSvgName(emoteId: string): IconName {
+  switch (emoteId) {
+    case "raincloud":
+      return "rain";
+    case "heartbreak":
+      return "heart";
+    case "headphones":
+      return "headphones";
+    case "vinyl":
+      return "vinyl";
+    case "sketch":
+      return "pen";
+    case "eyeroll":
+      return "eye";
+    case "coffee":
+      return "coffee";
+    default:
+      return "star";
+  }
+}
+
+function getStampSvgName(stampId: string): IconName {
+  switch (stampId) {
+    case "first-waddle":
+      return "map";
+    case "foodie":
+      return "coffee";
+    case "big-spender":
+      return "shop";
+    case "zine-artist":
+      return "sketchbook";
+    case "paint-collector":
+      return "brush";
+    case "local-scene":
+      return "headphones";
+    case "berry-pro":
+      return "vinyl";
+    case "bubble-wiz":
+      return "arcade";
+    case "sharpshooter":
+      return "pen";
+    case "interior-designer":
+      return "pin";
+    case "midnight-regular":
+      return "moon";
+    default:
+      return "stamp";
+  }
+}
+
+function getCategoryLabel(cat: ItemCategory): string {
+  switch (cat) {
+    case "food":
+      return "Snack";
+    case "hat":
+      return "Head";
+    case "eyewear":
+      return "Face";
+    case "neck":
+      return "Neck / Back";
+    case "brush":
+      return "Paint Brush";
+    case "furniture":
+      return "Studio";
+  }
 }
 
 export class CritterCoveUI {
   private root: HTMLElement;
   private world: WorldEngine | null = null;
   private minigameHost: MinigameHost | null = null;
+  private sketchpad: ZineSketchpad | null = null;
 
   private activeModal: ModalKind = null;
-  private shopTab: ShopTab = "food";
-  private bagTab: BagTab = "food";
+  private shopFilter: ShopFilter = "all";
+  private bagTab: BagTab = "wearables";
+  private activeMinigame: MinigameId = "berry-catch";
   private barnabyQuoteIdx = 0;
 
+  // Adoption form state
   private adoptSpecies: SpeciesId = "pebblin";
   private adoptName = "";
   private adoptBadgeColor = BADGE_COLORS[0];
 
+  // Sketchpad state
+  private sketchTool: SketchTool = "charcoal";
+  private sketchColor = SKETCH_SWATCHES[0];
+  private sketchSize = 5;
+  private sketchTitle = "";
+
+  // Attic Studio decorator state
   private decorateMode = false;
   private selectedFurnitureId: string | null = null;
-  private foodPopoverOpen = false;
-  private safeChatOpen = false;
 
-  private activeMinigame: MinigameId = "berry-catch";
-  private lastMinigameResult: MinigameResult | null = null;
+  // Profile editor state
+  private profileDraftHandle = "";
+  private profileDraftMood = MOOD_OPTIONS[0];
+  private profileDraftBand = "";
+  private profileDraftBio = "";
 
-  private onlineCount = 1428;
-  private audioUnlocked = false;
+  private unsubscribeStore: (() => void) | null = null;
+  private unsubscribeToast: (() => void) | null = null;
+  private needsInterval: number | null = null;
 
   constructor(root: HTMLElement) {
     this.root = root;
-
-    const initial = store.getState();
-    sfx.setMuted(initial.muted);
-    sfx.setBgmEnabled(initial.bgmEnabled);
-    store.tickNeeds();
-
+    this.syncAudioFromStore();
     this.renderShell();
     this.initWorld();
     this.bindGlobalEvents();
+    this.renderDynamicPanels();
 
-    store.subscribe(() => {
-      this.syncUI();
+    this.unsubscribeStore = store.subscribe(() => {
+      this.renderDynamicPanels();
       if (
-        this.activeModal === "shop" ||
-        this.activeModal === "bag" ||
-        this.activeModal === "stamps"
+        this.activeModal &&
+        this.activeModal !== "arcade" &&
+        this.activeModal !== "sketch" &&
+        this.activeModal !== "profile"
       ) {
-        this.renderModal();
+        this.renderModalContent();
+      } else if (this.activeModal === "sketch") {
+        this.renderSketchGalleryOnly();
       }
     });
 
-    store.onToast((toast) => {
+    this.unsubscribeToast = store.onToast((toast) => {
       this.showToast(toast);
     });
 
-    this.syncUI();
+    // Tick critter needs every 25s
+    store.tickNeeds();
+    this.needsInterval = window.setInterval(() => {
+      store.tickNeeds();
+    }, 25000);
 
+    // Auto-open Adoption Center on first visit
     if (store.getState().critters.length === 0) {
       this.openModal("adopt");
     }
-
-    // Periodic needs tick (every 20s)
-    window.setInterval(() => {
-      store.tickNeeds();
-    }, 20000);
-
-    // Cove clock (every 1s)
-    window.setInterval(() => {
-      const clockEl = document.getElementById("cc-clock-val");
-      if (clockEl) clockEl.textContent = formatCoveTime();
-    }, 1000);
-
-    // Cozy fluctuating online critter count
-    window.setInterval(() => {
-      const delta = Math.floor(Math.random() * 13) - 6;
-      this.onlineCount = Math.max(1340, Math.min(1585, this.onlineCount + delta));
-      const el = document.getElementById("cc-online-val");
-      if (el) el.textContent = this.onlineCount.toLocaleString();
-    }, 9000);
   }
 
-  private unlockAudioOnce = (): void => {
-    if (this.audioUnlocked) return;
-    this.audioUnlocked = true;
-    sfx.unlock();
-    const state = store.getState();
-    if (state.bgmEnabled && !state.muted) {
+  private syncAudioFromStore(): void {
+    const s = store.getState();
+    sfx.setMuted(s.muted);
+    sfx.setBgmEnabled(s.bgmEnabled);
+    sfx.setRainEnabled(s.rainEnabled);
+    sfx.setTrack(s.currentTrack);
+    if (s.bgmEnabled && !s.muted) {
       sfx.startBgm();
     }
-  };
+  }
+
+  // =========================================================================
+  // SHELL RENDER
+  // =========================================================================
 
   private renderShell(): void {
-    const tickerText = [...COVE_TICKER_NEWS, ...COVE_TICKER_NEWS]
-      .map((line) => `<span>★ ${escapeHtml(line)}</span>`)
-      .join("");
-
-    const emoteButtons = EMOTES.map(
-      (e) =>
-        `<button type="button" class="cc-emote-btn" data-emote="${escapeHtml(
-          e.icon
-        )}" title="${escapeHtml(e.label)}">${e.icon}</button>`
+    const tickerHtml = COVE_TICKER_NEWS.map(
+      (line) => `<span>${escapeHtml(line)}</span><span class="cc-ticker-sep">//</span>`
     ).join("");
 
-    const safeChatItems = SAFE_CHAT_PHRASES.map(
-      (phrase) =>
-        `<button type="button" class="cc-safechat-item" data-safechat="${escapeHtml(
-          phrase
-        )}">${escapeHtml(phrase)}</button>`
+    const safePhrasesHtml = SAFE_CHAT_PHRASES.map(
+      (p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`
+    ).join("");
+
+    const emotesHtml = EMOTES.map(
+      (em) => `
+        <button type="button" class="cc-emote-btn" data-emote-icon="${escapeHtml(em.icon)}" title="${escapeHtml(em.label)}">
+          ${iconSvg(getEmoteSvgName(em.id))}
+          <span>${escapeHtml(em.label)}</span>
+        </button>
+      `
     ).join("");
 
     this.root.innerHTML = `
       <div class="cc-shell">
-        <div class="cc-portal">
-          <!-- Classic 2003 Top Header Bar -->
-          <header class="cc-header">
+        <header class="cc-header">
+          <div class="cc-header-top">
             <div class="cc-brand">
-              <div class="cc-logo">★ CRITTERCOVE ★</div>
-              <div class="cc-tagline">EST. 2003 • ADOPT, EXPLORE &amp; PLAY!</div>
+              <div class="cc-brand-stamp">${iconSvg("vinyl")}</div>
+              <div class="cc-brand-text">
+                <h1 class="cc-logo">CRITTERCOVE <span class="cc-logo-yr">'03</span></h1>
+                <div class="cc-tagline">vinyl, rain &amp; weird little guys • single-player sanctuary</div>
+              </div>
             </div>
 
-            <div class="cc-status-strip">
-              <div class="cc-pill cc-pill-gp" title="Gold Pebbles (GP)">
-                <span class="cc-coin-dot">G</span>
-                <span id="cc-gp-val">0</span> GP
+            <div class="cc-winamp" id="cc-winamp">
+              <div class="cc-winamp-lcd">
+                <div class="cc-winamp-meta">
+                  <span id="cc-wa-artist">THE PIER SIGNALS</span>
+                  <span class="cc-winamp-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                </div>
+                <div class="cc-winamp-track" id="cc-wa-track">01. Rain on the Windshield</div>
               </div>
-              <div class="cc-pill" title="Critters currently waddling around the island">
-                <span class="cc-online-dot"></span>
-                <span id="cc-online-val">${this.onlineCount.toLocaleString()}</span> Online
+              <div class="cc-winamp-controls">
+                <button type="button" class="cc-wa-btn" id="cc-wa-prev" title="Previous Track">${iconSvg("prev")}</button>
+                <button type="button" class="cc-wa-btn" id="cc-wa-play" title="Toggle Mixtape BGM">${iconSvg("play")}<span>PLAY</span></button>
+                <button type="button" class="cc-wa-btn" id="cc-wa-next" title="Next Track">${iconSvg("next")}</button>
+                <button type="button" class="cc-wa-btn is-teal" id="cc-wa-rain" title="Toggle Rain Ambience">${iconSvg("rain")}<span>RAIN</span></button>
+                <button type="button" class="cc-wa-btn" id="cc-wa-mute" title="Mute All Audio">${iconSvg("volume")}</button>
               </div>
-              <div class="cc-pill" title="Cove Standard Time">
-                🕒 <span id="cc-clock-val">${formatCoveTime()}</span>
-              </div>
-              <button type="button" id="cc-sfx-btn" class="cc-icon-toggle" title="Toggle Sound Effects">
-                🔊 SFX
-              </button>
-              <button type="button" id="cc-bgm-btn" class="cc-icon-toggle" title="Toggle Background Music">
-                🎵 BGM
-              </button>
-              <a href="/" class="cc-back-link">← mehmetcc</a>
             </div>
-          </header>
 
-          <!-- Classic Scrolling News Ticker -->
-          <div class="cc-ticker-bar" aria-label="CritterCove News Ticker">
-            <div class="cc-ticker-label">COVE NEWS</div>
-            <div class="cc-ticker-track-wrap">
-              <div class="cc-ticker-track">${tickerText}</div>
+            <div class="cc-header-right">
+              <div class="cc-gp-badge" title="Gold Pebbles">
+                ${iconSvg("coin")}
+                <span id="cc-gp-val">0</span>
+                <span>GP</span>
+              </div>
+              <button type="button" class="cc-hdr-btn" id="cc-open-profile">
+                ${iconSvg("profile")}
+                <span>Profile</span>
+              </button>
+              <a class="cc-home-link" href="/">← mehmetcc</a>
             </div>
           </div>
 
-          <!-- Main 2-Column Portal Body -->
-          <main class="cc-main">
-            <!-- Left Sidebar (Neopets Active Pet Card) -->
-            <aside class="cc-sidebar">
-              <section class="cc-card">
-                <div class="cc-card-header">
-                  <span>🐾 Active Critter</span>
-                  <span id="cc-pet-species-tag"></span>
-                </div>
-                <div class="cc-card-body" id="cc-pet-card-body"></div>
-              </section>
+          <div class="cc-checker-strip" aria-hidden="true"></div>
 
-              <section class="cc-card">
-                <div class="cc-card-header">
-                  <span>🏠 My Critters</span>
-                  <span id="cc-critter-count">0/4</span>
-                </div>
-                <div class="cc-card-body" id="cc-critters-body"></div>
-              </section>
+          <div class="cc-ticker">
+            <div class="cc-ticker-label">ZINE WIRE</div>
+            <div class="cc-ticker-track-wrap">
+              <div class="cc-ticker-track">${tickerHtml}${tickerHtml}</div>
+            </div>
+          </div>
+        </header>
 
-              <section class="cc-card">
-                <div class="cc-card-header">
-                  <span>🧭 Quick Travel</span>
-                </div>
-                <div class="cc-card-body">
-                  <div class="cc-room-nav" id="cc-room-nav">
-                    <button type="button" class="cc-room-btn" data-room="plaza">☀️ Plaza</button>
-                    <button type="button" class="cc-room-btn" data-room="cove">🌊 Tidepool</button>
-                    <button type="button" class="cc-room-btn" data-room="den">🏡 My Den</button>
-                    <button type="button" class="cc-room-btn" data-room="arcade">🕹️ Arcade</button>
-                  </div>
-                </div>
-              </section>
-            </aside>
+        <div class="cc-workspace">
+          <aside class="cc-sidebar">
+            <section class="cc-lj-card" id="cc-lj-panel"></section>
+            <section class="cc-card" id="cc-critter-panel"></section>
+            <section class="cc-card" id="cc-squad-panel"></section>
+            <section class="cc-card" id="cc-rooms-panel"></section>
+          </aside>
 
-            <!-- Right Main Viewport (Club Penguin Stage + Toolbar) -->
-            <section class="cc-stage-col">
-              <div class="cc-room-banner">
-                <div class="cc-room-heading">
-                  <div class="cc-room-title" id="cc-room-title">Critter Plaza</div>
-                  <div class="cc-room-subtitle" id="cc-room-subtitle">The bustling heart of Critter Cove</div>
-                </div>
-                <div class="cc-toolbar-btns">
-                  <button type="button" class="cc-btn cc-btn-sm cc-btn-gold" id="cc-open-map">🗺️ Island Map</button>
-                  <button type="button" class="cc-btn cc-btn-sm cc-btn-green" id="cc-open-shop">🛍️ Barnaby's Shop</button>
-                  <button type="button" class="cc-btn cc-btn-sm cc-btn-pink" id="cc-open-bag">🎒 Bag &amp; Wardrobe</button>
-                  <button type="button" class="cc-btn cc-btn-sm cc-btn-purple" id="cc-open-stamps">🏆 Stamp Book</button>
-                  <button type="button" class="cc-btn cc-btn-sm" id="cc-open-arcade">🎮 Arcade</button>
-                </div>
+          <main class="cc-stage-col">
+            <div class="cc-stage-topbar">
+              <div class="cc-room-heading">
+                <h2 class="cc-room-title" id="cc-room-title">Rainy Record Row</h2>
+                <div class="cc-room-sub" id="cc-room-sub">wet cobblestones, glowing record sleeves &amp; flyers</div>
               </div>
-
-              <div class="cc-canvas-frame">
-                <canvas id="world-canvas" width="800" height="520"></canvas>
+              <div class="cc-toolbar-btns">
+                <button type="button" class="cc-tool-btn" data-open-modal="map">${iconSvg("map")}<span>Map</span></button>
+                <button type="button" class="cc-tool-btn" data-open-modal="shop">${iconSvg("shop")}<span>Vinyl Shop</span></button>
+                <button type="button" class="cc-tool-btn" data-open-modal="bag">${iconSvg("bag")}<span>Wardrobe &amp; Brushes</span></button>
+                <button type="button" class="cc-tool-btn is-accent" data-open-modal="sketch">${iconSvg("sketchbook")}<span>Sketchpad</span></button>
+                <button type="button" class="cc-tool-btn" data-open-modal="stamps">${iconSvg("stamp")}<span>Stamps</span></button>
+                <button type="button" class="cc-tool-btn" data-open-modal="arcade">${iconSvg("arcade")}<span>TRIC Arcade</span></button>
               </div>
+            </div>
 
-              <!-- Conditional Den Decorator Bar -->
-              <div class="cc-decorator-bar" id="cc-decorator-bar" hidden></div>
+            <div class="cc-canvas-frame">
+              <canvas id="world-canvas" width="800" height="520"></canvas>
+            </div>
 
-              <!-- Classic Club Penguin Bottom Chat & Action Bar -->
-              <div class="cc-chat-bar">
-                <div class="cc-safechat-popover" id="cc-safechat-popover" hidden>
-                  <div class="cc-safechat-title">💬 Safe-Chat Quick Phrases</div>
-                  <div class="cc-safechat-list">${safeChatItems}</div>
-                </div>
+            <div class="cc-decorate-bar is-hidden" id="cc-decorate-bar"></div>
 
-                <form class="cc-chat-row" id="cc-chat-form" autocomplete="off">
-                  <button type="button" class="cc-btn cc-btn-sm cc-btn-gold" id="cc-safechat-btn">
-                    💬 Safe-Chat ▾
-                  </button>
+            <div class="cc-monologue-bar">
+              <div class="cc-mono-row">
+                <select class="cc-safe-select" id="cc-safe-phrase" aria-label="Quick inner monologue">
+                  <option value="">— quick thought —</option>
+                  ${safePhrasesHtml}
+                </select>
+                <form class="cc-thought-form" id="cc-thought-form">
                   <input
                     type="text"
-                    id="cc-chat-input"
-                    class="cc-chat-input"
-                    maxlength="80"
-                    placeholder="Say something to the cove..."
+                    class="cc-thought-input"
+                    id="cc-thought-input"
+                    maxlength="90"
+                    placeholder="write a thought bubble into the rain..."
+                    autocomplete="off"
                   />
-                  <button type="submit" class="cc-btn cc-btn-sm cc-btn-green">Say!</button>
+                  <button type="submit" class="cc-send-btn">Speak</button>
                 </form>
-
-                <div class="cc-emote-row">
-                  <div class="cc-emote-bar" id="cc-emote-bar">${emoteButtons}</div>
-                  <button type="button" class="cc-btn cc-btn-sm cc-btn-cream" id="cc-jump-btn">
-                    🤸 Jump / Wave
-                  </button>
-                </div>
+                <button type="button" class="cc-jump-btn" id="cc-jump-btn" title="Hop / Dramatic Sigh">
+                  ${iconSvg("cloud")}
+                  <span>Jump / Sigh</span>
+                </button>
               </div>
-            </section>
+              <div class="cc-emote-strip">
+                <span class="cc-emote-label">Moods:</span>
+                ${emotesHtml}
+              </div>
+            </div>
           </main>
-
-          <!-- Retro Footer -->
-          <footer class="cc-footer">
-            <span>★ Best viewed in 1024×768 • CritterCove Virtual World • Built for mehmetcc.github.io ★</span>
-            <button type="button" class="cc-reset-btn" id="cc-reset-btn">Reset Save</button>
-          </footer>
         </div>
       </div>
 
-      <div id="cc-modal-root"></div>
+      <div class="cc-modal-backdrop is-hidden" id="cc-modal-backdrop" role="dialog" aria-modal="true">
+        <div class="cc-modal" id="cc-modal-box">
+          <div class="cc-modal-head">
+            <h3 class="cc-modal-title" id="cc-modal-title"></h3>
+            <button type="button" class="cc-modal-close" id="cc-modal-close" aria-label="Close modal">✕</button>
+          </div>
+          <div class="cc-modal-body" id="cc-modal-body"></div>
+        </div>
+      </div>
+
       <div class="cc-toast-stack" id="cc-toast-stack" aria-live="polite"></div>
     `;
   }
 
+  // =========================================================================
+  // WORLD ENGINE INIT
+  // =========================================================================
+
   private initWorld(): void {
-    const canvas = document.getElementById("world-canvas") as HTMLCanvasElement | null;
+    const canvas = this.root.querySelector<HTMLCanvasElement>("#world-canvas");
     if (!canvas) return;
 
-    this.world = new WorldEngine(canvas, {
-      onOpenShop: () => {
-        sfx.click();
-        this.openModal("shop");
-      },
+    const callbacks = {
+      onOpenShop: () => this.openModal("shop"),
       onOpenMinigame: (game: MinigameId) => {
-        sfx.click();
         this.activeMinigame = game;
-        this.lastMinigameResult = null;
         this.openModal("arcade");
       },
-      onToggleDecorate: () => {
-        this.toggleDecorateMode();
-      },
+      onToggleDecorate: () => this.toggleDecorateMode(),
+      onOpenSketchpad: () => this.openModal("sketch"),
       onRoomChanged: (room: RoomId) => {
         if (room !== "den" && this.decorateMode) {
           this.decorateMode = false;
           this.selectedFurnitureId = null;
+          this.world?.setDecorateMode(false, null);
         }
-        this.syncUI();
+        this.renderDynamicPanels();
       },
-    });
+    };
+
+    this.world = new WorldEngine(canvas, callbacks);
     this.world.start();
   }
 
+  // =========================================================================
+  // GLOBAL EVENT BINDINGS
+  // =========================================================================
+
   private bindGlobalEvents(): void {
-    window.addEventListener("pointerdown", this.unlockAudioOnce, { passive: true });
-    window.addEventListener("keydown", this.unlockAudioOnce, { passive: true });
+    // Unlock WebAudio on first user gesture
+    const unlockOnce = () => {
+      sfx.unlock();
+      window.removeEventListener("pointerdown", unlockOnce);
+      window.removeEventListener("keydown", unlockOnce);
+    };
+    window.addEventListener("pointerdown", unlockOnce);
+    window.addEventListener("keydown", unlockOnce);
 
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (this.safeChatOpen) {
-          this.safeChatOpen = false;
-          this.syncPopovers();
-        } else if (this.foodPopoverOpen) {
-          this.foodPopoverOpen = false;
-          this.syncSidebar(store.getState());
-        } else if (this.activeModal && this.canDismissModal()) {
-          this.closeModal();
-        }
-      }
+    // Winamp controls
+    this.root.querySelector("#cc-wa-prev")?.addEventListener("click", () => {
+      sfx.unlock();
+      const s = store.getState();
+      const nextIdx = (s.currentTrack - 1 + MIX_TRACKS.length) % MIX_TRACKS.length;
+      store.setTrack(nextIdx);
+      sfx.setTrack(nextIdx);
+      sfx.click();
     });
 
-    // Header toggles
-    document.getElementById("cc-sfx-btn")?.addEventListener("click", () => {
-      this.unlockAudioOnce();
-      const muted = store.toggleMute();
-      sfx.setMuted(muted);
-      if (!muted) sfx.click();
+    this.root.querySelector("#cc-wa-next")?.addEventListener("click", () => {
+      sfx.unlock();
+      const s = store.getState();
+      const nextIdx = (s.currentTrack + 1) % MIX_TRACKS.length;
+      store.setTrack(nextIdx);
+      sfx.setTrack(nextIdx);
+      sfx.click();
     });
 
-    document.getElementById("cc-bgm-btn")?.addEventListener("click", () => {
-      this.unlockAudioOnce();
+    this.root.querySelector("#cc-wa-play")?.addEventListener("click", () => {
+      sfx.unlock();
       const enabled = store.toggleBgm();
       sfx.setBgmEnabled(enabled);
-      if (enabled && !store.getState().muted) {
+      if (enabled) {
         sfx.startBgm();
       } else {
         sfx.stopBgm();
@@ -425,1267 +609,1600 @@ export class CritterCoveUI {
       sfx.click();
     });
 
-    // Room quick-nav
-    document.getElementById("cc-room-nav")?.addEventListener("click", (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-room]");
-      if (!btn) return;
-      const room = btn.dataset.room as RoomId;
-      this.goToRoom(room);
+    this.root.querySelector("#cc-wa-rain")?.addEventListener("click", () => {
+      sfx.unlock();
+      const enabled = store.toggleRain();
+      sfx.setRainEnabled(enabled);
+      sfx.click();
     });
 
-    // Stage toolbar buttons
-    document.getElementById("cc-open-map")?.addEventListener("click", () => {
-      sfx.click();
-      this.openModal("map");
-    });
-    document.getElementById("cc-open-shop")?.addEventListener("click", () => {
-      sfx.click();
-      this.barnabyQuoteIdx = (this.barnabyQuoteIdx + 1) % BARNABY_QUOTES.length;
-      this.openModal("shop");
-    });
-    document.getElementById("cc-open-bag")?.addEventListener("click", () => {
-      sfx.click();
-      this.openModal("bag");
-    });
-    document.getElementById("cc-open-stamps")?.addEventListener("click", () => {
-      sfx.click();
-      this.openModal("stamps");
-    });
-    document.getElementById("cc-open-arcade")?.addEventListener("click", () => {
-      sfx.click();
-      this.lastMinigameResult = null;
-      this.openModal("arcade");
+    this.root.querySelector("#cc-wa-mute")?.addEventListener("click", () => {
+      sfx.unlock();
+      const muted = store.toggleMute();
+      sfx.setMuted(muted);
+      if (!muted) sfx.click();
     });
 
-    // Chat form
-    document.getElementById("cc-chat-form")?.addEventListener("submit", (e) => {
+    // Header Profile button
+    this.root.querySelector("#cc-open-profile")?.addEventListener("click", () => {
+      sfx.click();
+      this.openModal("profile");
+    });
+
+    // Stage toolbar modal buttons
+    this.root.querySelectorAll<HTMLButtonElement>("[data-open-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        const kind = btn.dataset.openModal as ModalKind;
+        if (kind) this.openModal(kind);
+      });
+    });
+
+    // Safe thought dropdown
+    const safeSel = this.root.querySelector<HTMLSelectElement>("#cc-safe-phrase");
+    safeSel?.addEventListener("change", () => {
+      const val = safeSel.value;
+      if (val) {
+        this.world?.say(val);
+        safeSel.value = "";
+      }
+    });
+
+    // Free-text thought form
+    const thoughtForm = this.root.querySelector<HTMLFormElement>("#cc-thought-form");
+    const thoughtInput = this.root.querySelector<HTMLInputElement>("#cc-thought-input");
+    thoughtForm?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const input = document.getElementById("cc-chat-input") as HTMLInputElement | null;
-      if (!input) return;
-      const text = input.value.trim();
+      if (!thoughtInput) return;
+      const text = thoughtInput.value.trim();
       if (!text) return;
       this.world?.say(text);
-      input.value = "";
-      this.safeChatOpen = false;
-      this.syncPopovers();
+      thoughtInput.value = "";
     });
 
-    // Safe-chat toggle & selection
-    document.getElementById("cc-safechat-btn")?.addEventListener("click", () => {
-      sfx.click();
-      this.safeChatOpen = !this.safeChatOpen;
-      this.syncPopovers();
-    });
-
-    document.getElementById("cc-safechat-popover")?.addEventListener("click", (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-safechat]");
-      if (!btn) return;
-      const phrase = btn.dataset.safechat;
-      if (phrase) {
-        this.world?.say(phrase);
-      }
-      this.safeChatOpen = false;
-      this.syncPopovers();
-    });
-
-    // Emote bar
-    document.getElementById("cc-emote-bar")?.addEventListener("click", (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-emote]");
-      if (!btn) return;
-      const icon = btn.dataset.emote;
-      if (icon) {
-        sfx.emote();
-        this.world?.emote(icon);
-      }
-    });
-
-    // Jump / Wave
-    document.getElementById("cc-jump-btn")?.addEventListener("click", () => {
+    // Jump / Sigh button
+    this.root.querySelector("#cc-jump-btn")?.addEventListener("click", () => {
       sfx.pop();
       this.world?.triggerCritterJump();
     });
 
-    // Reset Save
-    document.getElementById("cc-reset-btn")?.addEventListener("click", () => {
-      const confirmed = window.confirm(
-        "Reset your CritterCove save? All critters, GP, items, and stamps will be cleared."
-      );
-      if (!confirmed) return;
+    // Emote buttons
+    this.root.querySelectorAll<HTMLButtonElement>("[data-emote-icon]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const icon = btn.dataset.emoteIcon;
+        if (icon) this.world?.emote(icon);
+      });
+    });
+
+    // Modal close button & backdrop click
+    this.root.querySelector("#cc-modal-close")?.addEventListener("click", () => {
       sfx.click();
-      this.decorateMode = false;
-      this.selectedFurnitureId = null;
-      this.world?.setDecorateMode(false, null);
-      store.resetSave();
-      this.world?.setRoom("plaza");
-      this.openModal("adopt");
+      this.closeModal();
     });
 
-    // Delegated clicks inside sidebar
-    document.getElementById("cc-pet-card-body")?.addEventListener("click", (e) => {
-      const target = (e.target as HTMLElement).closest<HTMLElement>("[data-action]");
-      if (!target) return;
-      const action = target.dataset.action;
-
-      if (action === "pet") {
-        const res = store.petActiveCritter();
-        if (res.ok) {
-          sfx.pet();
-          this.world?.emote("💖");
-        }
-      } else if (action === "toggle-feed") {
-        sfx.click();
-        this.foodPopoverOpen = !this.foodPopoverOpen;
-        this.syncSidebar(store.getState());
-      } else if (action === "feed-item") {
-        const itemId = target.dataset.itemId;
-        if (itemId) {
-          const res = store.feedActiveCritter(itemId);
-          if (res.ok) {
-            sfx.feed();
-            this.world?.emote(res.favorite ? "🌟" : "😋");
-          }
-        }
-        this.foodPopoverOpen = false;
-        this.syncSidebar(store.getState());
-      } else if (action === "nap") {
-        const res = store.napActiveCritter();
-        if (res.ok) {
-          sfx.pet();
-          this.world?.emote("💤");
-        }
-      } else if (action === "open-shop-food") {
-        sfx.click();
-        this.foodPopoverOpen = false;
-        this.shopTab = "food";
-        this.openModal("shop");
+    const backdrop = this.root.querySelector("#cc-modal-backdrop");
+    backdrop?.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        this.closeModal();
       }
     });
 
-    document.getElementById("cc-critters-body")?.addEventListener("click", (e) => {
-      const chip = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-critter-id]");
-      if (chip?.dataset.critterId) {
-        sfx.click();
-        store.setActiveCritter(chip.dataset.critterId);
-        this.world?.triggerCritterJump();
-        return;
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && this.activeModal) {
+        this.closeModal();
       }
+    });
+  }
 
-      const adoptBtn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-open-adopt]");
-      if (adoptBtn) {
+  // =========================================================================
+  // DYNAMIC SIDEBAR / HEADER / DECORATOR RENDERING
+  // =========================================================================
+
+  private renderDynamicPanels(): void {
+    const state = store.getState();
+    const active = store.getActiveCritter();
+    const room = ROOMS[state.currentRoom] ?? ROOMS.plaza;
+    const track = MIX_TRACKS[state.currentTrack] ?? MIX_TRACKS[0];
+
+    // GP
+    const gpEl = this.root.querySelector("#cc-gp-val");
+    if (gpEl) gpEl.textContent = String(state.gp);
+
+    // Winamp state
+    const winamp = this.root.querySelector("#cc-winamp");
+    const waArtist = this.root.querySelector("#cc-wa-artist");
+    const waTrack = this.root.querySelector("#cc-wa-track");
+    const waPlay = this.root.querySelector("#cc-wa-play");
+    const waRain = this.root.querySelector("#cc-wa-rain");
+    const waMute = this.root.querySelector("#cc-wa-mute");
+
+    const isPlaying = state.bgmEnabled && !state.muted;
+    winamp?.classList.toggle("is-playing", isPlaying);
+    if (waArtist) waArtist.textContent = track.artist.toUpperCase();
+    if (waTrack) waTrack.textContent = track.title;
+    if (waPlay) {
+      waPlay.classList.toggle("is-active", state.bgmEnabled);
+      waPlay.innerHTML = state.bgmEnabled
+        ? `${iconSvg("stop")}<span>STOP</span>`
+        : `${iconSvg("play")}<span>PLAY</span>`;
+    }
+    if (waRain) {
+      waRain.classList.toggle("is-active", state.rainEnabled);
+    }
+    if (waMute) {
+      waMute.classList.toggle("is-active", state.muted);
+      waMute.innerHTML = state.muted ? iconSvg("volumeOff") : iconSvg("volume");
+    }
+
+    // Room heading
+    const roomTitle = this.root.querySelector("#cc-room-title");
+    const roomSub = this.root.querySelector("#cc-room-sub");
+    if (roomTitle) roomTitle.textContent = room.name;
+    if (roomSub) roomSub.textContent = room.subtitle;
+
+    // 1. LiveJournal Mini-Card
+    this.renderLiveJournalPanel(state, track.title);
+
+    // 2. Active Critter Polaroid & Stats
+    this.renderCritterPanel(active);
+
+    // 3. Squad Switcher
+    this.renderSquadPanel(state, active);
+
+    // 4. Room Quick-Nav
+    this.renderRoomNavPanel(state.currentRoom);
+
+    // 5. Attic Studio Decorator Bar
+    this.renderDecorateBar(state);
+  }
+
+  private renderLiveJournalPanel(state: GameState, trackTitle: string): void {
+    const el = this.root.querySelector("#cc-lj-panel");
+    if (!el) return;
+    const p = state.profile;
+
+    el.innerHTML = `
+      <div class="cc-lj-head">
+        <span class="cc-lj-handle">${iconSvg("profile")} @${escapeHtml(p.handle)}</span>
+        <button type="button" class="cc-lj-edit" id="cc-lj-edit-btn">[edit profile]</button>
+      </div>
+      <div class="cc-lj-row">
+        <span class="cc-lj-key">Mood:</span>
+        <span class="cc-lj-val">${escapeHtml(p.mood)}</span>
+      </div>
+      <div class="cc-lj-row">
+        <span class="cc-lj-key">Listening:</span>
+        <span class="cc-lj-val" title="${escapeHtml(trackTitle)}">${escapeHtml(trackTitle)}</span>
+      </div>
+      <div class="cc-lj-row">
+        <span class="cc-lj-key">Spinning:</span>
+        <span class="cc-lj-val">${escapeHtml(p.favoriteBand)}</span>
+      </div>
+      <div class="cc-lj-bio">"${escapeHtml(p.bio)}"</div>
+    `;
+
+    el.querySelector("#cc-lj-edit-btn")?.addEventListener("click", () => {
+      sfx.click();
+      this.openModal("profile");
+    });
+  }
+
+  private renderCritterPanel(critter: Critter | null): void {
+    const el = this.root.querySelector("#cc-critter-panel");
+    if (!el) return;
+
+    if (!critter) {
+      el.innerHTML = `
+        <h3 class="cc-card-title">Active Critter</h3>
+        <div class="cc-empty">
+          No critter in your attic yet.
+          <div style="margin-top:8px;">
+            <button type="button" class="cc-btn is-primary" id="cc-adopt-empty-btn">Adopt Your First Critter</button>
+          </div>
+        </div>
+      `;
+      el.querySelector("#cc-adopt-empty-btn")?.addEventListener("click", () => {
         sfx.click();
         this.openModal("adopt");
-      }
-    });
-
-    // Delegated clicks inside Den Decorator Bar
-    document.getElementById("cc-decorator-bar")?.addEventListener("click", (e) => {
-      const furnBtn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-select-furn]");
-      if (furnBtn?.dataset.selectFurn) {
-        sfx.click();
-        const id = furnBtn.dataset.selectFurn;
-        this.selectedFurnitureId = this.selectedFurnitureId === id ? null : id;
-        this.world?.setSelectedFurnitureItem(this.selectedFurnitureId);
-        this.syncDecoratorBar(store.getState());
-        return;
-      }
-
-      if ((e.target as HTMLElement).closest("[data-done-decorate]")) {
-        sfx.click();
-        this.setDecorateMode(false);
-        return;
-      }
-
-      if ((e.target as HTMLElement).closest("[data-buy-furn]")) {
-        sfx.click();
-        this.shopTab = "furniture";
-        this.openModal("shop");
-      }
-    });
-  }
-
-  private goToRoom(room: RoomId): void {
-    sfx.door();
-    if (room !== "den" && this.decorateMode) {
-      this.setDecorateMode(false);
-    }
-    this.world?.setRoom(room);
-    this.syncUI();
-  }
-
-  private toggleDecorateMode(): void {
-    this.setDecorateMode(!this.decorateMode);
-  }
-
-  private setDecorateMode(active: boolean): void {
-    const state = store.getState();
-    if (active && state.currentRoom !== "den") {
-      this.world?.setRoom("den");
-    }
-    this.decorateMode = active;
-    if (active) {
-      // Auto-select first owned furniture item if available
-      const ownedFurn = this.getOwnedFurniture(store.getState());
-      this.selectedFurnitureId = ownedFurn[0]?.id ?? null;
-    } else {
-      this.selectedFurnitureId = null;
-    }
-    this.world?.setDecorateMode(this.decorateMode, this.selectedFurnitureId);
-    this.syncDecoratorBar(store.getState());
-  }
-
-  private getOwnedFoods(state: GameState): { id: string; count: number }[] {
-    return Object.entries(state.inventory)
-      .filter(([id, count]) => count > 0 && ITEMS_BY_ID[id]?.category === "food")
-      .map(([id, count]) => ({ id, count }));
-  }
-
-  private getOwnedFurniture(state: GameState): { id: string; count: number }[] {
-    return Object.entries(state.inventory)
-      .filter(([id, count]) => count > 0 && ITEMS_BY_ID[id]?.category === "furniture")
-      .map(([id, count]) => ({ id, count }));
-  }
-
-  private syncPopovers(): void {
-    const sc = document.getElementById("cc-safechat-popover");
-    if (sc) sc.hidden = !this.safeChatOpen;
-  }
-
-  private syncUI(): void {
-    const state = store.getState();
-
-    // Header pills
-    const gpEl = document.getElementById("cc-gp-val");
-    if (gpEl) gpEl.textContent = state.gp.toLocaleString();
-
-    const sfxBtn = document.getElementById("cc-sfx-btn");
-    if (sfxBtn) {
-      sfxBtn.textContent = state.muted ? "🔇 SFX" : "🔊 SFX";
-      sfxBtn.classList.toggle("is-off", state.muted);
-    }
-
-    const bgmBtn = document.getElementById("cc-bgm-btn");
-    if (bgmBtn) {
-      const bgmOn = state.bgmEnabled && !state.muted;
-      bgmBtn.textContent = bgmOn ? "🎵 BGM" : "🎵 Off";
-      bgmBtn.classList.toggle("is-off", !bgmOn);
-    }
-
-    // Room banner & quick nav
-    const room = ROOMS[state.currentRoom] ?? ROOMS.plaza;
-    const titleEl = document.getElementById("cc-room-title");
-    const subEl = document.getElementById("cc-room-subtitle");
-    if (titleEl) titleEl.textContent = room.name;
-    if (subEl) subEl.textContent = room.subtitle;
-
-    document.querySelectorAll<HTMLButtonElement>("#cc-room-nav [data-room]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.room === state.currentRoom);
-    });
-
-    this.syncSidebar(state);
-    this.syncDecoratorBar(state);
-  }
-
-  private syncSidebar(state: GameState): void {
-    const critter = store.getActiveCritter();
-    const speciesTag = document.getElementById("cc-pet-species-tag");
-    const body = document.getElementById("cc-pet-card-body");
-    const countEl = document.getElementById("cc-critter-count");
-    const crittersBody = document.getElementById("cc-critters-body");
-
-    if (countEl) countEl.textContent = `${state.critters.length}/4`;
-
-    if (body) {
-      if (!critter) {
-        if (speciesTag) speciesTag.textContent = "";
-        body.innerHTML = `
-          <div class="cc-empty-state" style="padding: 14px 8px;">
-            No critter yet!<br/>Adopt your first pal!
-          </div>
-        `;
-      } else {
-        const sp = SPECIES[critter.species];
-        if (speciesTag) speciesTag.textContent = sp.name;
-
-        const hatItem = critter.equippedHat ? ITEMS_BY_ID[critter.equippedHat] : null;
-        const xpMax = critter.level * 100;
-        const xpPct = Math.min(100, Math.round((critter.xp / xpMax) * 100));
-        const hungerPct = Math.round(critter.hunger);
-        const happyPct = Math.round(critter.happiness);
-        const energyPct = Math.round(critter.energy);
-
-        const ownedFoods = this.getOwnedFoods(state);
-        const foodPopoverHtml = this.foodPopoverOpen
-          ? `
-            <div class="cc-food-popover">
-              <div class="cc-food-popover-title">
-                <span>🍓 Quick Feed</span>
-                <button type="button" class="cc-reset-btn" style="color:#1e40af;border-color:#93c5fd;" data-action="toggle-feed">✕</button>
-              </div>
-              <div class="cc-food-popover-list">
-                ${
-                  ownedFoods.length === 0
-                    ? `<button type="button" class="cc-food-row-btn" data-action="open-shop-food">
-                        <span>Out of snacks! Visit Barnaby's 🛍️</span>
-                      </button>`
-                    : ownedFoods
-                        .map(({ id, count }) => {
-                          const item = ITEMS_BY_ID[id];
-                          const isFav = sp.favoriteFood === id;
-                          return `
-                            <button type="button" class="cc-food-row-btn" data-action="feed-item" data-item-id="${escapeHtml(
-                              id
-                            )}">
-                              <span>${item.icon} ${escapeHtml(item.name)}${isFav ? " ⭐" : ""}</span>
-                              <span>x${count}</span>
-                            </button>
-                          `;
-                        })
-                        .join("")
-                }
-              </div>
-            </div>
-          `
-          : "";
-
-        body.innerHTML = `
-          <div class="cc-portrait-box">
-            <span class="cc-portrait-lvl">Lv.${critter.level}</span>
-            ${
-              hatItem
-                ? `<span class="cc-portrait-hat" title="${escapeHtml(hatItem.name)}">${hatItem.icon}</span>`
-                : ""
-            }
-            <img class="cc-portrait-img" src="${escapeHtml(sp.sprite)}" alt="${escapeHtml(
-          critter.name
-        )}" />
-          </div>
-
-          <div class="cc-pet-identity">
-            <div class="cc-pet-name-pill" style="background:${escapeHtml(critter.badgeColor)};">
-              ${escapeHtml(critter.name)}
-            </div>
-            <div class="cc-pet-meta">${escapeHtml(sp.name)} • ${escapeHtml(sp.title)}</div>
-            <div class="cc-mood-badge">${getMoodLabel(critter)}</div>
-          </div>
-
-          <div class="cc-xp-row">
-            <div class="cc-stat-label-row">
-              <span>⭐ XP</span>
-              <span>${critter.xp} / ${xpMax}</span>
-            </div>
-            <div class="cc-bar-track">
-              <div class="cc-bar-fill cc-bar-xp" style="width:${xpPct}%;"></div>
-            </div>
-          </div>
-
-          <div class="cc-stat-list">
-            <div>
-              <div class="cc-stat-label-row">
-                <span>🍓 Hunger</span>
-                <span>${hungerPct}%</span>
-              </div>
-              <div class="cc-bar-track">
-                <div class="cc-bar-fill cc-bar-hunger" style="width:${hungerPct}%;"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="cc-stat-label-row">
-                <span>💖 Happiness</span>
-                <span>${happyPct}%</span>
-              </div>
-              <div class="cc-bar-track">
-                <div class="cc-bar-fill cc-bar-happy" style="width:${happyPct}%;"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="cc-stat-label-row">
-                <span>⚡ Energy</span>
-                <span>${energyPct}%</span>
-              </div>
-              <div class="cc-bar-track">
-                <div class="cc-bar-fill cc-bar-energy" style="width:${energyPct}%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="cc-quick-actions">
-            <button type="button" class="cc-btn cc-btn-pink" data-action="pet">Pet ♥</button>
-            <button type="button" class="cc-btn cc-btn-gold" data-action="toggle-feed">Feed 🍓</button>
-            <button type="button" class="cc-btn cc-btn-purple" data-action="nap">Nap 💤</button>
-            ${foodPopoverHtml}
-          </div>
-        `;
-      }
-    }
-
-    if (crittersBody) {
-      const switcherHtml = state.critters
-        .map((c) => {
-          const sp = SPECIES[c.species];
-          const isActive = c.id === critter?.id;
-          return `
-            <button type="button" class="cc-switcher-chip ${
-              isActive ? "is-active" : ""
-            }" data-critter-id="${escapeHtml(c.id)}" title="Switch to ${escapeHtml(c.name)}">
-              <img src="${escapeHtml(sp.sprite)}" alt="${escapeHtml(sp.name)}" />
-              <span>${escapeHtml(c.name)}</span>
-            </button>
-          `;
-        })
-        .join("");
-
-      const canAdoptMore = state.critters.length < 4;
-      crittersBody.innerHTML = `
-        <div class="cc-switcher-grid">${switcherHtml}</div>
-        <button
-          type="button"
-          class="cc-btn cc-btn-sm cc-btn-green"
-          style="width:100%;"
-          data-open-adopt="1"
-          ${canAdoptMore ? "" : "disabled"}
-        >
-          ${canAdoptMore ? "✨ Adopt New Critter" : "★ Full Squad (4/4)"}
-        </button>
-      `;
-    }
-  }
-
-  private syncDecoratorBar(state: GameState): void {
-    const bar = document.getElementById("cc-decorator-bar");
-    if (!bar) return;
-
-    const visible = state.currentRoom === "den" && this.decorateMode;
-    bar.hidden = !visible;
-    if (!visible) return;
-
-    const ownedFurn = this.getOwnedFurniture(state);
-    if (
-      this.selectedFurnitureId &&
-      !ownedFurn.some((f) => f.id === this.selectedFurnitureId)
-    ) {
-      this.selectedFurnitureId = ownedFurn[0]?.id ?? null;
-      this.world?.setSelectedFurnitureItem(this.selectedFurnitureId);
-    }
-
-    const chips = ownedFurn.length
-      ? ownedFurn
-          .map(({ id, count }) => {
-            const item = ITEMS_BY_ID[id];
-            const selected = this.selectedFurnitureId === id;
-            return `
-              <button
-                type="button"
-                class="cc-furn-chip ${selected ? "is-selected" : ""}"
-                data-select-furn="${escapeHtml(id)}"
-              >
-                <span>${item.icon}</span>
-                <span>${escapeHtml(item.name)} (x${count})</span>
-              </button>
-            `;
-          })
-          .join("")
-      : `<span style="font-size:0.8rem;font-weight:700;color:#92400e;">No spare furniture in bag!</span>
-         <button type="button" class="cc-btn cc-btn-sm cc-btn-green" data-buy-furn="1">🛍️ Shop Furniture</button>`;
-
-    bar.innerHTML = `
-      <div class="cc-decorator-top">
-        <div class="cc-decorator-title">
-          🪑 Den Decorator Mode — Click floor to place • Drag to move • Right-click to stow
-        </div>
-        <button type="button" class="cc-btn cc-btn-sm cc-btn-gold" data-done-decorate="1">
-          ✓ Done Decorating
-        </button>
-      </div>
-      <div class="cc-decorator-items">${chips}</div>
-    `;
-  }
-
-  // =========================================================================
-  // Modals
-  // =========================================================================
-
-  private canDismissModal(): boolean {
-    if (this.activeModal === "adopt" && store.getState().critters.length === 0) {
-      return false;
-    }
-    return true;
-  }
-
-  private openModal(kind: Exclude<ModalKind, null>): void {
-    if (this.minigameHost) {
-      this.minigameHost.stop();
-      this.minigameHost = null;
-    }
-
-    this.activeModal = kind;
-    this.safeChatOpen = false;
-    this.foodPopoverOpen = false;
-    this.syncPopovers();
-
-    if (kind === "adopt") {
-      this.adoptSpecies = "pebblin";
-      this.adoptName =
-        RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
-      this.adoptBadgeColor =
-        BADGE_COLORS[Math.floor(Math.random() * BADGE_COLORS.length)];
-    }
-
-    this.renderModal();
-  }
-
-  private closeModal(): void {
-    if (!this.canDismissModal()) return;
-    if (this.minigameHost) {
-      this.minigameHost.stop();
-      this.minigameHost = null;
-    }
-    this.activeModal = null;
-    const root = document.getElementById("cc-modal-root");
-    if (root) root.innerHTML = "";
-  }
-
-  private renderModal(): void {
-    const root = document.getElementById("cc-modal-root");
-    if (!root) return;
-
-    if (!this.activeModal) {
-      root.innerHTML = "";
+      });
       return;
     }
 
-    const dismissible = this.canDismissModal();
-    let title = "";
-    let bodyHtml = "";
-    let isWide = false;
+    const sp = SPECIES[critter.species] ?? SPECIES.pebblin;
+    const brush = PAINT_BRUSHES[critter.paintBrush] ?? PAINT_BRUSHES.classic;
+    const xpNeeded = critter.level * 100;
+    const xpPct = Math.min(100, Math.round((critter.xp / xpNeeded) * 100));
+    const moodText = getCritterMoodStatus(critter);
 
-    switch (this.activeModal) {
-      case "adopt":
-        title = "🐾 CritterCove Adoption Center";
-        bodyHtml = this.buildAdoptModalBody();
-        break;
-      case "map":
-        title = "🗺️ CritterCove Island Map";
-        bodyHtml = this.buildMapModalBody();
-        isWide = true;
-        break;
-      case "shop":
-        title = "🛍️ Barnaby's General Store";
-        bodyHtml = this.buildShopModalBody();
-        isWide = true;
-        break;
-      case "bag":
-        title = "🎒 Backpack & Hat Wardrobe";
-        bodyHtml = this.buildBagModalBody();
-        isWide = true;
-        break;
-      case "stamps":
-        title = "🏆 CritterCove Stamp Book";
-        bodyHtml = this.buildStampsModalBody();
-        isWide = true;
-        break;
-      case "arcade":
-        title = "🕹️ Fizzpop Arcade Cabinet";
-        bodyHtml = this.buildArcadeModalBody();
-        isWide = true;
-        break;
-    }
-
-    root.innerHTML = `
-      <div class="cc-modal-backdrop" id="cc-modal-backdrop">
-        <div class="cc-modal ${isWide ? "cc-modal-wide" : ""}" role="dialog" aria-modal="true">
-          <div class="cc-modal-header">
-            <div class="cc-modal-title">${title}</div>
-            ${
-              dismissible
-                ? `<button type="button" class="cc-modal-close" id="cc-modal-close" aria-label="Close">✕</button>`
-                : ""
-            }
+    el.innerHTML = `
+      <div class="cc-polaroid-wrap">
+        <div class="cc-polaroid">
+          <div class="cc-polaroid-photo">
+            <img
+              class="cc-polaroid-img"
+              src="${escapeHtml(sp.sprite)}"
+              alt="${escapeHtml(critter.name)}"
+              style="filter: ${escapeHtml(brush.cssFilter)};"
+            />
+            <span class="cc-polaroid-mood-tag">${escapeHtml(moodText)}</span>
+            <span class="cc-polaroid-lvl-tag">LVL ${critter.level}</span>
           </div>
-          <div class="cc-modal-body" id="cc-modal-body">${bodyHtml}</div>
+          <div class="cc-polaroid-caption">
+            <span class="cc-polaroid-name" style="color:${escapeHtml(critter.badgeColor || "#1c1822")};">${escapeHtml(critter.name)}</span>
+            <span class="cc-polaroid-species">${escapeHtml(sp.name)}</span>
+          </div>
+          <div class="cc-xp-bar" title="XP ${critter.xp} / ${xpNeeded}">
+            <div class="cc-xp-fill" style="width:${xpPct}%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cc-stats-box">
+        <div class="cc-meter-row">
+          <div class="cc-meter-label"><span>HUNGER</span><span>${Math.round(critter.hunger)}%</span></div>
+          <div class="cc-meter-track"><div class="cc-meter-fill is-hunger" style="width:${Math.round(critter.hunger)}%"></div></div>
+        </div>
+        <div class="cc-meter-row">
+          <div class="cc-meter-label"><span>MOOD</span><span>${Math.round(critter.happiness)}%</span></div>
+          <div class="cc-meter-track"><div class="cc-meter-fill is-mood" style="width:${Math.round(critter.happiness)}%"></div></div>
+        </div>
+        <div class="cc-meter-row">
+          <div class="cc-meter-label"><span>ENERGY</span><span>${Math.round(critter.energy)}%</span></div>
+          <div class="cc-meter-track"><div class="cc-meter-fill is-energy" style="width:${Math.round(critter.energy)}%"></div></div>
+        </div>
+
+        <div class="cc-quick-actions">
+          <button type="button" class="cc-action-btn" id="cc-act-pet">${iconSvg("heart")}<span>Pet</span></button>
+          <button type="button" class="cc-action-btn" id="cc-act-feed">${iconSvg("coffee")}<span>Feed</span></button>
+          <button type="button" class="cc-action-btn" id="cc-act-nap">${iconSvg("moon")}<span>Nap</span></button>
         </div>
       </div>
     `;
 
-    this.bindModalEvents();
+    el.querySelector("#cc-act-pet")?.addEventListener("click", () => {
+      const res = store.petActiveCritter();
+      if (res.ok) {
+        sfx.pet();
+        this.world?.emote("💔");
+        this.world?.triggerCritterJump();
+      }
+    });
+
+    el.querySelector("#cc-act-feed")?.addEventListener("click", () => {
+      const inv = store.getState().inventory;
+      const firstFood = SHOP_ITEMS.find(
+        (it) => it.category === "food" && (inv[it.id] ?? 0) > 0
+      );
+      if (firstFood) {
+        const res = store.feedActiveCritter(firstFood.id);
+        if (res.ok) {
+          sfx.feed();
+          this.world?.triggerCritterJump();
+        }
+      } else {
+        sfx.click();
+        this.bagTab = "food";
+        this.openModal("bag");
+      }
+    });
+
+    el.querySelector("#cc-act-nap")?.addEventListener("click", () => {
+      const res = store.napActiveCritter();
+      if (res.ok) {
+        sfx.pet();
+      }
+    });
   }
 
-  private buildAdoptModalBody(): string {
+  private renderSquadPanel(state: GameState, active: Critter | null): void {
+    const el = this.root.querySelector("#cc-squad-panel");
+    if (!el) return;
+
+    const slotsHtml = state.critters
+      .map((c) => {
+        const sp = SPECIES[c.species] ?? SPECIES.pebblin;
+        const brush = PAINT_BRUSHES[c.paintBrush] ?? PAINT_BRUSHES.classic;
+        const isCurrent = active?.id === c.id;
+        return `
+          <button
+            type="button"
+            class="cc-squad-slot ${isCurrent ? "is-active" : ""}"
+            data-switch-critter="${escapeHtml(c.id)}"
+            title="${escapeHtml(c.name)} (${escapeHtml(sp.name)})"
+          >
+            <img src="${escapeHtml(sp.sprite)}" alt="${escapeHtml(c.name)}" style="filter:${escapeHtml(brush.cssFilter)};" />
+            <span class="cc-squad-name">${escapeHtml(c.name)}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    const adoptSlotHtml =
+      state.critters.length < 6
+        ? `<button type="button" class="cc-squad-slot cc-squad-add" id="cc-squad-adopt-btn">+ Adopt</button>`
+        : "";
+
+    el.innerHTML = `
+      <h3 class="cc-card-title">
+        <span>Attic Squad</span>
+        <span>${state.critters.length} / 6</span>
+      </h3>
+      <div class="cc-squad-grid">
+        ${slotsHtml}
+        ${adoptSlotHtml}
+      </div>
+    `;
+
+    el.querySelectorAll<HTMLButtonElement>("[data-switch-critter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.switchCritter;
+        if (id && id !== store.getState().activeCritterId) {
+          sfx.click();
+          store.setActiveCritter(id);
+          this.world?.triggerCritterJump();
+        }
+      });
+    });
+
+    el.querySelector("#cc-squad-adopt-btn")?.addEventListener("click", () => {
+      sfx.click();
+      this.openModal("adopt");
+    });
+  }
+
+  private renderRoomNavPanel(currentRoom: RoomId): void {
+    const el = this.root.querySelector("#cc-rooms-panel");
+    if (!el) return;
+
+    const roomsOrder: { id: RoomId; icon: IconName; tag: string }[] = [
+      { id: "plaza", icon: "vinyl", tag: "ROW" },
+      { id: "cove", icon: "moon", tag: "PIER" },
+      { id: "den", icon: "sketchbook", tag: "ATTIC" },
+      { id: "arcade", icon: "arcade", tag: "TRIC" },
+    ];
+
+    const listHtml = roomsOrder
+      .map((r) => {
+        const def = ROOMS[r.id];
+        return `
+          <button
+            type="button"
+            class="cc-room-btn ${currentRoom === r.id ? "is-current" : ""}"
+            data-nav-room="${r.id}"
+          >
+            <span class="cc-room-btn-left">${iconSvg(r.icon)}<span>${escapeHtml(def.name)}</span></span>
+            <span class="cc-room-tag">${r.tag}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    el.innerHTML = `
+      <h3 class="cc-card-title">Local Spots</h3>
+      <div class="cc-room-nav">${listHtml}</div>
+    `;
+
+    el.querySelectorAll<HTMLButtonElement>("[data-nav-room]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.navRoom as RoomId;
+        if (target && target !== store.getState().currentRoom) {
+          sfx.door();
+          this.world?.setRoom(target);
+        }
+      });
+    });
+  }
+
+  private renderDecorateBar(state: GameState): void {
+    const bar = this.root.querySelector("#cc-decorate-bar");
+    if (!bar) return;
+
+    const show = this.decorateMode && state.currentRoom === "den";
+    bar.classList.toggle("is-hidden", !show);
+    if (!show) return;
+
+    const ownedFurniture = SHOP_ITEMS.filter(
+      (it) => it.category === "furniture" && (state.inventory[it.id] ?? 0) > 0
+    );
+
+    const chipsHtml =
+      ownedFurniture.length > 0
+        ? ownedFurniture
+            .map((it) => {
+              const qty = state.inventory[it.id] ?? 0;
+              const selected = this.selectedFurnitureId === it.id;
+              return `
+                <button
+                  type="button"
+                  class="cc-dec-chip ${selected ? "is-selected" : ""}"
+                  data-dec-item="${escapeHtml(it.id)}"
+                >
+                  <span>${escapeHtml(it.name)} (×${qty})</span>
+                </button>
+              `;
+            })
+            .join("")
+        : `<span class="cc-decorate-hint">No boxed studio gear left — visit Barnaby's Shop or right-click placed items to pack them up.</span>`;
+
+    bar.innerHTML = `
+      <div class="cc-decorate-head">
+        <span class="cc-decorate-title">${iconSvg("pin")} Attic Studio Decorator</span>
+        <span class="cc-decorate-hint">Click floor to place • Drag to move • Right-click or Shift+Click to pack</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="cc-btn is-teal" id="cc-dec-sketch-btn">${iconSvg("sketchbook")} Sketchpad</button>
+          <button type="button" class="cc-btn is-primary" id="cc-dec-done-btn">Done Decorating</button>
+        </div>
+      </div>
+      <div class="cc-decorate-items">${chipsHtml}</div>
+    `;
+
+    bar.querySelectorAll<HTMLButtonElement>("[data-dec-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        const id = btn.dataset.decItem ?? null;
+        this.selectedFurnitureId = this.selectedFurnitureId === id ? null : id;
+        this.world?.setSelectedFurnitureItem(this.selectedFurnitureId);
+        this.renderDecorateBar(store.getState());
+      });
+    });
+
+    bar.querySelector("#cc-dec-sketch-btn")?.addEventListener("click", () => {
+      sfx.click();
+      this.openModal("sketch");
+    });
+
+    bar.querySelector("#cc-dec-done-btn")?.addEventListener("click", () => {
+      sfx.click();
+      this.toggleDecorateMode(false);
+    });
+  }
+
+  private toggleDecorateMode(force?: boolean): void {
+    const next = force !== undefined ? force : !this.decorateMode;
+    this.decorateMode = next && store.getState().currentRoom === "den";
+    if (!this.decorateMode) {
+      this.selectedFurnitureId = null;
+    }
+    this.world?.setDecorateMode(this.decorateMode, this.selectedFurnitureId);
+    this.renderDecorateBar(store.getState());
+  }
+
+  // =========================================================================
+  // MODAL LIFECYCLE
+  // =========================================================================
+
+  private openModal(kind: ModalKind): void {
+    if (!kind) {
+      this.closeModal();
+      return;
+    }
+
+    this.teardownModalResources();
+    this.activeModal = kind;
+
+    if (kind === "shop") {
+      this.barnabyQuoteIdx = (this.barnabyQuoteIdx + 1) % BARNABY_QUOTES.length;
+    } else if (kind === "profile") {
+      const p = store.getState().profile;
+      this.profileDraftHandle = p.handle;
+      this.profileDraftMood = p.mood;
+      this.profileDraftBand = p.favoriteBand;
+      this.profileDraftBio = p.bio;
+    } else if (kind === "adopt") {
+      this.adoptName = "";
+    }
+
+    const backdrop = this.root.querySelector("#cc-modal-backdrop");
+    const box = this.root.querySelector("#cc-modal-box");
+    backdrop?.classList.remove("is-hidden");
+    box?.classList.toggle("is-wide", kind === "adopt" || kind === "sketch" || kind === "shop");
+
+    this.renderModalContent();
+  }
+
+  private closeModal(): void {
+    // Require at least one critter before dismissing initial adoption? Allow close if user already has one.
+    if (this.activeModal === "adopt" && store.getState().critters.length === 0) {
+      return;
+    }
+    this.teardownModalResources();
+    this.activeModal = null;
+    this.root.querySelector("#cc-modal-backdrop")?.classList.add("is-hidden");
+  }
+
+  private teardownModalResources(): void {
+    if (this.minigameHost) {
+      this.minigameHost.stop();
+      this.minigameHost = null;
+    }
+    if (this.sketchpad) {
+      this.sketchpad.destroy();
+      this.sketchpad = null;
+    }
+  }
+
+  private renderModalContent(): void {
+    const titleEl = this.root.querySelector("#cc-modal-title");
+    const bodyEl = this.root.querySelector<HTMLElement>("#cc-modal-body");
+    const closeBtn = this.root.querySelector<HTMLButtonElement>("#cc-modal-close");
+    if (!titleEl || !bodyEl) return;
+
+    const mustAdopt =
+      this.activeModal === "adopt" && store.getState().critters.length === 0;
+    if (closeBtn) {
+      closeBtn.style.visibility = mustAdopt ? "hidden" : "visible";
+    }
+
+    switch (this.activeModal) {
+      case "adopt":
+        titleEl.innerHTML = `${iconSvg("star")} Critter Adoption Shelter // Class of '03`;
+        this.renderAdoptModal(bodyEl);
+        break;
+      case "sketch":
+        titleEl.innerHTML = `${iconSvg("sketchbook")} Attic Zine Sketchpad &amp; Wall Pinboard`;
+        this.renderSketchModal(bodyEl);
+        break;
+      case "bag":
+        titleEl.innerHTML = `${iconSvg("bag")} Wardrobe, Paint Brushes &amp; Backpack`;
+        this.renderWardrobeModal(bodyEl);
+        break;
+      case "shop":
+        titleEl.innerHTML = `${iconSvg("shop")} Barnaby's Vinyl, Thrift &amp; Zine Emporium`;
+        this.renderShopModal(bodyEl);
+        break;
+      case "profile":
+        titleEl.innerHTML = `${iconSvg("profile")} LiveJournal Mini-Profile Editor`;
+        this.renderProfileModal(bodyEl);
+        break;
+      case "map":
+        titleEl.innerHTML = `${iconSvg("map")} Sketchbook Island Map`;
+        this.renderMapModal(bodyEl);
+        break;
+      case "stamps":
+        titleEl.innerHTML = `${iconSvg("stamp")} Zine Stamp Book`;
+        this.renderStampsModal(bodyEl);
+        break;
+      case "arcade":
+        titleEl.innerHTML = `${iconSvg("arcade")} TRIC Club Back-Wall Arcade`;
+        this.renderArcadeModal(bodyEl);
+        break;
+      default:
+        break;
+    }
+  }
+
+  // =========================================================================
+  // 1. ADOPTION CENTER MODAL (ALL 8 SPECIES)
+  // =========================================================================
+
+  private renderAdoptModal(body: HTMLElement): void {
+    const selected = SPECIES[this.adoptSpecies] ?? SPECIES_LIST[0];
+    const favItem = ITEMS_BY_ID[selected.favoriteFood];
     const isFirst = store.getState().critters.length === 0;
-    const speciesCards = SPECIES_LIST.map((sp) => {
-      const selected = sp.id === this.adoptSpecies;
-      return `
+
+    const cardsHtml = SPECIES_LIST.map(
+      (sp) => `
         <button
           type="button"
-          class="cc-species-card ${selected ? "is-selected" : ""}"
-          data-species="${sp.id}"
+          class="cc-species-card ${sp.id === selected.id ? "is-selected" : ""}"
+          data-pick-species="${sp.id}"
         >
           <img src="${escapeHtml(sp.sprite)}" alt="${escapeHtml(sp.name)}" />
-          <div>
-            <div class="cc-species-name">${escapeHtml(sp.name)}</div>
-            <div class="cc-species-title">${escapeHtml(sp.title)}</div>
-            <div class="cc-species-desc">${escapeHtml(sp.description)}</div>
-          </div>
+          <div class="cc-species-name">${escapeHtml(sp.name)}</div>
+          <div class="cc-species-title">${escapeHtml(sp.title)}</div>
         </button>
-      `;
-    }).join("");
+      `
+    ).join("");
 
-    const swatches = BADGE_COLORS.map(
+    const swatchesHtml = BADGE_COLORS.map(
       (hex) => `
         <button
           type="button"
           class="cc-swatch ${hex === this.adoptBadgeColor ? "is-selected" : ""}"
           style="background:${hex};"
-          data-badge-color="${hex}"
-          aria-label="Badge color ${hex}"
+          data-pick-badge="${hex}"
+          aria-label="Nameplate tint ${hex}"
         ></button>
       `
     ).join("");
 
-    return `
+    body.innerHTML = `
       <div class="cc-adopt-intro">
         ${
           isFirst
-            ? "★ Welcome to CritterCove! Pick your very first virtual critter to start exploring, decorating, and earning GP!"
-            : "★ Ready to grow your Critter squad? Choose a new buddy to join your Cove adventures!"
+            ? "Welcome to CritterCove '03. Pick a weird little companion to haunt Rainy Record Row, draw zines in the attic, and spin side B with."
+            : "Adopt another companion for your Attic Squad (up to 6 critters total)."
         }
       </div>
 
-      <div class="cc-species-grid">${speciesCards}</div>
+      <div class="cc-species-grid">${cardsHtml}</div>
 
-      <form class="cc-adopt-form" id="cc-adopt-form" autocomplete="off">
-        <div class="cc-form-row">
-          <label class="cc-form-label" for="cc-adopt-name-input">Critter Name:</label>
-          <input
-            id="cc-adopt-name-input"
-            type="text"
-            class="cc-text-input"
-            maxlength="18"
-            value="${escapeHtml(this.adoptName)}"
-            placeholder="Enter a cute name..."
-            required
-          />
-          <button type="button" class="cc-btn cc-btn-sm cc-btn-cream" id="cc-random-name-btn">
-            🎲 Random
+      <div class="cc-adopt-detail">
+        <div>
+          <div style="font-family:var(--font-zine);font-size:16px;color:var(--cream);">
+            ${escapeHtml(selected.name)} — <span style="color:var(--ochre);">${escapeHtml(selected.title)}</span>
+          </div>
+          <div class="cc-adopt-quote">"${escapeHtml(selected.signatureQuote)}"</div>
+          <p class="cc-adopt-desc">${escapeHtml(selected.description)}</p>
+          <div class="cc-adopt-meta">
+            Vibe: ${escapeHtml(selected.personality)} • Favorite: ${escapeHtml(favItem?.name ?? selected.favoriteFood)}
+          </div>
+        </div>
+
+        <div>
+          <div class="cc-form-group">
+            <label class="cc-form-label" for="cc-adopt-name">Critter Name</label>
+            <div class="cc-name-row">
+              <input
+                type="text"
+                id="cc-adopt-name"
+                class="cc-input"
+                maxlength="18"
+                value="${escapeHtml(this.adoptName)}"
+                placeholder="${escapeHtml(selected.name)}"
+              />
+              <button type="button" class="cc-btn" id="cc-rand-name-btn">Random</button>
+            </div>
+          </div>
+
+          <div class="cc-form-group">
+            <span class="cc-form-label">Nameplate Ink Tint</span>
+            <div class="cc-swatches">${swatchesHtml}</div>
+          </div>
+
+          <button type="button" class="cc-btn is-primary" id="cc-confirm-adopt-btn" style="width:100%;margin-top:4px;">
+            ${iconSvg("heart")} Bring ${escapeHtml(this.adoptName.trim() || selected.name)} Home
           </button>
         </div>
-
-        <div class="cc-form-row">
-          <span class="cc-form-label">Nameplate Color:</span>
-          <div class="cc-color-swatches">${swatches}</div>
-        </div>
-
-        <div class="cc-form-row" style="justify-content:flex-end;margin-top:4px;">
-          <button type="submit" class="cc-btn cc-btn-lg cc-btn-gold">
-            ★ Adopt Critter! ★
-          </button>
-        </div>
-      </form>
+      </div>
     `;
+
+    body.querySelectorAll<HTMLButtonElement>("[data-pick-species]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        this.adoptSpecies = btn.dataset.pickSpecies as SpeciesId;
+        this.renderAdoptModal(body);
+      });
+    });
+
+    const nameInput = body.querySelector<HTMLInputElement>("#cc-adopt-name");
+    const confirmBtn = body.querySelector<HTMLButtonElement>("#cc-confirm-adopt-btn");
+    nameInput?.addEventListener("input", () => {
+      this.adoptName = nameInput.value;
+      if (confirmBtn) {
+        confirmBtn.innerHTML = `${iconSvg("heart")} Bring ${escapeHtml(this.adoptName.trim() || selected.name)} Home`;
+      }
+    });
+
+    body.querySelector("#cc-rand-name-btn")?.addEventListener("click", () => {
+      sfx.click();
+      const pick =
+        INDIE_RANDOM_NAMES[Math.floor(Math.random() * INDIE_RANDOM_NAMES.length)];
+      this.adoptName = pick;
+      if (nameInput) nameInput.value = pick;
+      if (confirmBtn) {
+        confirmBtn.innerHTML = `${iconSvg("heart")} Bring ${escapeHtml(pick)} Home`;
+      }
+    });
+
+    body.querySelectorAll<HTMLButtonElement>("[data-pick-badge]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        this.adoptBadgeColor = btn.dataset.pickBadge || BADGE_COLORS[0];
+        this.renderAdoptModal(body);
+      });
+    });
+
+    confirmBtn?.addEventListener("click", () => {
+      const created = store.adoptCritter(
+        this.adoptName.trim() || selected.name,
+        this.adoptSpecies,
+        this.adoptBadgeColor
+      );
+      if (created) {
+        sfx.stamp();
+        this.adoptName = "";
+        this.closeModal();
+        this.world?.triggerCritterJump();
+      }
+    });
   }
 
-  private buildMapModalBody(): string {
-    const currentRoom = store.getState().currentRoom;
-    const pins = MAP_PINS.map((pin) => {
-      const isHere = pin.room === currentRoom;
-      return `
+  // =========================================================================
+  // 2. ZINE SKETCHPAD MODAL
+  // =========================================================================
+
+  private renderSketchModal(body: HTMLElement): void {
+    const tools: { id: SketchTool; label: string }[] = [
+      { id: "charcoal", label: "Charcoal" },
+      { id: "sharpie", label: "Red Sharpie" },
+      { id: "ink", label: "Ink Pen" },
+      { id: "whiteout", label: "White-Out" },
+    ];
+
+    const toolsHtml = tools
+      .map(
+        (t) => `
+        <button type="button" class="cc-sketch-tool-btn ${this.sketchTool === t.id ? "is-active" : ""}" data-sketch-tool="${t.id}">
+          ${escapeHtml(t.label)}
+        </button>
+      `
+      )
+      .join("");
+
+    const swatchesHtml = SKETCH_SWATCHES.map(
+      (hex) => `
         <button
           type="button"
-          class="cc-map-pin ${isHere ? "is-here" : ""}"
-          style="left:${pin.left};top:${pin.top};"
-          data-map-room="${pin.room}"
-        >
-          <span>${pin.icon}</span>
-          <span>${escapeHtml(pin.label)}${isHere ? " (Here)" : ""}</span>
-        </button>
-      `;
-    }).join("");
+          class="cc-swatch ${this.sketchColor === hex ? "is-selected" : ""}"
+          style="background:${hex};"
+          data-sketch-color="${hex}"
+          aria-label="Ink color ${hex}"
+        ></button>
+      `
+    ).join("");
 
-    return `
-      <div class="cc-map-stage">
-        <img
-          class="cc-map-img"
-          src="/creatures/assets/island-map.png"
-          alt="CritterCove Island Map"
-        />
-        ${pins}
+    body.innerHTML = `
+      <div class="cc-sketch-layout">
+        <div class="cc-sketch-canvas-wrap">
+          <canvas id="zine-sketch-canvas" width="420" height="320"></canvas>
+        </div>
+
+        <div class="cc-sketch-tools">
+          <div class="cc-form-group" style="margin-bottom:0;">
+            <span class="cc-form-label">Drawing Tool</span>
+            <div class="cc-tool-grid">${toolsHtml}</div>
+          </div>
+
+          <div class="cc-form-group" style="margin-bottom:0;">
+            <span class="cc-form-label">Indie Ink Swatches</span>
+            <div class="cc-swatches">${swatchesHtml}</div>
+          </div>
+
+          <div class="cc-form-group" style="margin-bottom:0;">
+            <label class="cc-form-label" for="cc-sketch-size">Brush Size: <span id="cc-sketch-size-val">${this.sketchSize}px</span></label>
+            <input type="range" id="cc-sketch-size" min="1" max="16" value="${this.sketchSize}" />
+          </div>
+
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="cc-btn" id="cc-sketch-undo" style="flex:1;">Undo</button>
+            <button type="button" class="cc-btn" id="cc-sketch-clear" style="flex:1;">Clear Page</button>
+          </div>
+
+          <div class="cc-form-group" style="margin-bottom:0;">
+            <label class="cc-form-label" for="cc-sketch-title">Polaroid Title</label>
+            <input
+              type="text"
+              id="cc-sketch-title"
+              class="cc-input"
+              maxlength="32"
+              value="${escapeHtml(this.sketchTitle)}"
+              placeholder="e.g. 2am rain study"
+            />
+          </div>
+
+          <button type="button" class="cc-btn is-primary" id="cc-sketch-save">
+            ${iconSvg("pin")} Save &amp; Pin to Attic Wall (+20 GP)
+          </button>
+        </div>
       </div>
-      <div style="margin-top:10px;text-align:center;font-size:0.82rem;font-weight:700;color:#3b527a;">
-        Click any glowing landmark pin to waddle straight there!
-      </div>
+
+      <div class="cc-sketch-gallery" id="cc-sketch-gallery"></div>
     `;
+
+    const canvas = body.querySelector<HTMLCanvasElement>("#zine-sketch-canvas");
+    if (canvas) {
+      this.sketchpad = new ZineSketchpad(canvas);
+      this.sketchpad.setTool(this.sketchTool);
+      this.sketchpad.setColor(this.sketchColor);
+      this.sketchpad.setSize(this.sketchSize);
+    }
+
+    body.querySelectorAll<HTMLButtonElement>("[data-sketch-tool]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        const tool = btn.dataset.sketchTool as SketchTool;
+        this.sketchTool = tool;
+        if (tool === "sharpie") this.sketchColor = "#b8324a";
+        else if (tool === "charcoal" || tool === "ink") this.sketchColor = "#1c1822";
+        this.sketchpad?.setTool(tool);
+        if (tool !== "whiteout") this.sketchpad?.setColor(this.sketchColor);
+
+        body.querySelectorAll("[data-sketch-tool]").forEach((b) =>
+          b.classList.toggle("is-active", b === btn)
+        );
+        body.querySelectorAll<HTMLButtonElement>("[data-sketch-color]").forEach((s) =>
+          s.classList.toggle("is-selected", s.dataset.sketchColor === this.sketchColor)
+        );
+      });
+    });
+
+    body.querySelectorAll<HTMLButtonElement>("[data-sketch-color]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        const hex = btn.dataset.sketchColor || SKETCH_SWATCHES[0];
+        this.sketchColor = hex;
+        this.sketchpad?.setColor(hex);
+        body.querySelectorAll("[data-sketch-color]").forEach((b) =>
+          b.classList.toggle("is-selected", b === btn)
+        );
+      });
+    });
+
+    const sizeInput = body.querySelector<HTMLInputElement>("#cc-sketch-size");
+    const sizeVal = body.querySelector("#cc-sketch-size-val");
+    sizeInput?.addEventListener("input", () => {
+      const sz = Number(sizeInput.value) || 5;
+      this.sketchSize = sz;
+      if (sizeVal) sizeVal.textContent = `${sz}px`;
+      this.sketchpad?.setSize(sz);
+    });
+
+    body.querySelector("#cc-sketch-undo")?.addEventListener("click", () => {
+      sfx.click();
+      this.sketchpad?.undo();
+    });
+
+    body.querySelector("#cc-sketch-clear")?.addEventListener("click", () => {
+      sfx.click();
+      this.sketchpad?.clear();
+    });
+
+    const titleInput = body.querySelector<HTMLInputElement>("#cc-sketch-title");
+    titleInput?.addEventListener("input", () => {
+      this.sketchTitle = titleInput.value;
+    });
+
+    body.querySelector("#cc-sketch-save")?.addEventListener("click", () => {
+      if (!this.sketchpad) return;
+      const dataUrl = this.sketchpad.exportDataUrl();
+      const title = this.sketchTitle.trim() || "Untitled Zine Page";
+      const saved = store.saveSketch(title, dataUrl);
+      if (saved) {
+        sfx.shutter();
+        this.sketchTitle = "";
+        if (titleInput) titleInput.value = "";
+        this.renderSketchGalleryOnly();
+      }
+    });
+
+    this.renderSketchGalleryOnly();
   }
 
-  private buildShopModalBody(): string {
+  private renderSketchGalleryOnly(): void {
+    const gallery = this.root.querySelector("#cc-sketch-gallery");
+    if (!gallery) return;
     const state = store.getState();
-    const items = SHOP_ITEMS.filter((it) => it.category === this.shopTab);
-    const quote = BARNABY_QUOTES[this.barnabyQuoteIdx % BARNABY_QUOTES.length];
 
-    const cards = items
-      .map((item) => {
-        const ownedHat =
-          item.category === "hat" && state.ownedHats.includes(item.id);
-        const canAfford = state.gp >= item.price;
-        const ownedCount = state.inventory[item.id] ?? 0;
+    if (state.sketches.length === 0) {
+      gallery.innerHTML = `
+        <div class="cc-card-title" style="margin-bottom:6px;">Pinned Zine Gallery (0)</div>
+        <div class="cc-empty">No saved zine pages yet. Draw something moody above and pin it to your Attic Studio wall!</div>
+      `;
+      return;
+    }
 
-        const stats: string[] = [];
-        if (item.hunger) stats.push(`+${item.hunger} Hunger`);
-        if (item.happiness) stats.push(`+${item.happiness} Happy`);
-        if (item.energy) stats.push(`+${item.energy} Energy`);
-
+    const thumbsHtml = state.sketches
+      .map((sk) => {
+        const isPinned = state.activeSketchId === sk.id;
         return `
-          <div class="cc-item-card">
-            <div>
-              <div class="cc-item-top">
-                <div class="cc-item-icon">${item.icon}</div>
-                <div>
-                  <div class="cc-item-name">${escapeHtml(item.name)}</div>
-                  ${
-                    ownedCount > 0 && item.category !== "hat"
-                      ? `<div style="font-size:0.7rem;font-weight:800;color:#2563eb;">In bag: ${ownedCount}</div>`
-                      : ""
-                  }
-                </div>
-              </div>
-              <div class="cc-item-desc" style="margin-top:6px;">${escapeHtml(
-                item.description
-              )}</div>
-              ${
-                stats.length
-                  ? `<div class="cc-item-stats" style="margin-top:6px;">${stats
-                      .map((s) => `<span class="cc-stat-chip">${s}</span>`)
-                      .join("")}</div>`
-                  : ""
-              }
-            </div>
-            <div class="cc-item-footer">
-              <span class="cc-price-tag">🪙 ${item.price} GP</span>
-              ${
-                ownedHat
-                  ? `<button type="button" class="cc-btn cc-btn-sm cc-btn-cream" disabled>✓ Owned</button>`
-                  : `<button type="button" class="cc-btn cc-btn-sm cc-btn-gold" data-buy-id="${escapeHtml(
-                      item.id
-                    )}" ${canAfford ? "" : "disabled"}>Buy</button>`
-              }
+          <div class="cc-zine-thumb ${isPinned ? "is-pinned" : ""}">
+            <img src="${escapeHtml(sk.dataUrl)}" alt="${escapeHtml(sk.title)}" />
+            <div class="cc-zine-thumb-title">${escapeHtml(sk.title)}</div>
+            <div class="cc-zine-thumb-actions">
+              <button type="button" class="cc-zine-mini-btn ${isPinned ? "is-pin" : ""}" data-pin-sketch="${escapeHtml(sk.id)}">
+                ${isPinned ? "Pinned on Wall" : "Pin to Attic"}
+              </button>
+              <button type="button" class="cc-zine-mini-btn is-del" data-del-sketch="${escapeHtml(sk.id)}" title="Delete Sketch">
+                ${iconSvg("trash")}
+              </button>
             </div>
           </div>
         `;
       })
       .join("");
 
-    return `
-      <div class="cc-shopkeeper-banner">
-        <img
-          class="cc-shopkeeper-img"
-          src="/creatures/assets/shopkeeper-barnaby.png"
-          alt="Barnaby the Shopkeeper"
-        />
-        <div class="cc-shopkeeper-bubble">
-          <div class="cc-shopkeeper-name">Barnaby's General Store • Your Wallet: 🪙 ${state.gp.toLocaleString()} GP</div>
-          <div class="cc-shopkeeper-quote">"${escapeHtml(quote)}"</div>
-        </div>
+    gallery.innerHTML = `
+      <div class="cc-card-title" style="margin-bottom:6px;">
+        <span>Pinned Zine Gallery (${state.sketches.length} / 12)</span>
+        <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);">Click to hang on your Attic Studio wall</span>
       </div>
-
-      <div class="cc-tabs">
-        <button type="button" class="cc-tab-btn ${
-          this.shopTab === "food" ? "is-active" : ""
-        }" data-shop-tab="food">🍓 Food</button>
-        <button type="button" class="cc-tab-btn ${
-          this.shopTab === "hat" ? "is-active" : ""
-        }" data-shop-tab="hat">🎩 Hats &amp; Gear</button>
-        <button type="button" class="cc-tab-btn ${
-          this.shopTab === "furniture" ? "is-active" : ""
-        }" data-shop-tab="furniture">🪑 Den Furniture</button>
-      </div>
-
-      <div class="cc-item-grid">${cards}</div>
+      <div class="cc-gallery-grid">${thumbsHtml}</div>
     `;
+
+    gallery.querySelectorAll<HTMLButtonElement>("[data-pin-sketch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        const id = btn.dataset.pinSketch ?? null;
+        const current = store.getState().activeSketchId;
+        store.setActiveSketch(current === id ? null : id);
+      });
+    });
+
+    gallery.querySelectorAll<HTMLButtonElement>("[data-del-sketch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        const id = btn.dataset.delSketch;
+        if (id) store.deleteSketch(id);
+      });
+    });
   }
 
-  private buildBagModalBody(): string {
+  // =========================================================================
+  // 3. WARDROBE & PAINT BRUSH STUDIO MODAL
+  // =========================================================================
+
+  private renderWardrobeModal(body: HTMLElement): void {
     const state = store.getState();
-    const critter = store.getActiveCritter();
-    const sp = critter ? SPECIES[critter.species] : null;
+    const active = store.getActiveCritter();
 
-    let content = "";
+    const tabs: { id: BagTab; label: string }[] = [
+      { id: "wearables", label: "Head / Face / Neck-Back" },
+      { id: "brushes", label: "Paint Brushes" },
+      { id: "food", label: "Snacks" },
+      { id: "furniture", label: "Studio Furniture" },
+    ];
 
-    if (this.bagTab === "food") {
-      const foods = this.getOwnedFoods(state);
-      if (foods.length === 0) {
-        content = `
-          <div class="cc-empty-state">
-            Your Food Pouch is empty! Grab a free slice from the Giant Jelly at Tidepool Cove or visit Barnaby's Shop.
-          </div>
-        `;
-      } else {
-        content = `<div class="cc-item-grid">${foods
-          .map(({ id, count }) => {
-            const item = ITEMS_BY_ID[id];
-            const isFav = sp?.favoriteFood === id;
-            const stats: string[] = [];
-            if (item.hunger) stats.push(`+${item.hunger} Hunger`);
-            if (item.happiness) stats.push(`+${item.happiness} Happy`);
-            if (item.energy) stats.push(`+${item.energy} Energy`);
+    const tabsHtml = tabs
+      .map(
+        (t) => `
+        <button type="button" class="cc-tab ${this.bagTab === t.id ? "is-active" : ""}" data-bag-tab="${t.id}">
+          ${escapeHtml(t.label)}
+        </button>
+      `
+      )
+      .join("");
 
-            return `
-              <div class="cc-item-card">
-                <div>
-                  <div class="cc-item-top">
-                    <div class="cc-item-icon">${item.icon}</div>
-                    <div>
-                      <div class="cc-item-name">${escapeHtml(item.name)}</div>
-                      <div style="font-size:0.72rem;font-weight:800;color:#2563eb;">
-                        Owned: x${count}${isFav ? " • ⭐ Favorite!" : ""}
+    let contentHtml = "";
+
+    if (this.bagTab === "wearables") {
+      const slots: { slot: WearableSlot; label: string; equipped: string | null }[] = [
+        { slot: "hat", label: "Headwear", equipped: active?.equippedHat ?? null },
+        { slot: "eyewear", label: "Face & Aura", equipped: active?.equippedEyewear ?? null },
+        { slot: "neck", label: "Neck & Back", equipped: active?.equippedNeck ?? null },
+      ];
+
+      contentHtml = slots
+        .map((s) => {
+          const owned = SHOP_ITEMS.filter(
+            (it) => it.category === s.slot && state.ownedWearables.includes(it.id)
+          );
+          const cards =
+            owned.length > 0
+              ? owned
+                  .map((it) => {
+                    const isEq = s.equipped === it.id;
+                    return `
+                      <div class="cc-item-card ${isEq ? "is-equipped" : ""}">
+                        <div>
+                          <div class="cc-item-head">
+                            <div>
+                              <div class="cc-item-name">
+                                ${it.color ? `<span class="cc-item-swatch" style="background:${escapeHtml(it.color)};"></span>` : ""}
+                                ${escapeHtml(it.name)}
+                              </div>
+                              <div class="cc-item-cat">${escapeHtml(s.label)}</div>
+                            </div>
+                          </div>
+                          <p class="cc-item-desc">${escapeHtml(it.description)}</p>
+                        </div>
+                        <button
+                          type="button"
+                          class="cc-btn ${isEq ? "is-ochre" : "is-primary"}"
+                          data-equip-slot="${s.slot}"
+                          data-equip-id="${isEq ? "" : escapeHtml(it.id)}"
+                        >
+                          ${isEq ? "Unequip" : "Wear Now"}
+                        </button>
                       </div>
-                    </div>
-                  </div>
-                  <div class="cc-item-stats" style="margin-top:6px;">
-                    ${stats.map((s) => `<span class="cc-stat-chip">${s}</span>`).join("")}
-                  </div>
-                </div>
-                <div class="cc-item-footer">
-                  <span style="font-size:0.74rem;font-weight:700;color:#4b6594;">For ${escapeHtml(
-                    critter?.name ?? "Critter"
-                  )}</span>
-                  <button type="button" class="cc-btn cc-btn-sm cc-btn-green" data-bag-feed="${escapeHtml(
-                    id
-                  )}">Feed 🍓</button>
+                    `;
+                  })
+                  .join("")
+              : `<div class="cc-empty">No ${escapeHtml(s.label.toLowerCase())} owned yet. Check Barnaby's Vinyl &amp; Thrift!</div>`;
+
+          return `
+            <div>
+              <div class="cc-wardrobe-section-title">${escapeHtml(s.label)}</div>
+              <div class="cc-item-grid">${cards}</div>
+            </div>
+          `;
+        })
+        .join("");
+    } else if (this.bagTab === "brushes") {
+      const sp = active ? SPECIES[active.species] : SPECIES.pebblin;
+      const brushIds = Object.keys(PAINT_BRUSHES) as PaintBrushId[];
+      const cards = brushIds
+        .map((id) => {
+          const b = PAINT_BRUSHES[id];
+          const owned = state.ownedBrushes.includes(id);
+          const isEquipped = active?.paintBrush === id;
+          return `
+            <div class="cc-item-card ${isEquipped ? "is-equipped" : ""}">
+              <div class="cc-brush-preview">
+                <img src="${escapeHtml(sp.sprite)}" alt="${escapeHtml(b.name)}" style="filter:${escapeHtml(b.cssFilter)};" />
+                <div>
+                  <div class="cc-item-name">${escapeHtml(b.name)}</div>
+                  <p class="cc-item-desc">${escapeHtml(b.description)}</p>
                 </div>
               </div>
-            `;
-          })
-          .join("")}</div>`;
-      }
-    } else if (this.bagTab === "hat") {
-      if (state.ownedHats.length === 0) {
-        content = `
-          <div class="cc-empty-state">
-            No hats in your Wardrobe yet! Visit Barnaby's General Store to pick up a Propeller Cap, Crown, or Cool Shades!
+              ${
+                owned
+                  ? `<button type="button" class="cc-btn ${isEquipped ? "is-ochre" : "is-primary"}" data-apply-brush="${id}" ${isEquipped ? "disabled" : ""}>
+                      ${isEquipped ? "Current Finish" : "Apply Paint Brush"}
+                    </button>`
+                  : `<button type="button" class="cc-btn" data-goto-shop-brush="1">Locked — Buy at Barnaby's</button>`
+              }
+            </div>
+          `;
+        })
+        .join("");
+      contentHtml = `<div class="cc-item-grid">${cards}</div>`;
+    } else if (this.bagTab === "food") {
+      const foods = SHOP_ITEMS.filter(
+        (it) => it.category === "food" && (state.inventory[it.id] ?? 0) > 0
+      );
+      if (foods.length === 0) {
+        contentHtml = `
+          <div class="cc-empty">
+            Your backpack is out of late-night snacks.
+            <div style="margin-top:8px;">
+              <button type="button" class="cc-btn is-primary" data-goto-shop-food="1">Visit Barnaby's Counter</button>
+            </div>
           </div>
         `;
       } else {
-        content = `<div class="cc-item-grid">${state.ownedHats
-          .map((hatId) => {
-            const item = ITEMS_BY_ID[hatId];
-            if (!item) return "";
-            const equipped = critter?.equippedHat === hatId;
+        contentHtml = `<div class="cc-item-grid">${foods
+          .map((it) => {
+            const qty = state.inventory[it.id] ?? 0;
+            const isFav = active && SPECIES[active.species]?.favoriteFood === it.id;
             return `
               <div class="cc-item-card">
                 <div>
-                  <div class="cc-item-top">
-                    <div class="cc-item-icon">${item.icon}</div>
-                    <div>
-                      <div class="cc-item-name">${escapeHtml(item.name)}</div>
-                      <div style="font-size:0.72rem;font-weight:800;color:${
-                        equipped ? "#15803d" : "#4b6594"
-                      };">${equipped ? "★ Currently Wearing" : "In Wardrobe"}</div>
-                    </div>
+                  <div class="cc-item-head">
+                    <div class="cc-item-name">${escapeHtml(it.name)}</div>
+                    <span class="cc-item-price">×${qty}</span>
                   </div>
-                  <div class="cc-item-desc" style="margin-top:6px;">${escapeHtml(
-                    item.description
-                  )}</div>
+                  <p class="cc-item-desc">${escapeHtml(it.description)}</p>
+                  <div class="cc-item-stats">
+                    Hunger +${it.hunger ?? 0} • Mood +${it.happiness ?? 0} • Energy +${it.energy ?? 0}
+                    ${isFav ? " • FAVORITE" : ""}
+                  </div>
                 </div>
-                <div class="cc-item-footer" style="justify-content:flex-end;">
-                  <button
-                    type="button"
-                    class="cc-btn cc-btn-sm ${equipped ? "cc-btn-cream" : "cc-btn-pink"}"
-                    data-equip-hat="${equipped ? "" : escapeHtml(hatId)}"
-                  >
-                    ${equipped ? "Unequip" : "Wear Hat"}
-                  </button>
-                </div>
+                <button type="button" class="cc-btn is-primary" data-feed-item="${escapeHtml(it.id)}">
+                  ${iconSvg("coffee")} Feed ${escapeHtml(active?.name ?? "Critter")}
+                </button>
               </div>
             `;
           })
           .join("")}</div>`;
       }
     } else {
-      const furn = this.getOwnedFurniture(state);
-      const placedCount = state.denFurniture.length;
-      content = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:9px 12px;">
-          <span style="font-size:0.84rem;font-weight:800;color:#78350f;">
-            🏡 Placed in Den: ${placedCount} • Stored in Bag: ${furn.reduce((a, b) => a + b.count, 0)}
+      const furn = SHOP_ITEMS.filter(
+        (it) => it.category === "furniture" && (state.inventory[it.id] ?? 0) > 0
+      );
+      const list =
+        furn.length > 0
+          ? `<div class="cc-item-grid">${furn
+              .map(
+                (it) => `
+              <div class="cc-item-card">
+                <div>
+                  <div class="cc-item-head">
+                    <div class="cc-item-name">${escapeHtml(it.name)}</div>
+                    <span class="cc-item-price">×${state.inventory[it.id] ?? 0}</span>
+                  </div>
+                  <p class="cc-item-desc">${escapeHtml(it.description)}</p>
+                </div>
+                <button type="button" class="cc-btn is-teal" data-place-in-den="${escapeHtml(it.id)}">
+                  Place in Attic Studio
+                </button>
+              </div>
+            `
+              )
+              .join("")}</div>`
+          : `<div class="cc-empty">No boxed studio gear in storage. Placed items in your Attic: ${state.denFurniture.length}.</div>`;
+
+      contentHtml = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);">
+            Placed in Attic Studio: ${state.denFurniture.length} item(s)
           </span>
-          <button type="button" class="cc-btn cc-btn-sm cc-btn-gold" data-jump-decorate="1">
-            🪑 Open Den Decorator!
+          <button type="button" class="cc-btn is-primary" id="cc-jump-decorate-btn">
+            ${iconSvg("pin")} Open Attic Studio Decorator
           </button>
         </div>
-        ${
-          furn.length === 0
-            ? `<div class="cc-empty-state">No spare furniture in your bag. Buy cozy pieces from Barnaby's Shop or stow placed ones in your Den!</div>`
-            : `<div class="cc-item-grid">${furn
-                .map(({ id, count }) => {
-                  const item = ITEMS_BY_ID[id];
-                  return `
-                    <div class="cc-item-card">
-                      <div class="cc-item-top">
-                        <div class="cc-item-icon">${item.icon}</div>
-                        <div>
-                          <div class="cc-item-name">${escapeHtml(item.name)}</div>
-                          <div style="font-size:0.72rem;font-weight:800;color:#2563eb;">Stored: x${count}</div>
-                        </div>
-                      </div>
-                      <div class="cc-item-desc">${escapeHtml(item.description)}</div>
-                    </div>
-                  `;
-                })
-                .join("")}</div>`
-        }
+        ${list}
       `;
     }
 
-    return `
-      <div class="cc-tabs">
-        <button type="button" class="cc-tab-btn ${
-          this.bagTab === "food" ? "is-active" : ""
-        }" data-bag-tab="food">🍓 Food Pouch</button>
-        <button type="button" class="cc-tab-btn ${
-          this.bagTab === "hat" ? "is-active" : ""
-        }" data-bag-tab="hat">🎩 Wardrobe</button>
-        <button type="button" class="cc-tab-btn ${
-          this.bagTab === "furniture" ? "is-active" : ""
-        }" data-bag-tab="furniture">🪑 Den Furniture</button>
-      </div>
-      ${content}
+    body.innerHTML = `
+      <div class="cc-tabs">${tabsHtml}</div>
+      ${contentHtml}
     `;
+
+    body.querySelectorAll<HTMLButtonElement>("[data-bag-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        this.bagTab = btn.dataset.bagTab as BagTab;
+        this.renderWardrobeModal(body);
+      });
+    });
+
+    body.querySelectorAll<HTMLButtonElement>("[data-equip-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const slot = btn.dataset.equipSlot as WearableSlot;
+        const id = btn.dataset.equipId || null;
+        if (store.equipWearable(slot, id)) {
+          sfx.pop();
+        }
+      });
+    });
+
+    body.querySelectorAll<HTMLButtonElement>("[data-apply-brush]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const brushId = btn.dataset.applyBrush as PaintBrushId;
+        const res = store.applyPaintBrush(brushId);
+        if (res.ok) {
+          sfx.stamp();
+        }
+      });
+    });
+
+    body.querySelectorAll("[data-goto-shop-brush]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        this.shopFilter = "brush";
+        this.openModal("shop");
+      });
+    });
+
+    body.querySelectorAll("[data-goto-shop-food]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        this.shopFilter = "food";
+        this.openModal("shop");
+      });
+    });
+
+    body.querySelectorAll<HTMLButtonElement>("[data-feed-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.feedItem;
+        if (!id) return;
+        const res = store.feedActiveCritter(id);
+        if (res.ok) {
+          sfx.feed();
+          this.world?.triggerCritterJump();
+        }
+      });
+    });
+
+    body.querySelector("#cc-jump-decorate-btn")?.addEventListener("click", () => {
+      sfx.door();
+      this.closeModal();
+      this.world?.setRoom("den");
+      this.toggleDecorateMode(true);
+    });
+
+    body.querySelectorAll<HTMLButtonElement>("[data-place-in-den]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.placeInDen ?? null;
+        sfx.door();
+        this.closeModal();
+        this.world?.setRoom("den");
+        this.selectedFurnitureId = id;
+        this.toggleDecorateMode(true);
+        this.world?.setSelectedFurnitureItem(id);
+      });
+    });
   }
 
-  private buildStampsModalBody(): string {
-    const unlocked = new Set(store.getState().unlockedStamps);
-    const total = STAMPS.length;
-    const count = unlocked.size;
-    const pct = Math.round((count / total) * 100);
+  // =========================================================================
+  // 4. BARNABY'S VINYL, THRIFT & ZINE EMPORIUM MODAL
+  // =========================================================================
 
-    const grid = STAMPS.map((st) => {
-      const isUnlocked = unlocked.has(st.id);
-      return `
-        <div class="cc-stamp-card ${isUnlocked ? "is-unlocked" : "is-locked"}">
-          <div class="cc-stamp-medal">${st.icon}</div>
-          <div class="cc-stamp-name">${escapeHtml(st.name)}</div>
-          <div class="cc-stamp-desc">${escapeHtml(st.description)}</div>
-          <div class="cc-stamp-reward">${
-            isUnlocked ? "✓ Earned!" : `Reward: +${st.rewardGp} GP`
-          }</div>
-        </div>
-      `;
-    }).join("");
-
-    return `
-      <div class="cc-stamp-summary">
-        <span>🏆 Stamps Collected: ${count} / ${total} (${pct}%)</span>
-        <div class="cc-bar-track" style="width:180px;">
-          <div class="cc-bar-fill cc-bar-hunger" style="width:${pct}%;"></div>
-        </div>
-      </div>
-      <div class="cc-stamp-grid">${grid}</div>
-    `;
-  }
-
-  private buildArcadeModalBody(): string {
+  private renderShopModal(body: HTMLElement): void {
     const state = store.getState();
-    const highScore = state.stats.highScores[this.activeMinigame] ?? 0;
+    const filters: { id: ShopFilter; label: string }[] = [
+      { id: "all", label: "All" },
+      { id: "food", label: "Snacks" },
+      { id: "hat", label: "Head" },
+      { id: "eyewear", label: "Face" },
+      { id: "neck", label: "Neck/Back" },
+      { id: "brush", label: "Paint Brushes" },
+      { id: "furniture", label: "Studio" },
+    ];
 
-    const tabs = MINIGAME_META.map(
-      (g) => `
-        <button
-          type="button"
-          class="cc-tab-btn ${this.activeMinigame === g.id ? "is-active" : ""}"
-          data-arcade-game="${g.id}"
-        >
-          ${g.icon} ${escapeHtml(g.label)}
+    const tabsHtml = filters
+      .map(
+        (f) => `
+        <button type="button" class="cc-tab ${this.shopFilter === f.id ? "is-active" : ""}" data-shop-filter="${f.id}">
+          ${escapeHtml(f.label)}
+        </button>
+      `
+      )
+      .join("");
+
+    const items =
+      this.shopFilter === "all"
+        ? SHOP_ITEMS
+        : SHOP_ITEMS.filter((it) => it.category === this.shopFilter);
+
+    const cardsHtml = items
+      .map((it) => {
+        const isWearable =
+          it.category === "hat" || it.category === "eyewear" || it.category === "neck";
+        const alreadyOwned =
+          (isWearable && state.ownedWearables.includes(it.id)) ||
+          (it.category === "brush" &&
+            it.brushId !== undefined &&
+            state.ownedBrushes.includes(it.brushId));
+        const qtyInBag = state.inventory[it.id] ?? 0;
+        const canAfford = state.gp >= it.price;
+
+        return `
+          <div class="cc-item-card">
+            <div>
+              <div class="cc-item-head">
+                <div>
+                  <div class="cc-item-name">
+                    ${it.color ? `<span class="cc-item-swatch" style="background:${escapeHtml(it.color)};"></span>` : ""}
+                    ${escapeHtml(it.name)}
+                  </div>
+                  <div class="cc-item-cat">${escapeHtml(getCategoryLabel(it.category))}${qtyInBag > 0 ? ` • In Bag: ${qtyInBag}` : ""}</div>
+                </div>
+                <span class="cc-item-price">${it.price} GP</span>
+              </div>
+              <p class="cc-item-desc">${escapeHtml(it.description)}</p>
+              ${
+                it.category === "food"
+                  ? `<div class="cc-item-stats">Hunger +${it.hunger ?? 0} • Mood +${it.happiness ?? 0} • Energy +${it.energy ?? 0}</div>`
+                  : ""
+              }
+            </div>
+            <button
+              type="button"
+              class="cc-btn ${alreadyOwned ? "" : "is-primary"}"
+              data-buy-item="${escapeHtml(it.id)}"
+              ${alreadyOwned || !canAfford ? "disabled" : ""}
+            >
+              ${alreadyOwned ? "Owned" : canAfford ? `Buy (${it.price} GP)` : `Need ${it.price - state.gp} GP`}
+            </button>
+          </div>
+        `;
+      })
+      .join("");
+
+    body.innerHTML = `
+      <div class="cc-barnaby-banner">
+        <img class="cc-barnaby-pic" src="/creatures/assets/barnaby.png" alt="Barnaby" />
+        <div style="flex:1;">
+          <div class="cc-barnaby-name">BARNABY // CLERK &amp; VINYL SNOB</div>
+          <div class="cc-barnaby-quote">"${escapeHtml(BARNABY_QUOTES[this.barnabyQuoteIdx])}"</div>
+        </div>
+        <div class="cc-gp-badge">${iconSvg("coin")} ${state.gp} GP</div>
+      </div>
+
+      <div class="cc-tabs">${tabsHtml}</div>
+      <div class="cc-item-grid">${cardsHtml}</div>
+    `;
+
+    body.querySelectorAll<HTMLButtonElement>("[data-shop-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        this.shopFilter = btn.dataset.shopFilter as ShopFilter;
+        this.renderShopModal(body);
+      });
+    });
+
+    body.querySelectorAll<HTMLButtonElement>("[data-buy-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.buyItem;
+        if (!id) return;
+        const res = store.buyItem(id);
+        if (res.ok) {
+          sfx.coin();
+        } else {
+          sfx.bad();
+        }
+      });
+    });
+  }
+
+  // =========================================================================
+  // 5. LIVEJOURNAL PROFILE EDITOR MODAL
+  // =========================================================================
+
+  private renderProfileModal(body: HTMLElement): void {
+    const moodChipsHtml = MOOD_OPTIONS.map(
+      (m) => `
+        <button type="button" class="cc-mood-chip ${this.profileDraftMood === m ? "is-selected" : ""}" data-lj-mood="${escapeHtml(m)}">
+          ${escapeHtml(m)}
         </button>
       `
     ).join("");
 
-    const resultBanner = this.lastMinigameResult
-      ? `
-        <div class="cc-arcade-result">
-          <div class="cc-arcade-result-text">
-            ${this.lastMinigameResult.isNewHigh ? "🏆 NEW HIGH SCORE! " : "🎉 Great Run! "}
-            Score: ${this.lastMinigameResult.score} • Earned +${this.lastMinigameResult.gpEarned} GP!
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="cc-btn cc-btn-sm cc-btn-green" id="cc-arcade-replay">
-              🔄 Play Again
-            </button>
-            <button type="button" class="cc-btn cc-btn-sm cc-btn-cream" id="cc-arcade-back">
-              Back to Cove
-            </button>
-          </div>
+    body.innerHTML = `
+      <form id="cc-profile-form">
+        <div class="cc-form-group">
+          <label class="cc-form-label" for="cc-lj-handle-in">@Handle</label>
+          <input
+            type="text"
+            id="cc-lj-handle-in"
+            class="cc-input"
+            maxlength="22"
+            value="${escapeHtml(this.profileDraftHandle)}"
+            placeholder="vinyl_rain03"
+          />
         </div>
-      `
-      : "";
 
-    return `
-      <div class="cc-arcade-top">
-        <div class="cc-tabs" style="margin-bottom:0;border-bottom:none;padding-bottom:0;">${tabs}</div>
-        <div class="cc-pill cc-pill-gp">🏆 High Score: <span id="cc-arcade-best">${highScore}</span></div>
-      </div>
+        <div class="cc-form-group">
+          <span class="cc-form-label">Current Mood</span>
+          <div class="cc-mood-grid">${moodChipsHtml}</div>
+        </div>
 
-      <div class="cc-arcade-canvas-wrap">
-        <canvas id="minigame-canvas" width="640" height="420"></canvas>
-      </div>
+        <div class="cc-form-group">
+          <label class="cc-form-label" for="cc-lj-band-in">Favorite Band / Record</label>
+          <input
+            type="text"
+            id="cc-lj-band-in"
+            class="cc-input"
+            maxlength="40"
+            value="${escapeHtml(this.profileDraftBand)}"
+            placeholder="The Pier Signals"
+          />
+        </div>
 
-      <div id="cc-arcade-result-slot">${resultBanner}</div>
+        <div class="cc-form-group">
+          <label class="cc-form-label" for="cc-lj-bio-in">2-Line Lyric Bio</label>
+          <textarea
+            id="cc-lj-bio-in"
+            class="cc-textarea"
+            rows="2"
+            maxlength="120"
+            placeholder="people always leave. at least the vinyl stays."
+          >${escapeHtml(this.profileDraftBio)}</textarea>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+          <button type="button" class="cc-btn" id="cc-profile-cancel">Cancel</button>
+          <button type="submit" class="cc-btn is-primary">Save LiveJournal Card</button>
+        </div>
+      </form>
     `;
-  }
 
-  private bindModalEvents(): void {
-    const backdrop = document.getElementById("cc-modal-backdrop");
-    backdrop?.addEventListener("click", (e) => {
-      if (e.target === backdrop && this.canDismissModal()) {
-        sfx.click();
-        this.closeModal();
-      }
+    const handleIn = body.querySelector<HTMLInputElement>("#cc-lj-handle-in");
+    const bandIn = body.querySelector<HTMLInputElement>("#cc-lj-band-in");
+    const bioIn = body.querySelector<HTMLTextAreaElement>("#cc-lj-bio-in");
+
+    handleIn?.addEventListener("input", () => {
+      this.profileDraftHandle = handleIn.value;
+    });
+    bandIn?.addEventListener("input", () => {
+      this.profileDraftBand = bandIn.value;
+    });
+    bioIn?.addEventListener("input", () => {
+      this.profileDraftBio = bioIn.value;
     });
 
-    document.getElementById("cc-modal-close")?.addEventListener("click", () => {
+    body.querySelectorAll<HTMLButtonElement>("[data-lj-mood]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        this.profileDraftMood = btn.dataset.ljMood || MOOD_OPTIONS[0];
+        body.querySelectorAll("[data-lj-mood]").forEach((b) =>
+          b.classList.toggle("is-selected", b === btn)
+        );
+      });
+    });
+
+    body.querySelector("#cc-profile-cancel")?.addEventListener("click", () => {
       sfx.click();
       this.closeModal();
     });
 
-    const body = document.getElementById("cc-modal-body");
-    if (!body) return;
-
-    if (this.activeModal === "adopt") {
-      body.querySelectorAll<HTMLButtonElement>("[data-species]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          sfx.click();
-          const nameInput = document.getElementById(
-            "cc-adopt-name-input"
-          ) as HTMLInputElement | null;
-          if (nameInput) this.adoptName = nameInput.value;
-          this.adoptSpecies = btn.dataset.species as SpeciesId;
-          this.renderModal();
-        });
+    body.querySelector("#cc-profile-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      store.updateProfile({
+        handle: this.profileDraftHandle.replace(/^@+/, "").trim() || "vinyl_rain03",
+        mood: this.profileDraftMood,
+        favoriteBand: this.profileDraftBand.trim() || "The Pier Signals",
+        bio: this.profileDraftBio.trim() || "drawing in the dark while side B spins.",
       });
-
-      body.querySelectorAll<HTMLButtonElement>("[data-badge-color]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          sfx.click();
-          const nameInput = document.getElementById(
-            "cc-adopt-name-input"
-          ) as HTMLInputElement | null;
-          if (nameInput) this.adoptName = nameInput.value;
-          this.adoptBadgeColor = btn.dataset.badgeColor ?? BADGE_COLORS[0];
-          this.renderModal();
-        });
-      });
-
-      document.getElementById("cc-random-name-btn")?.addEventListener("click", () => {
-        sfx.pop();
-        const pick =
-          RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
-        this.adoptName = pick;
-        const nameInput = document.getElementById(
-          "cc-adopt-name-input"
-        ) as HTMLInputElement | null;
-        if (nameInput) nameInput.value = pick;
-      });
-
-      document.getElementById("cc-adopt-form")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const nameInput = document.getElementById(
-          "cc-adopt-name-input"
-        ) as HTMLInputElement | null;
-        const finalName = (nameInput?.value ?? this.adoptName).trim();
-        if (!finalName) return;
-        this.unlockAudioOnce();
-        store.adoptCritter(finalName, this.adoptSpecies, this.adoptBadgeColor);
-        sfx.stamp();
-        this.activeModal = null;
-        const modalRoot = document.getElementById("cc-modal-root");
-        if (modalRoot) modalRoot.innerHTML = "";
-        this.world?.triggerCritterJump();
-        this.world?.emote("🎉");
-      });
-    } else if (this.activeModal === "map") {
-      body.querySelectorAll<HTMLButtonElement>("[data-map-room]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const room = btn.dataset.mapRoom as RoomId;
-          this.closeModal();
-          this.goToRoom(room);
-        });
-      });
-    } else if (this.activeModal === "shop") {
-      body.querySelectorAll<HTMLButtonElement>("[data-shop-tab]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          sfx.click();
-          this.shopTab = btn.dataset.shopTab as ShopTab;
-          this.renderModal();
-        });
-      });
-
-      body.querySelectorAll<HTMLButtonElement>("[data-buy-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.buyId;
-          if (!id) return;
-          const res = store.buyItem(id);
-          if (res.ok) {
-            sfx.coin();
-          } else {
-            sfx.bad();
-          }
-        });
-      });
-    } else if (this.activeModal === "bag") {
-      body.querySelectorAll<HTMLButtonElement>("[data-bag-tab]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          sfx.click();
-          this.bagTab = btn.dataset.bagTab as BagTab;
-          this.renderModal();
-        });
-      });
-
-      body.querySelectorAll<HTMLButtonElement>("[data-bag-feed]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.bagFeed;
-          if (!id) return;
-          const res = store.feedActiveCritter(id);
-          if (res.ok) {
-            sfx.feed();
-            this.world?.emote(res.favorite ? "🌟" : "😋");
-          }
-        });
-      });
-
-      body.querySelectorAll<HTMLButtonElement>("[data-equip-hat]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const hatId = btn.dataset.equipHat || null;
-          const res = store.equipHat(hatId);
-          if (res.ok) {
-            sfx.click();
-            this.world?.triggerCritterJump();
-          }
-        });
-      });
-
-      body.querySelector("[data-jump-decorate]")?.addEventListener("click", () => {
-        sfx.door();
-        this.closeModal();
-        this.setDecorateMode(true);
-      });
-    } else if (this.activeModal === "arcade") {
-      body.querySelectorAll<HTMLButtonElement>("[data-arcade-game]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const game = btn.dataset.arcadeGame as MinigameId;
-          if (!game) return;
-          sfx.click();
-          this.activeMinigame = game;
-          this.lastMinigameResult = null;
-          this.renderModal();
-        });
-      });
-
-      this.mountMinigame();
-    }
-  }
-
-  private mountMinigame(): void {
-    const canvas = document.getElementById(
-      "minigame-canvas"
-    ) as HTMLCanvasElement | null;
-    if (!canvas) return;
-
-    if (this.minigameHost) {
-      this.minigameHost.stop();
-      this.minigameHost = null;
-    }
-
-    this.minigameHost = new MinigameHost(canvas, (result: MinigameResult) => {
-      this.lastMinigameResult = result;
-      const bestEl = document.getElementById("cc-arcade-best");
-      if (bestEl) {
-        bestEl.textContent = String(
-          store.getState().stats.highScores[result.game] ?? result.score
-        );
-      }
-
-      const slot = document.getElementById("cc-arcade-result-slot");
-      if (slot) {
-        slot.innerHTML = `
-          <div class="cc-arcade-result">
-            <div class="cc-arcade-result-text">
-              ${result.isNewHigh ? "🏆 NEW HIGH SCORE! " : "🎉 Great Run! "}
-              Score: ${result.score} • Earned +${result.gpEarned} GP!
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="cc-btn cc-btn-sm cc-btn-green" id="cc-arcade-replay">
-                🔄 Play Again
-              </button>
-              <button type="button" class="cc-btn cc-btn-sm cc-btn-cream" id="cc-arcade-back">
-                Back to Cove
-              </button>
-            </div>
-          </div>
-        `;
-        document
-          .getElementById("cc-arcade-replay")
-          ?.addEventListener("click", () => {
-            sfx.click();
-            this.lastMinigameResult = null;
-            slot.innerHTML = "";
-            this.minigameHost?.start(this.activeMinigame);
-          });
-        document
-          .getElementById("cc-arcade-back")
-          ?.addEventListener("click", () => {
-            sfx.click();
-            this.closeModal();
-          });
-      }
+      sfx.pop();
+      this.closeModal();
     });
-
-    this.minigameHost.start(this.activeMinigame);
   }
 
   // =========================================================================
-  // Toast Stack
+  // 6. SKETCHBOOK ISLAND MAP MODAL
+  // =========================================================================
+
+  private renderMapModal(body: HTMLElement): void {
+    const current = store.getState().currentRoom;
+    const pinsHtml = MAP_PINS.map(
+      (pin) => `
+        <button
+          type="button"
+          class="cc-map-pin ${current === pin.room ? "is-here" : ""}"
+          style="left:${pin.left};top:${pin.top};"
+          data-map-room="${pin.room}"
+        >
+          ${iconSvg(pin.icon)}
+          <span>${escapeHtml(pin.label)}</span>
+        </button>
+      `
+    ).join("");
+
+    body.innerHTML = `
+      <div class="cc-map-frame">
+        <img class="cc-map-img" src="/creatures/assets/island-map.png" alt="CritterCove Island Map" />
+        ${pinsHtml}
+      </div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-align:center;">
+        Click any inked pin to fast-travel across town.
+      </div>
+    `;
+
+    body.querySelectorAll<HTMLButtonElement>("[data-map-room]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.mapRoom as RoomId;
+        if (target) {
+          sfx.door();
+          this.world?.setRoom(target);
+          this.closeModal();
+        }
+      });
+    });
+  }
+
+  // =========================================================================
+  // 7. STAMP BOOK MODAL
+  // =========================================================================
+
+  private renderStampsModal(body: HTMLElement): void {
+    const unlocked = new Set(store.getState().unlockedStamps);
+
+    const cardsHtml = STAMPS.map((st) => {
+      const isDone = unlocked.has(st.id);
+      return `
+        <div class="cc-stamp-card ${isDone ? "is-unlocked" : ""}">
+          <div class="cc-stamp-seal">${iconSvg(getStampSvgName(st.id))}</div>
+          <div>
+            <div class="cc-stamp-name">${escapeHtml(st.name)}</div>
+            <div class="cc-stamp-desc">${escapeHtml(st.description)}</div>
+            <div class="cc-stamp-reward">${isDone ? "INKED" : `REWARD: +${st.rewardGp} GP`}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    body.innerHTML = `
+      <div class="cc-stamp-summary">
+        <span>COLLECTED ZINE STAMPS</span>
+        <strong>${unlocked.size} / ${STAMPS.length}</strong>
+      </div>
+      <div class="cc-stamp-grid">${cardsHtml}</div>
+    `;
+  }
+
+  // =========================================================================
+  // 8. TRIC ARCADE MODAL
+  // =========================================================================
+
+  private renderArcadeModal(body: HTMLElement): void {
+    const scores = store.getState().stats.highScores;
+    const currentMeta =
+      MINIGAME_META.find((m) => m.id === this.activeMinigame) ?? MINIGAME_META[0];
+
+    const tabsHtml = MINIGAME_META.map(
+      (g) => `
+        <button
+          type="button"
+          class="cc-arcade-tab ${g.id === this.activeMinigame ? "is-active" : ""}"
+          data-arcade-game="${g.id}"
+        >
+          <span class="cc-arcade-tab-title">${iconSvg(g.icon)} ${escapeHtml(g.label)}</span>
+          <span class="cc-arcade-tab-hs">BEST: ${scores[g.id] ?? 0}</span>
+        </button>
+      `
+    ).join("");
+
+    body.innerHTML = `
+      <div class="cc-arcade-tabs">${tabsHtml}</div>
+      <div class="cc-arcade-screen">
+        <canvas id="minigame-canvas" width="640" height="420"></canvas>
+      </div>
+      <div class="cc-arcade-footer">
+        <span id="cc-arcade-desc">${escapeHtml(currentMeta.subtitle)}</span>
+        <button type="button" class="cc-btn is-primary" id="cc-arcade-restart">Restart Cabinet</button>
+      </div>
+    `;
+
+    const canvas = body.querySelector<HTMLCanvasElement>("#minigame-canvas");
+    if (canvas) {
+      this.minigameHost = new MinigameHost(canvas, (_result: MinigameResult) => {
+        // High score badges refresh on next tab click or restart
+        const latest = store.getState().stats.highScores;
+        body.querySelectorAll<HTMLButtonElement>("[data-arcade-game]").forEach((btn) => {
+          const gid = btn.dataset.arcadeGame as MinigameId;
+          const hs = btn.querySelector(".cc-arcade-tab-hs");
+          if (hs && gid) hs.textContent = `BEST: ${latest[gid] ?? 0}`;
+        });
+      });
+      this.minigameHost.start(this.activeMinigame);
+    }
+
+    body.querySelectorAll<HTMLButtonElement>("[data-arcade-game]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        const gid = btn.dataset.arcadeGame as MinigameId;
+        if (!gid) return;
+        this.activeMinigame = gid;
+        body.querySelectorAll("[data-arcade-game]").forEach((b) =>
+          b.classList.toggle("is-active", b === btn)
+        );
+        const meta = MINIGAME_META.find((m) => m.id === gid);
+        const desc = body.querySelector("#cc-arcade-desc");
+        if (desc && meta) desc.textContent = meta.subtitle;
+        this.minigameHost?.start(gid);
+      });
+    });
+
+    body.querySelector("#cc-arcade-restart")?.addEventListener("click", () => {
+      sfx.click();
+      this.minigameHost?.start(this.activeMinigame);
+    });
+  }
+
+  // =========================================================================
+  // TOASTS
   // =========================================================================
 
   private showToast(toast: ToastMessage): void {
-    const stack = document.getElementById("cc-toast-stack");
+    const stack = this.root.querySelector("#cc-toast-stack");
     if (!stack) return;
 
-    if (toast.kind === "stamp") {
-      sfx.stamp();
-    }
+    const iconName: IconName =
+      toast.kind === "stamp"
+        ? "stamp"
+        : toast.kind === "reward"
+          ? "coin"
+          : toast.kind === "warn"
+            ? "skull"
+            : "star";
 
-    const el = document.createElement("div");
-    el.className = `cc-toast cc-toast-${toast.kind}`;
-    el.innerHTML = `
-      <div class="cc-toast-icon">${toast.icon}</div>
+    const node = document.createElement("div");
+    node.className = `cc-toast is-${toast.kind}`;
+    node.innerHTML = `
+      <div class="cc-toast-ico">${iconSvg(iconName)}</div>
       <div>
         <div class="cc-toast-title">${escapeHtml(toast.title)}</div>
         <div class="cc-toast-body">${escapeHtml(toast.body)}</div>
       </div>
     `;
 
-    const dismiss = () => {
-      el.remove();
-    };
-    el.addEventListener("click", dismiss);
-    stack.appendChild(el);
+    stack.appendChild(node);
+    while (stack.children.length > 4) {
+      stack.firstElementChild?.remove();
+    }
 
-    window.setTimeout(dismiss, 4400);
+    window.setTimeout(() => {
+      node.remove();
+    }, 4200);
+  }
+
+  public destroy(): void {
+    this.teardownModalResources();
+    this.world?.stop();
+    this.unsubscribeStore?.();
+    this.unsubscribeToast?.();
+    if (this.needsInterval !== null) {
+      window.clearInterval(this.needsInterval);
+    }
   }
 }
 
-export function initCritterCove(): CritterCoveUI | null {
-  if (typeof document === "undefined") return null;
-  const mount = document.getElementById("crittercove-app");
-  if (!mount) return null;
-  return new CritterCoveUI(mount);
-}
-
-if (typeof document !== "undefined") {
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      initCritterCove();
-    });
-  } else {
-    initCritterCove();
-  }
+// Auto-mount on browser boot
+const mountEl = document.getElementById("crittercove-app");
+if (mountEl) {
+  new CritterCoveUI(mountEl);
 }

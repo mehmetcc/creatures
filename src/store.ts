@@ -1,20 +1,33 @@
-import { ITEMS_BY_ID, SPECIES, STAMPS } from "./data";
+import {
+  ITEMS_BY_ID,
+  MIX_TRACKS,
+  PAINT_BRUSHES,
+  ROOMS,
+  SPECIES,
+  STAMPS,
+} from "./data";
 import type {
   Critter,
   GameState,
   GameStats,
   MinigameId,
+  PaintBrushId,
   PlacedFurniture,
+  PlayerProfile,
   RoomId,
   SpeciesId,
   ToastMessage,
+  ZineSketch,
 } from "./types";
 
-const STORAGE_KEY = "crittercove_save_v1";
-const SAVE_VERSION = 1;
+const STORAGE_KEY = "crittercove_03_save_v2";
+const SAVE_VERSION = 2;
+const MAX_CRITTERS = 6;
+const MAX_SKETCHES = 12;
 
 type StateListener = (state: GameState) => void;
 type ToastListener = (toast: ToastMessage) => void;
+type WearableSlot = "hat" | "eyewear" | "neck";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -33,6 +46,27 @@ function getTodayDateString(): string {
   return `${y}-${m}-${d}`;
 }
 
+function isValidSpecies(value: unknown): value is SpeciesId {
+  return typeof value === "string" && value in SPECIES;
+}
+
+function isValidBrush(value: unknown): value is PaintBrushId {
+  return typeof value === "string" && value in PAINT_BRUSHES;
+}
+
+function isValidRoom(value: unknown): value is RoomId {
+  return typeof value === "string" && value in ROOMS;
+}
+
+function createDefaultProfile(): PlayerProfile {
+  return {
+    handle: "xX_sketchbook_Xx",
+    mood: "melancholic",
+    bio: "people always leave. at least the vinyl stays.",
+    favoriteBand: "The Cure / Jimmy Eat World",
+  };
+}
+
 function createDefaultStats(): GameStats {
   return {
     totalSteps: 0,
@@ -42,6 +76,8 @@ function createDefaultStats(): GameStats {
     itemsBought: 0,
     jellyClaims: 0,
     digsCount: 0,
+    sketchesSaved: 0,
+    localsSpokenTo: 0,
     highScores: {
       "berry-catch": 0,
       "bubble-pop": 0,
@@ -53,38 +89,136 @@ function createDefaultStats(): GameStats {
 function createDefaultState(): GameState {
   return {
     version: SAVE_VERSION,
-    gp: 150,
+    gp: 200,
+    profile: createDefaultProfile(),
     critters: [],
     activeCritterId: null,
-    currentRoom: "plaza",
+    currentRoom: "den",
     inventory: {
-      "starberry-tart": 2,
-      "cozy-rug": 1,
-      "plush-bed": 1,
+      "iced-black-coffee": 2,
+      "midnight-cherry-pie": 1,
+      "lava-lamp": 1,
+      "art-easel": 1,
+      "poster-wall": 1,
     },
-    ownedHats: [],
-    denFurniture: [],
+    ownedWearables: ["striped-scarf", "indie-beanie"],
+    ownedBrushes: ["classic", "sketch"],
+    denFurniture: [
+      { uid: "starter_rug", itemId: "persian-rug", x: 400, y: 395 },
+      { uid: "starter_turntable", itemId: "turntable", x: 205, y: 295 },
+      { uid: "starter_bed", itemId: "canopy-bed", x: 615, y: 310 },
+    ],
+    sketches: [],
+    activeSketchId: null,
     unlockedStamps: [],
     lastJellyDate: null,
     lastTickAt: Date.now(),
     muted: false,
     bgmEnabled: true,
+    rainEnabled: true,
+    currentTrack: 0,
     stats: createDefaultStats(),
   };
 }
 
 function canUseStorage(): boolean {
   try {
-    return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+    return (
+      typeof window !== "undefined" &&
+      typeof window.localStorage !== "undefined"
+    );
   } catch {
     return false;
   }
+}
+
+function hydrateCritter(raw: unknown): Critter | null {
+  if (!raw || typeof raw !== "object") return null;
+  const c = raw as Partial<Critter>;
+  const species: SpeciesId = isValidSpecies(c.species) ? c.species : "pebblin";
+  const name =
+    typeof c.name === "string" && c.name.trim()
+      ? c.name.trim().slice(0, 18)
+      : SPECIES[species].name;
+
+  return {
+    id: typeof c.id === "string" && c.id ? c.id : makeId("critter"),
+    name,
+    species,
+    adoptedAt: typeof c.adoptedAt === "number" ? c.adoptedAt : Date.now(),
+    hunger:
+      typeof c.hunger === "number" && Number.isFinite(c.hunger)
+        ? clamp(Math.round(c.hunger), 0, 100)
+        : 78,
+    happiness:
+      typeof c.happiness === "number" && Number.isFinite(c.happiness)
+        ? clamp(Math.round(c.happiness), 0, 100)
+        : 76,
+    energy:
+      typeof c.energy === "number" && Number.isFinite(c.energy)
+        ? clamp(Math.round(c.energy), 0, 100)
+        : 82,
+    xp:
+      typeof c.xp === "number" && Number.isFinite(c.xp)
+        ? Math.max(0, Math.floor(c.xp))
+        : 0,
+    level:
+      typeof c.level === "number" && Number.isFinite(c.level)
+        ? Math.max(1, Math.floor(c.level))
+        : 1,
+    paintBrush: isValidBrush(c.paintBrush) ? c.paintBrush : "classic",
+    equippedHat: typeof c.equippedHat === "string" ? c.equippedHat : null,
+    equippedEyewear:
+      typeof c.equippedEyewear === "string" ? c.equippedEyewear : null,
+    equippedNeck: typeof c.equippedNeck === "string" ? c.equippedNeck : null,
+    badgeColor:
+      typeof c.badgeColor === "string" && c.badgeColor
+        ? c.badgeColor
+        : SPECIES[species].accentColor,
+  };
+}
+
+function hydrateFurniture(raw: unknown): PlacedFurniture | null {
+  if (!raw || typeof raw !== "object") return null;
+  const f = raw as Partial<PlacedFurniture>;
+  if (typeof f.itemId !== "string" || !ITEMS_BY_ID[f.itemId]) return null;
+  return {
+    uid: typeof f.uid === "string" && f.uid ? f.uid : makeId("furn"),
+    itemId: f.itemId,
+    x:
+      typeof f.x === "number" && Number.isFinite(f.x)
+        ? clamp(Math.round(f.x), 40, 760)
+        : 400,
+    y:
+      typeof f.y === "number" && Number.isFinite(f.y)
+        ? clamp(Math.round(f.y), 140, 480)
+        : 340,
+  };
+}
+
+function hydrateSketch(raw: unknown): ZineSketch | null {
+  if (!raw || typeof raw !== "object") return null;
+  const sk = raw as Partial<ZineSketch>;
+  if (typeof sk.dataUrl !== "string" || !sk.dataUrl.startsWith("data:image/")) {
+    return null;
+  }
+  return {
+    id: typeof sk.id === "string" && sk.id ? sk.id : makeId("sketch"),
+    title:
+      typeof sk.title === "string" && sk.title.trim()
+        ? sk.title.trim().slice(0, 32)
+        : "Untitled Zine Page",
+    dataUrl: sk.dataUrl,
+    createdAt: typeof sk.createdAt === "number" ? sk.createdAt : Date.now(),
+  };
 }
 
 export class GameStore {
   private state: GameState;
   private listeners = new Set<StateListener>();
   private toastListeners = new Set<ToastListener>();
+  private lastPetAt = 0;
+  private lastDigAt = 0;
 
   constructor() {
     this.state = this.loadState();
@@ -101,41 +235,154 @@ export class GameStore {
       const parsed = JSON.parse(raw) as Partial<GameState>;
       if (!parsed || typeof parsed !== "object") return fallback;
 
+      const defaultProfile = createDefaultProfile();
+      const rawProfile: Partial<PlayerProfile> =
+        parsed.profile && typeof parsed.profile === "object"
+          ? parsed.profile
+          : {};
+      const profile: PlayerProfile = {
+        handle:
+          typeof rawProfile.handle === "string" && rawProfile.handle.trim()
+            ? rawProfile.handle.trim().slice(0, 24)
+            : defaultProfile.handle,
+        mood:
+          typeof rawProfile.mood === "string" && rawProfile.mood.trim()
+            ? rawProfile.mood.trim().slice(0, 20)
+            : defaultProfile.mood,
+        bio:
+          typeof rawProfile.bio === "string"
+            ? rawProfile.bio.slice(0, 120)
+            : defaultProfile.bio,
+        favoriteBand:
+          typeof rawProfile.favoriteBand === "string"
+            ? rawProfile.favoriteBand.slice(0, 48)
+            : defaultProfile.favoriteBand,
+      };
+
+      const rawStats: Partial<GameStats> =
+        parsed.stats && typeof parsed.stats === "object" ? parsed.stats : {};
       const mergedStats: GameStats = {
         ...createDefaultStats(),
-        ...(parsed.stats ?? {}),
+        ...rawStats,
         highScores: {
-          "berry-catch": parsed.stats?.highScores?.["berry-catch"] ?? 0,
-          "bubble-pop": parsed.stats?.highScores?.["bubble-pop"] ?? 0,
-          "snowball-splat": parsed.stats?.highScores?.["snowball-splat"] ?? 0,
+          "berry-catch": Number(rawStats.highScores?.["berry-catch"] ?? 0) || 0,
+          "bubble-pop": Number(rawStats.highScores?.["bubble-pop"] ?? 0) || 0,
+          "snowball-splat":
+            Number(rawStats.highScores?.["snowball-splat"] ?? 0) || 0,
         },
       };
 
-      const critters = Array.isArray(parsed.critters) ? parsed.critters : [];
+      const critters: Critter[] = Array.isArray(parsed.critters)
+        ? parsed.critters
+            .map(hydrateCritter)
+            .filter((c): c is Critter => c !== null)
+            .slice(0, MAX_CRITTERS)
+        : [];
+
       const activeCritterId =
-        parsed.activeCritterId && critters.some((c) => c.id === parsed.activeCritterId)
+        typeof parsed.activeCritterId === "string" &&
+        critters.some((c) => c.id === parsed.activeCritterId)
           ? parsed.activeCritterId
           : critters[0]?.id ?? null;
 
+      const ownedBrushesSet = new Set<PaintBrushId>(["classic"]);
+      if (Array.isArray(parsed.ownedBrushes)) {
+        for (const b of parsed.ownedBrushes) {
+          if (isValidBrush(b)) ownedBrushesSet.add(b);
+        }
+      }
+
+      const ownedWearables = Array.isArray(parsed.ownedWearables)
+        ? Array.from(
+            new Set(
+              parsed.ownedWearables.filter(
+                (id): id is string => typeof id === "string" && id in ITEMS_BY_ID
+              )
+            )
+          )
+        : [...fallback.ownedWearables];
+
+      const inventory: Record<string, number> = {};
+      if (parsed.inventory && typeof parsed.inventory === "object") {
+        for (const [k, v] of Object.entries(parsed.inventory)) {
+          if (typeof v === "number" && Number.isFinite(v) && v > 0) {
+            inventory[k] = Math.floor(v);
+          }
+        }
+      } else {
+        Object.assign(inventory, fallback.inventory);
+      }
+
+      const denFurniture = Array.isArray(parsed.denFurniture)
+        ? parsed.denFurniture
+            .map(hydrateFurniture)
+            .filter((f): f is PlacedFurniture => f !== null)
+        : [];
+
+      const sketches = Array.isArray(parsed.sketches)
+        ? parsed.sketches
+            .map(hydrateSketch)
+            .filter((s): s is ZineSketch => s !== null)
+            .slice(0, MAX_SKETCHES)
+        : [];
+
+      const activeSketchId =
+        typeof parsed.activeSketchId === "string" &&
+        sketches.some((s) => s.id === parsed.activeSketchId)
+          ? parsed.activeSketchId
+          : sketches[0]?.id ?? null;
+
+      const trackCount = MIX_TRACKS.length;
+      const currentTrack =
+        typeof parsed.currentTrack === "number" &&
+        Number.isInteger(parsed.currentTrack) &&
+        parsed.currentTrack >= 0 &&
+        parsed.currentTrack < trackCount
+          ? parsed.currentTrack
+          : 0;
+
       return {
-        ...fallback,
-        ...parsed,
         version: SAVE_VERSION,
-        gp: typeof parsed.gp === "number" && Number.isFinite(parsed.gp) ? Math.max(0, Math.floor(parsed.gp)) : fallback.gp,
+        gp:
+          typeof parsed.gp === "number" && Number.isFinite(parsed.gp)
+            ? Math.max(0, Math.floor(parsed.gp))
+            : fallback.gp,
+        profile,
         critters,
         activeCritterId,
-        currentRoom: parsed.currentRoom ?? "plaza",
-        inventory:
-          parsed.inventory && typeof parsed.inventory === "object"
-            ? { ...parsed.inventory }
-            : { ...fallback.inventory },
-        ownedHats: Array.isArray(parsed.ownedHats) ? [...parsed.ownedHats] : [],
-        denFurniture: Array.isArray(parsed.denFurniture) ? [...parsed.denFurniture] : [],
-        unlockedStamps: Array.isArray(parsed.unlockedStamps) ? [...parsed.unlockedStamps] : [],
-        lastJellyDate: typeof parsed.lastJellyDate === "string" ? parsed.lastJellyDate : null,
-        lastTickAt: typeof parsed.lastTickAt === "number" ? parsed.lastTickAt : Date.now(),
+        currentRoom: isValidRoom(parsed.currentRoom)
+          ? parsed.currentRoom
+          : "plaza",
+        inventory,
+        ownedWearables,
+        ownedBrushes: Array.from(ownedBrushesSet),
+        denFurniture,
+        sketches,
+        activeSketchId,
+        unlockedStamps: Array.isArray(parsed.unlockedStamps)
+          ? Array.from(
+              new Set(
+                parsed.unlockedStamps.filter(
+                  (id): id is string => typeof id === "string"
+                )
+              )
+            )
+          : [],
+        lastJellyDate:
+          typeof parsed.lastJellyDate === "string"
+            ? parsed.lastJellyDate
+            : null,
+        lastTickAt:
+          typeof parsed.lastTickAt === "number" &&
+          Number.isFinite(parsed.lastTickAt)
+            ? parsed.lastTickAt
+            : Date.now(),
         muted: Boolean(parsed.muted),
-        bgmEnabled: parsed.bgmEnabled !== undefined ? Boolean(parsed.bgmEnabled) : true,
+        bgmEnabled:
+          parsed.bgmEnabled !== undefined ? Boolean(parsed.bgmEnabled) : true,
+        rainEnabled:
+          parsed.rainEnabled !== undefined ? Boolean(parsed.rainEnabled) : true,
+        currentTrack,
         stats: mergedStats,
       };
     } catch {
@@ -211,12 +458,12 @@ export class GameStore {
       leveledUp = true;
     }
     if (leveledUp) {
-      const bonusGp = 20;
+      const bonusGp = 25;
       this.state.gp += bonusGp;
       this.pushToast({
-        title: `${critter.name} reached Level ${critter.level}!`,
-        body: `Your bond grew stronger! Bonus +${bonusGp} GP.`,
-        icon: "⭐",
+        title: `${critter.name} reached Level ${critter.level}`,
+        body: `Your bond deepened. Bonus +${bonusGp} GP.`,
+        icon: "✦",
         kind: "reward",
       });
     }
@@ -230,17 +477,14 @@ export class GameStore {
       "first-waddle": s.stats.totalSteps >= 15,
       foodie: s.stats.foodsFed >= 5,
       "big-spender": s.stats.itemsBought >= 5,
-      "social-butterfly": s.stats.chatsSent + s.stats.emotesUsed >= 5,
-      "berry-pro": s.stats.highScores["berry-catch"] >= 150,
-      "bubble-wiz": s.stats.highScores["bubble-pop"] >= 150,
-      sharpshooter: s.stats.highScores["snowball-splat"] >= 150,
-      "interior-designer": s.denFurniture.length >= 3,
-      "jelly-taster": s.stats.jellyClaims >= 1,
-      "best-friend": s.critters.some(
-        (c) =>
-          c.level >= 3 ||
-          (c.happiness >= 95 && c.hunger >= 95 && s.stats.foodsFed >= 1)
-      ),
+      "zine-artist": s.stats.sketchesSaved >= 1 || s.sketches.length >= 1,
+      "paint-brush": s.critters.some((c) => c.paintBrush !== "classic"),
+      "local-regular": s.stats.localsSpokenTo >= 3,
+      "vinyl-hero": s.stats.highScores["berry-catch"] >= 150,
+      "static-wizard": s.stats.highScores["bubble-pop"] >= 150,
+      "attic-curator": s.denFurniture.length >= 3,
+      "midnight-regular":
+        s.stats.jellyClaims >= 1 || s.critters.some((c) => c.level >= 3),
     };
 
     for (const stamp of STAMPS) {
@@ -249,7 +493,7 @@ export class GameStore {
         s.unlockedStamps.push(stamp.id);
         s.gp += stamp.rewardGp;
         this.pushToast({
-          title: `Stamp Unlocked: ${stamp.name}!`,
+          title: `Stamp Unlocked: ${stamp.name}`,
           body: `${stamp.description} (+${stamp.rewardGp} GP)`,
           icon: stamp.icon,
           kind: "stamp",
@@ -258,48 +502,65 @@ export class GameStore {
     }
   }
 
-  adoptCritter(name: string, species: SpeciesId, badgeColor?: string): Critter {
-    const info = SPECIES[species];
+  adoptCritter(
+    name: string,
+    species: SpeciesId,
+    badgeColor?: string
+  ): Critter | null {
+    if (this.state.critters.length >= MAX_CRITTERS) {
+      this.pushToast({
+        title: "Attic Roster Full",
+        body: `You can adopt up to ${MAX_CRITTERS} critters in CritterCove '03.`,
+        icon: "🕯️",
+        kind: "warn",
+      });
+      return null;
+    }
+
+    const info = SPECIES[species] ?? SPECIES.pebblin;
     const cleanName = name.trim().slice(0, 18) || info.name;
 
     const critter: Critter = {
       id: makeId("critter"),
       name: cleanName,
-      species,
+      species: info.id,
       adoptedAt: Date.now(),
-      hunger: 88,
-      happiness: 92,
-      energy: 95,
+      hunger: 82,
+      happiness: 78,
+      energy: 86,
       xp: 0,
       level: 1,
+      paintBrush: "classic",
       equippedHat: null,
-      badgeColor: badgeColor || info.accentColor,
+      equippedEyewear: null,
+      equippedNeck: this.state.critters.length === 0 ? "striped-scarf" : null,
+      badgeColor: badgeColor?.trim() || info.accentColor,
     };
 
     this.state.critters.push(critter);
     this.state.activeCritterId = critter.id;
-    this.state.lastTickAt = Date.now();
+    this.emit();
 
     this.pushToast({
-      title: `Welcome home, ${critter.name}!`,
-      body: `Your ${info.name} is ready to explore Critter Cove!`,
-      icon: "🎉",
-      kind: "reward",
+      title: `${critter.name} joined your attic`,
+      body: `"${info.signatureQuote}"`,
+      icon: "🖤",
+      kind: "info",
     });
 
-    this.checkStamps();
-    this.emit();
     return critter;
   }
 
-  setActiveCritter(critterId: string): void {
-    if (!this.state.critters.some((c) => c.id === critterId)) return;
-    this.state.activeCritterId = critterId;
+  setActiveCritter(id: string): boolean {
+    const found = this.state.critters.find((c) => c.id === id);
+    if (!found) return false;
+    this.state.activeCritterId = found.id;
     this.emit();
+    return true;
   }
 
   setRoom(room: RoomId): void {
-    if (this.state.currentRoom === room) return;
+    if (!isValidRoom(room) || this.state.currentRoom === room) return;
     this.state.currentRoom = room;
     this.emit();
   }
@@ -310,7 +571,7 @@ export class GameStore {
     this.state.gp = Math.max(0, this.state.gp + delta);
     if (reason && delta > 0) {
       this.pushToast({
-        title: `+${delta} GP!`,
+        title: `+${delta} GP`,
         body: reason,
         icon: "🪙",
         kind: "reward",
@@ -322,157 +583,227 @@ export class GameStore {
   buyItem(itemId: string): { ok: boolean; message: string } {
     const item = ITEMS_BY_ID[itemId];
     if (!item) {
-      return { ok: false, message: "Barnaby couldn't find that item." };
+      return { ok: false, message: "Item not found in Barnaby's catalog." };
     }
 
-    if (item.category === "hat" && this.state.ownedHats.includes(item.id)) {
-      return { ok: false, message: `You already own the ${item.name}!` };
+    if (
+      item.category === "hat" ||
+      item.category === "eyewear" ||
+      item.category === "neck"
+    ) {
+      if (this.state.ownedWearables.includes(item.id)) {
+        return { ok: false, message: `You already own ${item.name}.` };
+      }
+    }
+
+    if (item.category === "brush") {
+      if (!item.brushId) {
+        return { ok: false, message: "That brush looks dried out." };
+      }
+      if (this.state.ownedBrushes.includes(item.brushId)) {
+        return { ok: false, message: `You already unlocked ${item.name}.` };
+      }
     }
 
     if (this.state.gp < item.price) {
-      return {
-        ok: false,
-        message: `Need ${item.price - this.state.gp} more GP for ${item.name}.`,
-      };
+      const msg = `Need ${item.price} GP (you have ${this.state.gp} GP).`;
+      this.pushToast({
+        title: "Short on GP",
+        body: msg,
+        icon: "🪙",
+        kind: "warn",
+      });
+      return { ok: false, message: msg };
     }
 
     this.state.gp -= item.price;
     this.state.stats.itemsBought += 1;
 
-    if (item.category === "hat") {
-      this.state.ownedHats.push(item.id);
+    if (
+      item.category === "hat" ||
+      item.category === "eyewear" ||
+      item.category === "neck"
+    ) {
+      this.state.ownedWearables.push(item.id);
+    } else if (item.category === "brush" && item.brushId) {
+      this.state.ownedBrushes.push(item.brushId);
     } else {
       this.state.inventory[item.id] = (this.state.inventory[item.id] ?? 0) + 1;
     }
 
-    this.pushToast({
-      title: `Bought ${item.name}!`,
-      body:
-        item.category === "hat"
-          ? "Added to your Hat Wardrobe!"
-          : item.category === "furniture"
-            ? "Ready to place in your Critter Den!"
-            : "Added to your Backpack!",
-      icon: item.icon,
-      kind: "reward",
-    });
-
     this.checkStamps();
     this.emit();
-    return { ok: true, message: `Bought ${item.name}!` };
+
+    const msg = `Picked up ${item.name} for ${item.price} GP.`;
+    this.pushToast({
+      title: `Bought ${item.name}`,
+      body:
+        item.category === "brush"
+          ? "Apply it from your Paint Brush kit in the Closet."
+          : msg,
+      icon: item.icon,
+      kind: "info",
+    });
+
+    return { ok: true, message: msg };
   }
 
-  feedActiveCritter(itemId: string): { ok: boolean; message: string; favorite?: boolean } {
+  feedActiveCritter(itemId: string): {
+    ok: boolean;
+    message: string;
+    favorite?: boolean;
+  } {
     const critter = this.getActiveCritter();
     if (!critter) {
-      return { ok: false, message: "Adopt a critter first!" };
+      return { ok: false, message: "Adopt a critter first." };
     }
 
     const item = ITEMS_BY_ID[itemId];
     if (!item || item.category !== "food") {
-      return { ok: false, message: "That doesn't look edible!" };
+      return { ok: false, message: "That isn't edible." };
     }
 
     const count = this.state.inventory[itemId] ?? 0;
     if (count <= 0) {
-      return { ok: false, message: `You're out of ${item.name}!` };
+      return { ok: false, message: `You're out of ${item.name}.` };
     }
 
-    if (count === 1) {
+    this.state.inventory[itemId] = count - 1;
+    if (this.state.inventory[itemId] <= 0) {
       delete this.state.inventory[itemId];
-    } else {
-      this.state.inventory[itemId] = count - 1;
     }
 
-    const speciesInfo = SPECIES[critter.species];
-    const isFavorite = speciesInfo.favoriteFood === item.id;
+    const info = SPECIES[critter.species];
+    const isFav = info.favoriteFood === item.id;
+    const hungerGain = item.hunger ?? 18;
+    const happyGain = (item.happiness ?? 12) + (isFav ? 12 : 0);
+    const energyGain = item.energy ?? 8;
 
-    critter.hunger = clamp(critter.hunger + (item.hunger ?? 15), 0, 100);
-    critter.happiness = clamp(
-      critter.happiness + (item.happiness ?? 10) + (isFavorite ? 12 : 0),
-      0,
-      100
-    );
-    critter.energy = clamp(critter.energy + (item.energy ?? 5), 0, 100);
+    critter.hunger = clamp(critter.hunger + hungerGain, 0, 100);
+    critter.happiness = clamp(critter.happiness + happyGain, 0, 100);
+    critter.energy = clamp(critter.energy + energyGain, 0, 100);
 
     this.state.stats.foodsFed += 1;
-    this.grantXp(critter, isFavorite ? 24 : 15);
+    this.grantXp(critter, isFav ? 28 : 16);
+    this.checkStamps();
+    this.emit();
 
-    const msg = isFavorite
-      ? `${critter.name} LOVED their favorite ${item.name}! Bonus Happiness & XP!`
-      : `${critter.name} happily munched the ${item.name}!`;
-
+    const msg = isFav
+      ? `${critter.name} loved their favorite: ${item.name}!`
+      : `Shared ${item.name} with ${critter.name}.`;
     this.pushToast({
-      title: isFavorite ? "Favorite Treat!" : "Yum!",
+      title: isFav ? "Favorite Snack!" : `Fed ${critter.name}`,
       body: msg,
       icon: item.icon,
-      kind: isFavorite ? "reward" : "info",
+      kind: isFav ? "reward" : "info",
     });
 
-    this.checkStamps();
-    this.emit();
-    return { ok: true, message: msg, favorite: isFavorite };
+    return { ok: true, message: msg, favorite: isFav };
   }
 
-  petActiveCritter(): { ok: boolean; xpGained: number } {
+  petActiveCritter(): { ok: boolean; message: string } {
     const critter = this.getActiveCritter();
-    if (!critter) return { ok: false, xpGained: 0 };
+    if (!critter) {
+      return { ok: false, message: "No active critter to check in on." };
+    }
 
-    critter.happiness = clamp(critter.happiness + 8, 0, 100);
-    const xpGained = 5;
-    this.grantXp(critter, xpGained);
+    const now = Date.now();
+    if (now - this.lastPetAt < 3500) {
+      return {
+        ok: false,
+        message: `${critter.name} is pretending not to enjoy the attention.`,
+      };
+    }
+    this.lastPetAt = now;
 
+    critter.happiness = clamp(critter.happiness + 9, 0, 100);
+    this.grantXp(critter, 6);
     this.checkStamps();
     this.emit();
-    return { ok: true, xpGained };
+
+    return {
+      ok: true,
+      message: `${critter.name} leaned into the headpat (just a little).`,
+    };
   }
 
   napActiveCritter(): { ok: boolean; message: string } {
     const critter = this.getActiveCritter();
     if (!critter) {
-      return { ok: false, message: "Adopt a critter first!" };
+      return { ok: false, message: "Adopt a critter first." };
     }
 
     critter.energy = 100;
     critter.happiness = clamp(critter.happiness + 10, 0, 100);
-    this.grantXp(critter, 6);
+    this.grantXp(critter, 10);
+    this.checkStamps();
+    this.emit();
 
-    const message = `${critter.name} took a cozy power nap and woke up at 100% Energy!`;
+    const msg = `${critter.name} crashed out to side B and woke up at 100% energy.`;
     this.pushToast({
-      title: "Cozy Power Nap!",
-      body: message,
+      title: "Attic Power Nap",
+      body: msg,
       icon: "💤",
       kind: "info",
     });
 
-    this.checkStamps();
-    this.emit();
-    return { ok: true, message };
+    return { ok: true, message: msg };
   }
 
-  equipHat(hatId: string | null): { ok: boolean; message: string } {
+  equipWearable(slot: WearableSlot, itemId: string | null): boolean {
+    const critter = this.getActiveCritter();
+    if (!critter) return false;
+
+    if (itemId !== null) {
+      const item = ITEMS_BY_ID[itemId];
+      if (!item || item.category !== slot) return false;
+      if (!this.state.ownedWearables.includes(itemId)) return false;
+    }
+
+    if (slot === "hat") {
+      critter.equippedHat = itemId;
+    } else if (slot === "eyewear") {
+      critter.equippedEyewear = itemId;
+    } else {
+      critter.equippedNeck = itemId;
+    }
+
+    this.emit();
+    return true;
+  }
+
+  applyPaintBrush(brushId: PaintBrushId): { ok: boolean; message: string } {
     const critter = this.getActiveCritter();
     if (!critter) {
-      return { ok: false, message: "Adopt a critter first!" };
+      return { ok: false, message: "Adopt a critter first." };
     }
 
-    if (hatId === null) {
-      critter.equippedHat = null;
-      this.emit();
-      return { ok: true, message: `Took off ${critter.name}'s hat.` };
+    if (!isValidBrush(brushId)) {
+      return { ok: false, message: "Unknown paint brush." };
     }
 
-    if (!this.state.ownedHats.includes(hatId)) {
-      return { ok: false, message: "You don't own that hat yet!" };
+    if (!this.state.ownedBrushes.includes(brushId)) {
+      return {
+        ok: false,
+        message: "Buy this Paint Brush at Barnaby's Vinyl & Zine first.",
+      };
     }
 
-    const item = ITEMS_BY_ID[hatId];
-    critter.equippedHat = hatId;
+    critter.paintBrush = brushId;
+    const brush = PAINT_BRUSHES[brushId];
+    this.grantXp(critter, brushId === "classic" ? 0 : 18);
+    this.checkStamps();
     this.emit();
-    return {
-      ok: true,
-      message: `${critter.name} put on the ${item?.name ?? "hat"}!`,
-    };
+
+    const msg = `${critter.name} is now styled in ${brush.name}.`;
+    this.pushToast({
+      title: "Paint Brush Applied",
+      body: msg,
+      icon: "🎨",
+      kind: "reward",
+    });
+
+    return { ok: true, message: msg };
   }
 
   placeFurniture(itemId: string, x: number, y: number): PlacedFurniture | null {
@@ -482,17 +813,16 @@ export class GameStore {
     const count = this.state.inventory[itemId] ?? 0;
     if (count <= 0) return null;
 
-    if (count === 1) {
+    this.state.inventory[itemId] = count - 1;
+    if (this.state.inventory[itemId] <= 0) {
       delete this.state.inventory[itemId];
-    } else {
-      this.state.inventory[itemId] = count - 1;
     }
 
     const placed: PlacedFurniture = {
       uid: makeId("furn"),
       itemId,
-      x: clamp(Math.round(x), 45, 755),
-      y: clamp(Math.round(y), 140, 490),
+      x: clamp(Math.round(x), 48, 752),
+      y: clamp(Math.round(y), 140, 480),
     };
 
     this.state.denFurniture.push(placed);
@@ -501,127 +831,226 @@ export class GameStore {
     return placed;
   }
 
-  moveFurniture(uid: string, x: number, y: number): void {
+  moveFurniture(uid: string, x: number, y: number): boolean {
     const target = this.state.denFurniture.find((f) => f.uid === uid);
-    if (!target) return;
-    target.x = clamp(Math.round(x), 45, 755);
-    target.y = clamp(Math.round(y), 140, 490);
+    if (!target) return false;
+    target.x = clamp(Math.round(x), 48, 752);
+    target.y = clamp(Math.round(y), 140, 480);
     this.emit();
+    return true;
   }
 
-  removeFurniture(uid: string): void {
+  removeFurniture(uid: string): boolean {
     const idx = this.state.denFurniture.findIndex((f) => f.uid === uid);
-    if (idx === -1) return;
+    if (idx === -1) return false;
     const [removed] = this.state.denFurniture.splice(idx, 1);
-    this.state.inventory[removed.itemId] = (this.state.inventory[removed.itemId] ?? 0) + 1;
+    this.state.inventory[removed.itemId] =
+      (this.state.inventory[removed.itemId] ?? 0) + 1;
     this.emit();
+    return true;
   }
 
-  claimDailyJelly(): { ok: boolean; message: string; alreadyClaimed?: boolean } {
-    const today = getTodayDateString();
-    if (this.state.lastJellyDate === today) {
-      const msg = "You already grabbed today's Giant Jelly slice! Come back tomorrow.";
-      this.pushToast({
-        title: "Giant Jelly",
-        body: msg,
-        icon: "🍮",
-        kind: "info",
-      });
-      return { ok: false, alreadyClaimed: true, message: msg };
+  saveSketch(title: string, dataUrl: string): ZineSketch | null {
+    if (!dataUrl || !dataUrl.startsWith("data:image/")) return null;
+
+    const cleanTitle = title.trim().slice(0, 32) || "2AM Attic Sketch";
+    const sketch: ZineSketch = {
+      id: makeId("sketch"),
+      title: cleanTitle,
+      dataUrl,
+      createdAt: Date.now(),
+    };
+
+    this.state.sketches.unshift(sketch);
+    if (this.state.sketches.length > MAX_SKETCHES) {
+      this.state.sketches = this.state.sketches.slice(0, MAX_SKETCHES);
     }
 
-    this.state.lastJellyDate = today;
-    this.state.inventory["jelly-cube"] = (this.state.inventory["jelly-cube"] ?? 0) + 1;
-    this.state.stats.jellyClaims += 1;
+    this.state.activeSketchId = sketch.id;
+    this.state.stats.sketchesSaved += 1;
 
-    const msg = "You scooped a fresh Wobbly Rainbow Jelly into your backpack!";
-    this.pushToast({
-      title: "Daily Giant Jelly!",
-      body: msg,
-      icon: "🍮",
-      kind: "reward",
-    });
+    const critter = this.getActiveCritter();
+    if (critter) {
+      this.grantXp(critter, 20);
+    }
 
     this.checkStamps();
     this.emit();
-    return { ok: true, message: msg };
+
+    this.pushToast({
+      title: "Pinned to Attic Wall",
+      body: `Saved "${sketch.title}" to your zine archive.`,
+      icon: "✒️",
+      kind: "reward",
+    });
+
+    return sketch;
   }
 
-  digTidepool(): { ok: boolean; message: string; gpFound?: number; itemFound?: string } {
-    const critter = this.getActiveCritter();
-    if (!critter) {
-      return { ok: false, message: "Adopt a critter first!" };
+  setActiveSketch(id: string | null): boolean {
+    if (id === null) {
+      this.state.activeSketchId = null;
+      this.emit();
+      return true;
     }
+    const found = this.state.sketches.find((s) => s.id === id);
+    if (!found) return false;
+    this.state.activeSketchId = found.id;
+    this.emit();
+    return true;
+  }
 
-    if (critter.energy < 6) {
-      const msg = `${critter.name} is too sleepy to dig! Take a quick nap in the Critter Den.`;
+  deleteSketch(id: string): boolean {
+    const idx = this.state.sketches.findIndex((s) => s.id === id);
+    if (idx === -1) return false;
+    this.state.sketches.splice(idx, 1);
+    if (this.state.activeSketchId === id) {
+      this.state.activeSketchId = this.state.sketches[0]?.id ?? null;
+    }
+    this.emit();
+    return true;
+  }
+
+  updateProfile(patch: Partial<PlayerProfile>): void {
+    const current = this.state.profile;
+    this.state.profile = {
+      handle:
+        typeof patch.handle === "string" && patch.handle.trim()
+          ? patch.handle.trim().slice(0, 24)
+          : current.handle,
+      mood:
+        typeof patch.mood === "string" && patch.mood.trim()
+          ? patch.mood.trim().slice(0, 20)
+          : current.mood,
+      bio:
+        typeof patch.bio === "string" ? patch.bio.slice(0, 120) : current.bio,
+      favoriteBand:
+        typeof patch.favoriteBand === "string"
+          ? patch.favoriteBand.slice(0, 48)
+          : current.favoriteBand,
+    };
+    this.emit();
+  }
+
+  claimDailyJelly(): { ok: boolean; message: string; itemId?: string } {
+    const today = getTodayDateString();
+    if (this.state.lastJellyDate === today) {
+      const msg = "Already grabbed today's free slice at Midnight Pier.";
       this.pushToast({
-        title: "Need Energy!",
+        title: "Pie Tin Empty",
         body: msg,
-        icon: "💤",
+        icon: "🥧",
         kind: "warn",
       });
       return { ok: false, message: msg };
     }
 
-    critter.energy = clamp(critter.energy - 6, 0, 100);
-    this.state.stats.digsCount += 1;
-    this.grantXp(critter, 6);
-
-    const roll = Math.random();
-    let gpFound = 0;
-    let itemFound: string | undefined;
-    let message = "";
-
-    if (roll < 0.15) {
-      gpFound = 35;
-      this.state.gp += gpFound;
-      message = "Whoa! You unearthed a Sparkling Cove Pearl worth +35 GP!";
-    } else if (roll < 0.4) {
-      const snackPool = ["kelp-soda", "starberry-tart", "golden-fishcake"];
-      itemFound = snackPool[Math.floor(Math.random() * snackPool.length)];
-      this.state.inventory[itemFound] = (this.state.inventory[itemFound] ?? 0) + 1;
-      gpFound = 5;
-      this.state.gp += gpFound;
-      const itemName = ITEMS_BY_ID[itemFound]?.name ?? "snack";
-      message = `Treasure picnic! Found a ${itemName} and +5 GP!`;
-    } else if (roll < 0.85) {
-      gpFound = 10 + Math.floor(Math.random() * 15);
-      this.state.gp += gpFound;
-      message = `Dug up a handful of shiny tidepool shells (+${gpFound} GP)!`;
-    } else {
-      gpFound = 4;
-      this.state.gp += gpFound;
-      message = "Pulled up a soggy pirate boot... Barnaby still gave you +4 GP for it!";
-    }
-
-    this.pushToast({
-      title: "Tidepool Dig!",
-      body: message,
-      icon: "🐚",
-      kind: "reward",
-    });
+    const rewardItemId = "midnight-cherry-pie";
+    this.state.lastJellyDate = today;
+    this.state.inventory[rewardItemId] =
+      (this.state.inventory[rewardItemId] ?? 0) + 1;
+    this.state.stats.jellyClaims += 1;
 
     this.checkStamps();
     this.emit();
-    return { ok: true, message, gpFound, itemFound };
+
+    const msg = "Scored a free slice of Midnight Cherry Pie from the pier table!";
+    this.pushToast({
+      title: "Midnight Pier Freebie",
+      body: msg,
+      icon: "🥧",
+      kind: "reward",
+    });
+
+    return { ok: true, message: msg, itemId: rewardItemId };
   }
 
-  recordStep(count = 1): void {
-    const steps = Math.max(1, Math.floor(count));
-    this.state.stats.totalSteps += steps;
+  digTidepool(): { ok: boolean; gpFound: number; message: string } {
+    const now = Date.now();
+    const cooldownMs = 5000;
+    if (now - this.lastDigAt < cooldownMs) {
+      const waitSec = Math.ceil((cooldownMs - (now - this.lastDigAt)) / 1000);
+      return {
+        ok: false,
+        gpFound: 0,
+        message: `Let the tide settle for ${waitSec}s before digging again.`,
+      };
+    }
+    this.lastDigAt = now;
+
+    const roll = Math.random();
+    let gpFound = 8;
+    let findLabel = "a rusted guitar pick";
+
+    if (roll > 0.88) {
+      gpFound = 35;
+      findLabel = "a rare first-press 7-inch single";
+    } else if (roll > 0.6) {
+      gpFound = 20;
+      findLabel = "a soggy 2002 heartbreak mixtape";
+    } else if (roll > 0.25) {
+      gpFound = 12;
+      findLabel = "a handful of sea glass & arcade tokens";
+    }
+
+    this.state.gp += gpFound;
+    this.state.stats.digsCount += 1;
+
+    const critter = this.getActiveCritter();
+    if (critter) {
+      critter.energy = clamp(critter.energy - 3, 0, 100);
+      this.grantXp(critter, 8);
+    }
+
     this.checkStamps();
+    this.emit();
+
+    const msg = `Unearthed ${findLabel}! (+${gpFound} GP)`;
+    this.pushToast({
+      title: "Driftwood Dig",
+      body: msg,
+      icon: "📼",
+      kind: "reward",
+    });
+
+    return { ok: true, gpFound, message: msg };
+  }
+
+  recordStep(): void {
+    this.state.stats.totalSteps += 1;
+    if (this.state.stats.totalSteps === 15) {
+      this.checkStamps();
+    }
     this.emit();
   }
 
   recordChat(): void {
     this.state.stats.chatsSent += 1;
+    const critter = this.getActiveCritter();
+    if (critter) {
+      critter.happiness = clamp(critter.happiness + 2, 0, 100);
+    }
     this.checkStamps();
     this.emit();
   }
 
   recordEmote(): void {
     this.state.stats.emotesUsed += 1;
+    const critter = this.getActiveCritter();
+    if (critter) {
+      critter.happiness = clamp(critter.happiness + 2, 0, 100);
+    }
+    this.checkStamps();
+    this.emit();
+  }
+
+  recordLocalTalk(): void {
+    this.state.stats.localsSpokenTo += 1;
+    const critter = this.getActiveCritter();
+    if (critter) {
+      critter.happiness = clamp(critter.happiness + 4, 0, 100);
+      this.grantXp(critter, 10);
+    }
     this.checkStamps();
     this.emit();
   }
@@ -630,13 +1059,13 @@ export class GameStore {
     game: MinigameId,
     score: number,
     gpEarned: number
-  ): { isNewHighScore: boolean } {
+  ): void {
     const cleanScore = Math.max(0, Math.floor(score));
     const cleanGp = Math.max(0, Math.floor(gpEarned));
 
     const prevBest = this.state.stats.highScores[game] ?? 0;
-    const isNewHighScore = cleanScore > prevBest;
-    if (isNewHighScore) {
+    const isNewRecord = cleanScore > prevBest;
+    if (isNewRecord) {
       this.state.stats.highScores[game] = cleanScore;
     }
 
@@ -644,21 +1073,20 @@ export class GameStore {
 
     const critter = this.getActiveCritter();
     if (critter) {
+      critter.energy = clamp(critter.energy - 8, 0, 100);
       critter.happiness = clamp(critter.happiness + 8, 0, 100);
-      critter.energy = clamp(critter.energy - 5, 10, 100);
-      this.grantXp(critter, Math.max(8, Math.floor(cleanScore / 15)));
+      this.grantXp(critter, Math.min(45, Math.max(10, Math.floor(cleanScore / 6))));
     }
-
-    this.pushToast({
-      title: isNewHighScore ? "New High Score!" : "Arcade Payout!",
-      body: `Scored ${cleanScore} and earned +${cleanGp} GP!`,
-      icon: isNewHighScore ? "🏆" : "🪙",
-      kind: "reward",
-    });
 
     this.checkStamps();
     this.emit();
-    return { isNewHighScore };
+
+    this.pushToast({
+      title: isNewRecord ? `New High Score: ${cleanScore}!` : `Set Complete: ${cleanScore}`,
+      body: `Earned +${cleanGp} GP at TRIC Club.`,
+      icon: "🎸",
+      kind: "reward",
+    });
   }
 
   toggleMute(): boolean {
@@ -673,59 +1101,65 @@ export class GameStore {
     return this.state.bgmEnabled;
   }
 
+  toggleRain(): boolean {
+    this.state.rainEnabled = !this.state.rainEnabled;
+    this.emit();
+    return this.state.rainEnabled;
+  }
+
+  setTrack(index: number): number {
+    const count = MIX_TRACKS.length;
+    const safeIndex = ((Math.floor(index) % count) + count) % count;
+    this.state.currentTrack = safeIndex;
+    this.emit();
+    return safeIndex;
+  }
+
   resetSave(): void {
     this.state = createDefaultState();
     if (canUseStorage()) {
       try {
         window.localStorage.removeItem(STORAGE_KEY);
       } catch {
-        // ignore
+        // Ignore storage errors
       }
     }
     this.emit();
   }
 
-  tickNeeds(now = Date.now()): void {
+  tickNeeds(): void {
+    const now = Date.now();
     const elapsedMs = now - this.state.lastTickAt;
-    const elapsedMinutes = elapsedMs / 60000;
+    if (elapsedMs < 30_000) return;
 
-    // Only tick if at least 15 seconds have passed
-    if (elapsedMinutes < 0.25) return;
+    const minutes = Math.min(20, elapsedMs / 60_000);
+    this.state.lastTickAt = now;
 
-    // Cap offline decay at 4 hours so returning players stay cozy
-    const cappedMinutes = Math.min(elapsedMinutes, 240);
-    let changed = false;
+    if (this.state.critters.length === 0) {
+      this.saveState();
+      return;
+    }
 
     for (const critter of this.state.critters) {
-      const prevHunger = critter.hunger;
-      const prevEnergy = critter.energy;
-      const prevHappiness = critter.happiness;
-
-      // Gentle cozy decay rates with forgiving floors
-      const nextHunger = Math.max(25, critter.hunger - cappedMinutes * 0.35);
-      const nextEnergy = Math.max(25, critter.energy - cappedMinutes * 0.25);
-      const happyRate = nextHunger < 35 ? 0.28 : 0.16;
-      const nextHappiness = Math.max(30, critter.happiness - cappedMinutes * happyRate);
-
-      critter.hunger = Math.round(nextHunger * 10) / 10;
-      critter.energy = Math.round(nextEnergy * 10) / 10;
-      critter.happiness = Math.round(nextHappiness * 10) / 10;
-
-      if (
-        critter.hunger !== prevHunger ||
-        critter.energy !== prevEnergy ||
-        critter.happiness !== prevHappiness
-      ) {
-        changed = true;
-      }
+      critter.hunger = clamp(
+        Math.round(critter.hunger - minutes * 1.1),
+        5,
+        100
+      );
+      critter.energy = clamp(
+        Math.round(critter.energy - minutes * 0.7),
+        10,
+        100
+      );
+      const moodDrain = critter.hunger < 25 ? 1.4 : 0.5;
+      critter.happiness = clamp(
+        Math.round(critter.happiness - minutes * moodDrain),
+        10,
+        100
+      );
     }
 
-    this.state.lastTickAt = now;
-    if (changed) {
-      this.emit();
-    } else {
-      this.saveState();
-    }
+    this.emit();
   }
 }
 

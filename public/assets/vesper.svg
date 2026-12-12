@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <defs>
+    <clipPath id="vesper-tail-clip">
+      <path d="M 122 224 C 84 226, 48 202, 46 164 C 45 142, 60 124, 78 132 C 88 138, 92 152, 92 166 C 98 182, 112 192, 126 194 Z" />
+    </clipPath>
+    <clipPath id="vesper-scarf-clip">
+      <path d="M 112 162 C 134 176, 188 176, 208 162 C 216 172, 214 190, 202 196 C 184 204, 158 206, 140 202 L 138 232 C 130 236, 118 234, 112 228 L 116 196 C 106 188, 104 172, 112 162 Z" />
+    </clipPath>
+    <clipPath id="vesper-body-clip">
+      <path d="M 126 178 L 194 178 C 202 204, 202 232, 194 252 C 182 258, 142 258, 124 250 C 118 228, 120 202, 126 178 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- BUSHY SLATE-BLUE TAIL WITH CREAM TIP -->
+  <g id="vesper-tail">
+    <path d="M 122 224 C 84 226, 48 202, 46 164 C 45 142, 60 124, 78 132 C 88 138, 92 152, 92 166 C 98 182, 112 192, 126 194 Z"
+          fill="#5a6c94" />
+    <g clip-path="url(#vesper-tail-clip)">
+      <!-- Tail shadow -->
+      <path d="M 44 186 C 68 212, 98 218, 128 210 L 128 234 L 44 234 Z" fill="#404f73" />
+      <!-- Fluffy cream tail tip -->
+      <path d="M 40 124 L 96 124 L 94 166 L 80 158 L 72 172 L 58 162 L 42 172 Z" fill="#efe7d8" />
+      <!-- Subtle cream shadow -->
+      <path d="M 42 156 L 58 162 L 72 172 L 80 158 L 94 166 L 94 156 L 78 150 L 66 158 L 42 146 Z" fill="#d4c8b4" />
+    </g>
+    <path d="M 122 224 C 84 226, 48 202, 46 164 C 45 142, 60 124, 78 132 C 88 138, 92 152, 92 166 C 98 182, 112 192, 126 194 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- BACK HIND LEG -->
+  <g id="vesper-hind-leg">
+    <path d="M 124 220 C 110 230, 106 254, 114 268 C 118 274, 134 274, 138 266 L 138 242 Z"
+          fill="#353861" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- LANKY-CUTE TWILIGHT-INDIGO TORSO -->
+  <g id="vesper-body">
+    <path d="M 126 178 L 194 178 C 202 204, 202 232, 194 252 C 182 258, 142 258, 124 250 C 118 228, 120 202, 126 178 Z"
+          fill="#464a78" />
+    <g clip-path="url(#vesper-body-clip)">
+      <!-- Cream chest fur patch -->
+      <path d="M 150 184 C 152 214, 162 232, 174 234 C 184 232, 194 214, 192 184 Z" fill="#efe7d8" />
+      <!-- Cel-shading shadow on left flank -->
+      <path d="M 116 176 L 144 176 C 142 214, 146 244, 164 258 L 116 258 Z" fill="#303359" />
+    </g>
+    <path d="M 126 178 L 194 178 C 202 204, 202 232, 194 252 C 182 258, 142 258, 124 250 C 118 228, 120 202, 126 178 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- SLENDER FRONT LEGS & NEAT PAWS (resting at y=275) -->
+  <g id="vesper-front-legs">
+    <!-- Left front leg -->
+    <path d="M 138 224 L 136 264 C 130 267, 130 275, 140 275 L 158 275 C 164 275, 164 267, 156 264 L 154 226"
+          fill="#464a78" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 136 264 L 156 264 C 163 267, 163 275, 157 275 L 140 275 C 131 275, 131 267, 136 264 Z"
+          fill="#efe7d8" stroke="#1a1620" stroke-width="5.5" stroke-linejoin="round" />
+    <line x1="146" y1="274" x2="146" y2="269" stroke="#1a1620" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Right front leg -->
+    <path d="M 174 224 L 174 264 C 168 267, 168 275, 178 275 L 198 275 C 204 275, 204 267, 196 264 L 192 224"
+          fill="#464a78" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 174 264 L 196 264 C 203 267, 203 275, 197 275 L 178 275 C 169 275, 169 267, 174 264 Z"
+          fill="#efe7d8" stroke="#1a1620" stroke-width="5.5" stroke-linejoin="round" />
+    <line x1="186" y1="274" x2="186" y2="269" stroke="#1a1620" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <!-- COZY FADED CRIMSON-PLAID SCARF -->
+  <g id="vesper-scarf">
+    <!-- Fringe tassels on scarf tail -->
+    <line x1="116" y1="230" x2="114" y2="241" stroke="#1a1620" stroke-width="4.5" stroke-linecap="round" />
+    <line x1="125" y1="232" x2="124" y2="243" stroke="#1a1620" stroke-width="4.5" stroke-linecap="round" />
+    <line x1="134" y1="231" x2="134" y2="242" stroke="#1a1620" stroke-width="4.5" stroke-linecap="round" />
+
+    <path d="M 112 162 C 134 176, 188 176, 208 162 C 216 172, 214 190, 202 196 C 184 204, 158 206, 140 202 L 138 232 C 130 236, 118 234, 112 228 L 116 196 C 106 188, 104 172, 112 162 Z"
+          fill="#9e3545" />
+    <g clip-path="url(#vesper-scarf-clip)">
+      <!-- Plaid dark crimson horizontal & vertical bands -->
+      <rect x="104" y="178" width="114" height="9" fill="#732230" />
+      <rect x="108" y="210" width="36" height="8" fill="#732230" />
+      <rect x="122" y="160" width="9" height="80" fill="#732230" />
+      <rect x="154" y="160" width="10" height="50" fill="#732230" />
+      <rect x="188" y="160" width="10" height="50" fill="#732230" />
+      <!-- Thin muted cream plaid accent lines -->
+      <line x1="104" y1="172" x2="218" y2="172" stroke="#e2d3b5" stroke-width="2" opacity="0.75" />
+      <line x1="104" y1="194" x2="218" y2="194" stroke="#e2d3b5" stroke-width="2" opacity="0.75" />
+      <line x1="138" y1="160" x2="138" y2="236" stroke="#e2d3b5" stroke-width="2" opacity="0.75" />
+      <line x1="174" y1="160" x2="174" y2="210" stroke="#e2d3b5" stroke-width="2" opacity="0.75" />
+      <!-- Soft shadow under chin & fold -->
+      <path d="M 106 184 C 134 198, 186 198, 214 184 L 214 208 L 106 208 Z" fill="#1a1620" opacity="0.18" />
+    </g>
+    <path d="M 112 162 C 134 176, 188 176, 208 162 C 216 172, 214 190, 202 196 C 184 204, 158 206, 140 202 L 138 232 C 130 236, 118 234, 112 228 L 116 196 C 106 188, 104 172, 112 162 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Scarf wrap crease -->
+    <path d="M 116 196 C 126 200, 134 202, 140 202" fill="none" stroke="#1a1620" stroke-width="5" stroke-linecap="round" />
+  </g>
+
+  <!-- EARS (right perky fox-hound ear, left folded ear with white cross-bandage) -->
+  <g id="vesper-ears">
+    <!-- Right perky ear -->
+    <path d="M 184 82 C 194 56, 214 38, 226 42 C 234 54, 228 84, 210 106 Z"
+          fill="#464a78" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 192 84 C 200 66, 212 54, 218 56 C 222 66, 216 84, 206 96 Z" fill="#9da3c7" />
+
+    <!-- Left folded/flopped ear -->
+    <!-- Upper ear base -->
+    <path d="M 138 82 C 124 62, 102 52, 92 66 C 84 78, 86 104, 96 122 C 106 116, 118 102, 124 96 Z"
+          fill="#464a78" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Ear fold line -->
+    <path d="M 94 68 C 104 74, 112 82, 116 92" fill="none" stroke="#303359" stroke-width="4" stroke-linecap="round" />
+    <!-- Tiny white cross-bandage (X-shaped band-aid) on folded ear -->
+    <g transform="translate(104, 86) rotate(-14)">
+      <rect x="-12" y="-4" width="24" height="8" rx="3" fill="#f7f4ee" stroke="#1a1620" stroke-width="3.2" transform="rotate(42)" />
+      <rect x="-12" y="-4" width="24" height="8" rx="3" fill="#f7f4ee" stroke="#1a1620" stroke-width="3.2" transform="rotate(-42)" />
+      <rect x="-3.5" y="-3.5" width="7" height="7" rx="1" fill="#e6dfd2" />
+    </g>
+  </g>
+
+  <!-- TWILIGHT-INDIGO FOX-HOUND HEAD -->
+  <g id="vesper-head">
+    <!-- Base head with fluffy cheek tufts -->
+    <path d="M 116 114 C 116 84, 138 68, 166 68 C 192 68, 212 86, 212 114 L 222 124 L 210 134 C 206 154, 190 168, 166 168 C 142 168, 122 154, 118 134 L 106 124 Z"
+          fill="#464a78" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Forehead cel-highlight & crisp specular dot -->
+    <ellipse cx="180" cy="88" rx="18" ry="9" transform="rotate(14 180 88)" fill="#6268a1" />
+    <ellipse cx="189" cy="85" rx="5" ry="2.8" transform="rotate(16 189 85)" fill="#9da3d6" />
+
+    <!-- Cream fox-hound lower cheeks & muzzle -->
+    <path d="M 122 136 C 134 126, 150 130, 168 124 C 186 120, 200 128, 208 136 C 204 156, 188 168, 166 168 C 144 168, 126 156, 122 136 Z"
+          fill="#efe7d8" />
+    <!-- Subtle shadow along left cheek -->
+    <path d="M 122 136 C 128 156, 148 166, 174 164 C 154 168, 134 162, 124 146 Z" fill="#d4c8b4" />
+
+    <!-- Re-stroke head bottom cleanly over cream mask -->
+    <path d="M 118 134 C 122 154, 142 168, 166 168 C 190 168, 206 154, 210 134"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Small scruffy forehead tuft -->
+    <path d="M 152 68 L 160 56 L 166 66 L 176 58 L 176 70"
+          fill="#464a78" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- DROOPY SLEEPY GLOSSY EYES -->
+    <!-- Left eye -->
+    <g>
+      <ellipse cx="146" cy="118" rx="13" ry="14" fill="#16121c" stroke="#1a1620" stroke-width="3.5" />
+      <path d="M 138 124 C 142 130, 150 130, 154 124 C 149 126, 142 126, 138 124 Z" fill="#8b92cc" />
+      <circle cx="150" cy="115" r="4.5" fill="#ffffff" />
+      <circle cx="141" cy="122" r="2" fill="#ffffff" />
+      <!-- Droopy sleepy eyelid angled gently down on outer edge -->
+      <path d="M 131 114 C 138 102, 156 102, 160 112 C 151 110, 140 112, 131 114 Z" fill="#464a78" />
+      <path d="M 129 115 C 139 110, 151 110, 161 113" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Right eye -->
+    <g>
+      <ellipse cx="192" cy="116" rx="12" ry="13.5" fill="#16121c" stroke="#1a1620" stroke-width="3.5" />
+      <path d="M 185 122 C 189 128, 196 128, 199 122 C 195 124, 189 124, 185 122 Z" fill="#8b92cc" />
+      <circle cx="195" cy="113" r="4.3" fill="#ffffff" />
+      <circle cx="188" cy="120" r="1.9" fill="#ffffff" />
+      <path d="M 178 111 C 184 101, 200 102, 206 113 C 197 110, 187 109, 178 111 Z" fill="#464a78" />
+      <path d="M 177 112 C 187 109, 198 110, 207 114" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Cute fox-hound button nose & sleepy mouth -->
+    <path d="M 172 132 C 176 129, 186 129, 189 133 C 188 139, 183 142, 180 142 C 176 142, 172 138, 172 132 Z"
+          fill="#1a1620" />
+    <ellipse cx="182" cy="133" rx="3" ry="1.4" fill="#6d697a" />
+    <path d="M 179 142 L 179 148 M 169 148 C 173 152, 177 151, 179 148 C 182 151, 186 151, 189 147"
+          fill="none" stroke="#1a1620" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <defs>
+    <clipPath id="static-body-clip">
+      <path d="M 102 136 C 100 94, 128 74, 162 74 C 196 74, 222 94, 220 136 C 219 156, 212 172, 206 184 C 214 202, 216 228, 206 248 C 196 264, 178 268, 160 268 C 140 268, 120 262, 112 246 C 102 226, 106 200, 114 184 C 108 172, 103 156, 102 136 Z" />
+    </clipPath>
+    <clipPath id="static-tail-clip">
+      <path d="M 118 238 C 82 242, 52 222, 46 192 C 42 172, 56 154, 70 162 C 62 174, 68 190, 82 198 C 96 206, 110 206, 120 204 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- WISPY GHOSTLY AXOLOTL TAIL -->
+  <g id="static-tail">
+    <!-- Translucent outer fin halo -->
+    <path d="M 118 238 C 82 242, 52 222, 46 192 C 42 172, 56 154, 70 162 C 62 174, 68 190, 82 198 C 96 206, 110 206, 120 204 Z"
+          fill="#9de8e4" />
+    <g clip-path="url(#static-tail-clip)">
+      <!-- Magenta-coral ghost edge glow along dorsal curve -->
+      <path d="M 42 152 C 56 178, 78 206, 122 204 L 122 194 C 84 196, 66 174, 66 152 Z" fill="#ff7aa8" opacity="0.55" />
+      <!-- Cel-shadow along bottom of tail -->
+      <path d="M 44 214 C 68 230, 96 232, 122 224 L 122 246 L 44 246 Z" fill="#66bfb9" />
+    </g>
+    <path d="M 118 238 C 82 242, 52 222, 46 192 C 42 172, 56 154, 70 162 C 62 174, 68 190, 82 198 C 96 206, 110 206, 120 204 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- FLOATING MAGENTA & CYAN PIXEL SPARKLES AROUND TAIL -->
+  <g id="static-pixels">
+    <rect x="38" y="156" width="9" height="9" fill="#ff4f93" stroke="#1a1620" stroke-width="2.5" />
+    <rect x="52" y="138" width="7" height="7" fill="#5ff5ec" stroke="#1a1620" stroke-width="2.2" />
+    <rect x="74" y="144" width="6" height="6" fill="#ff4f93" />
+    <rect x="36" y="218" width="8" height="8" fill="#5ff5ec" stroke="#1a1620" stroke-width="2.2" />
+    <rect x="58" y="238" width="7" height="7" fill="#ff4f93" stroke="#1a1620" stroke-width="2.2" />
+    <rect x="82" y="176" width="5" height="5" fill="#ffffff" />
+    <!-- Extra tiny pixel glitch near right gill -->
+    <rect x="266" y="84" width="8" height="8" fill="#5ff5ec" stroke="#1a1620" stroke-width="2.2" />
+    <rect x="276" y="96" width="5" height="5" fill="#ff4f93" />
+  </g>
+
+  <!-- JAGGED MAGENTA/CORAL FRILLY LIGHTNING GILLS (both sides of head) -->
+  <g id="static-gills">
+    <!-- Left gills (3 jagged lightning branches) -->
+    <!-- Top-left gill -->
+    <path d="M 118 106 L 86 78 L 92 94 L 62 76 L 76 102 L 56 104 L 84 118 L 112 120 Z"
+          fill="#e8487f" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 86 84 L 70 84 L 82 102" fill="none" stroke="#ff8fb6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Mid-left gill -->
+    <path d="M 110 126 L 70 118 L 76 130 L 44 132 L 72 146 L 62 156 L 94 148 L 110 144 Z"
+          fill="#e8487f" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 74 124 L 54 132 L 76 140" fill="none" stroke="#ff8fb6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Bottom-left gill -->
+    <path d="M 114 148 L 80 156 L 88 166 L 60 176 L 90 178 L 86 188 L 116 168 Z"
+          fill="#c9366a" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Right gills (3 jagged lightning branches) -->
+    <!-- Top-right gill -->
+    <path d="M 204 106 L 236 78 L 230 94 L 260 76 L 246 102 L 266 104 L 238 118 L 210 120 Z"
+          fill="#e8487f" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 236 84 L 252 84 L 240 102" fill="none" stroke="#ff8fb6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Mid-right gill -->
+    <path d="M 212 126 L 252 118 L 246 130 L 278 132 L 250 146 L 260 156 L 228 148 L 212 144 Z"
+          fill="#e8487f" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 248 124 L 268 132 L 246 140" fill="none" stroke="#ff8fb6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Bottom-right gill -->
+    <path d="M 208 148 L 242 156 L 234 166 L 262 176 L 232 178 L 236 188 L 206 168 Z"
+          fill="#c9366a" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- STUBBY HIND FEET (resting cleanly at y=275) -->
+  <g id="static-feet">
+    <path d="M 122 252 C 116 264, 120 275, 134 275 L 148 275 C 156 275, 158 266, 152 254 Z"
+          fill="#8adbd7" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="134" y1="274" x2="134" y2="269" stroke="#1a1620" stroke-width="3.2" stroke-linecap="round" />
+
+    <path d="M 172 254 C 166 266, 168 275, 178 275 L 194 275 C 206 275, 208 264, 200 252 Z"
+          fill="#8adbd7" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="190" y1="274" x2="190" y2="269" stroke="#1a1620" stroke-width="3.2" stroke-linecap="round" />
+  </g>
+
+  <!-- PLUMP ROUND PALE-CYAN TRANSLUCENT BODY -->
+  <g id="static-body">
+    <path d="M 102 136 C 100 94, 128 74, 162 74 C 196 74, 222 94, 220 136 C 219 156, 212 172, 206 184 C 214 202, 216 228, 206 248 C 196 264, 178 268, 160 268 C 140 268, 120 262, 112 246 C 102 226, 106 200, 114 184 C 108 172, 103 156, 102 136 Z"
+          fill="#9de8e4" />
+    <g clip-path="url(#static-body-clip)">
+      <!-- Glowing translucent inner belly oval -->
+      <ellipse cx="166" cy="218" rx="34" ry="30" fill="#d7fcf9" />
+      <!-- Cel-shading teal shadow crescent along left & bottom -->
+      <path d="M 96 86 C 120 132, 116 228, 170 252 C 196 262, 216 250, 226 240 L 226 276 L 94 276 Z" fill="#63beb8" opacity="0.72" />
+      <!-- Subtle CRT scanlines inside translucent body -->
+      <g stroke="#2a8c88" stroke-width="2" opacity="0.16">
+        <line x1="96" y1="96" x2="226" y2="96" />
+        <line x1="96" y1="108" x2="226" y2="108" />
+        <line x1="96" y1="120" x2="226" y2="120" />
+        <line x1="96" y1="184" x2="226" y2="184" />
+        <line x1="96" y1="196" x2="226" y2="196" />
+        <line x1="96" y1="208" x2="226" y2="208" />
+        <line x1="96" y1="220" x2="226" y2="220" />
+        <line x1="96" y1="232" x2="226" y2="232" />
+        <line x1="96" y1="244" x2="226" y2="244" />
+      </g>
+      <!-- Forehead glossy highlight -->
+      <ellipse cx="182" cy="96" rx="20" ry="10" transform="rotate(14 182 96)" fill="#d7fcf9" />
+      <ellipse cx="192" cy="93" rx="6" ry="3.2" transform="rotate(16 192 93)" fill="#ffffff" />
+    </g>
+    <!-- Crisp thick ink outline -->
+    <path d="M 102 136 C 100 94, 128 74, 162 74 C 196 74, 222 94, 220 136 C 219 156, 212 172, 206 184 C 214 202, 216 228, 206 248 C 196 264, 178 268, 160 268 C 140 268, 120 262, 112 246 C 102 226, 106 200, 114 184 C 108 172, 103 156, 102 136 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- STUBBY FRONT ARMS -->
+  <g id="static-arms">
+    <path d="M 114 198 C 102 208, 106 226, 122 224 C 130 222, 134 212, 128 204"
+          fill="#9de8e4" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 206 196 C 218 206, 214 224, 198 222 C 190 220, 186 210, 192 202"
+          fill="#9de8e4" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- FACE (big glossy dark eyes, moody CRT-ghost axolotl expression, facing slightly right) -->
+  <g id="static-face">
+    <!-- Magenta cheek blushes -->
+    <ellipse cx="124" cy="156" rx="9" ry="4.5" fill="#ff6b9d" opacity="0.55" />
+    <ellipse cx="206" cy="154" rx="8.5" ry="4.5" fill="#ff6b9d" opacity="0.55" />
+
+    <!-- Left glossy dark eye -->
+    <g>
+      <ellipse cx="144" cy="138" rx="14.5" ry="15.5" fill="#16121c" stroke="#1a1620" stroke-width="4" />
+      <!-- Dual CRT cyan/magenta bottom iris glint -->
+      <path d="M 135 144 C 140 151, 148 151, 153 144 C 148 147, 140 147, 135 144 Z" fill="#ff5e9c" />
+      <circle cx="149" cy="134" r="5" fill="#ffffff" />
+      <circle cx="139" cy="142" r="2.2" fill="#5ff5ec" />
+      <!-- Moody flat-topped eyelid -->
+      <path d="M 127 132 C 135 120, 155 120, 161 132 Z" fill="#9de8e4" />
+      <path d="M 127 131 L 160 133" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Right glossy dark eye -->
+    <g>
+      <ellipse cx="192" cy="136" rx="13.5" ry="15" fill="#16121c" stroke="#1a1620" stroke-width="4" />
+      <path d="M 183 142 C 188 149, 196 149, 200 142 C 195 145, 188 145, 183 142 Z" fill="#5ff5ec" />
+      <circle cx="196" cy="132" r="4.8" fill="#ffffff" />
+      <circle cx="187" cy="140" r="2.1" fill="#ff5e9c" />
+      <!-- Moody flat-topped eyelid -->
+      <path d="M 176 131 C 184 119, 202 119, 208 130 Z" fill="#9de8e4" />
+      <path d="M 176 131 L 208 129" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Cute moody axolotl mouth -->
+    <path d="M 160 156 C 164 152, 168 152, 170 155 C 173 152, 177 152, 180 156"
+          fill="none" stroke="#1a1620" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

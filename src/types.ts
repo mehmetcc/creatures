@@ -1,8 +1,24 @@
-export type SpeciesId = "pebblin" | "mochibun" | "sproutling" | "zappuff";
+export type SpeciesId =
+  | "pebblin"
+  | "mochibun"
+  | "sproutling"
+  | "zappuff"
+  | "mothling"
+  | "scrawl"
+  | "static"
+  | "vesper";
 
 export type RoomId = "plaza" | "cove" | "den" | "arcade";
 
-export type ItemCategory = "food" | "hat" | "furniture";
+export type ItemCategory = "food" | "hat" | "eyewear" | "neck" | "brush" | "furniture";
+
+export type PaintBrushId =
+  | "classic"
+  | "sketch"
+  | "grey"
+  | "shadow"
+  | "zine"
+  | "twilight";
 
 export type MinigameId = "berry-catch" | "bubble-pop" | "snowball-splat";
 
@@ -15,6 +31,7 @@ export interface SpeciesInfo {
   accentColor: string;
   favoriteFood: string;
   personality: string;
+  signatureQuote: string;
 }
 
 export interface ShopItem {
@@ -22,13 +39,15 @@ export interface ShopItem {
   name: string;
   category: ItemCategory;
   price: number;
-  icon: string;
+  icon: string; // semantic icon key or short glyph
   description: string;
   /** Food stat effects */
   hunger?: number;
   happiness?: number;
   energy?: number;
-  /** Optional color for canvas rendering of hats/furniture */
+  /** Paint brush target */
+  brushId?: PaintBrushId;
+  /** Optional colors for canvas rendering */
   color?: string;
   secondaryColor?: string;
 }
@@ -40,17 +59,34 @@ export interface PlacedFurniture {
   y: number; // 0..520 canvas coords
 }
 
+export interface ZineSketch {
+  id: string;
+  title: string;
+  dataUrl: string;
+  createdAt: number;
+}
+
+export interface PlayerProfile {
+  handle: string;
+  mood: string;
+  bio: string;
+  favoriteBand: string;
+}
+
 export interface Critter {
   id: string;
   name: string;
   species: SpeciesId;
   adoptedAt: number;
-  hunger: number;     // 0..100 (100 = full)
-  happiness: number;  // 0..100
-  energy: number;     // 0..100
+  hunger: number; // 0..100
+  happiness: number; // 0..100
+  energy: number; // 0..100
   xp: number;
   level: number;
+  paintBrush: PaintBrushId;
   equippedHat: string | null;
+  equippedEyewear: string | null;
+  equippedNeck: string | null;
   badgeColor: string;
 }
 
@@ -60,6 +96,21 @@ export interface StampInfo {
   icon: string;
   description: string;
   rewardGp: number;
+}
+
+export interface LocalCharacterDef {
+  id: string;
+  name: string;
+  role: string;
+  room: RoomId;
+  species: SpeciesId;
+  x: number;
+  y: number;
+  hat: string | null;
+  eyewear: string | null;
+  neck: string | null;
+  paintBrush: PaintBrushId;
+  lines: string[];
 }
 
 export interface Hotspot {
@@ -76,7 +127,8 @@ export interface Hotspot {
     | { type: "jelly" }
     | { type: "dig" }
     | { type: "nap" }
-    | { type: "decorate" };
+    | { type: "decorate" }
+    | { type: "sketch" };
 }
 
 export interface RoomDef {
@@ -89,6 +141,7 @@ export interface RoomDef {
   walkBounds: { minX: number; maxX: number; minY: number; maxY: number };
   hotspots: Hotspot[];
   ambientQuote: string;
+  hasRain?: boolean;
 }
 
 export interface GameStats {
@@ -99,23 +152,31 @@ export interface GameStats {
   itemsBought: number;
   jellyClaims: number;
   digsCount: number;
+  sketchesSaved: number;
+  localsSpokenTo: number;
   highScores: Record<MinigameId, number>;
 }
 
 export interface GameState {
   version: number;
   gp: number;
+  profile: PlayerProfile;
   critters: Critter[];
   activeCritterId: string | null;
   currentRoom: RoomId;
-  inventory: Record<string, number>; // itemId -> count
-  ownedHats: string[];
+  inventory: Record<string, number>;
+  ownedWearables: string[];
+  ownedBrushes: PaintBrushId[];
   denFurniture: PlacedFurniture[];
+  sketches: ZineSketch[];
+  activeSketchId: string | null;
   unlockedStamps: string[];
-  lastJellyDate: string | null; // YYYY-MM-DD
+  lastJellyDate: string | null;
   lastTickAt: number;
   muted: boolean;
   bgmEnabled: boolean;
+  rainEnabled: boolean;
+  currentTrack: number; // 0 | 1 | 2
   stats: GameStats;
 }
 

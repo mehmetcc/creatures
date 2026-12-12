@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <defs>
+    <clipPath id="mothling-body-clip">
+      <path d="M 110 144 C 108 106, 134 86, 162 86 C 192 86, 214 106, 214 142 C 218 164, 222 192, 216 218 C 210 246, 188 262, 160 262 C 132 262, 108 246, 104 218 C 100 192, 104 166, 110 144 Z" />
+    </clipPath>
+    <clipPath id="mothling-lwing-clip">
+      <path d="M 122 152 C 92 122, 54 106, 40 124 C 32 135, 38 156, 48 168 L 41 177 L 54 185 C 48 202, 56 226, 74 238 C 86 246, 100 242, 104 228 L 112 232 C 118 214, 122 192, 126 174 Z" />
+    </clipPath>
+    <clipPath id="mothling-rwing-clip">
+      <path d="M 200 150 C 228 122, 266 108, 280 126 C 287 137, 282 156, 272 168 L 279 176 L 266 184 C 272 202, 264 224, 246 236 C 234 244, 220 240, 216 226 L 208 230 C 202 212, 198 190, 196 172 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- BACK WINGS (tattered dusty-lavender crescent lunar moth wings) -->
+  <g id="mothling-wings">
+    <!-- Left Wing -->
+    <path d="M 122 152 C 92 122, 54 106, 40 124 C 32 135, 38 156, 48 168 L 41 177 L 54 185 C 48 202, 56 226, 74 238 C 86 246, 100 242, 104 228 L 112 232 C 118 214, 122 192, 126 174 Z"
+          fill="#9f8bb8" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <g clip-path="url(#mothling-lwing-clip)">
+      <!-- Cel-shaded wing shadow -->
+      <path d="M 34 176 C 60 198, 92 210, 124 196 L 124 252 L 34 252 Z" fill="#7c6896" />
+      <!-- Wing veins -->
+      <path d="M 118 166 Q 82 156 54 140" fill="none" stroke="#685482" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M 116 178 Q 84 188 64 208" fill="none" stroke="#685482" stroke-width="3.5" stroke-linecap="round" />
+      <!-- Pale lavender moon spots -->
+      <path d="M 67 136 A 12 12 0 1 0 82 153 A 9.5 9.5 0 1 1 67 136 Z" fill="#dcd2eb" stroke="#1a1620" stroke-width="3" stroke-linejoin="round" />
+      <circle cx="82" cy="206" r="9" fill="#dcd2eb" stroke="#1a1620" stroke-width="3" />
+      <circle cx="70" cy="224" r="4" fill="#dcd2eb" />
+    </g>
+    <!-- Re-stroke left wing cleanly -->
+    <path d="M 122 152 C 92 122, 54 106, 40 124 C 32 135, 38 156, 48 168 L 41 177 L 54 185 C 48 202, 56 226, 74 238 C 86 246, 100 242, 104 228 L 112 232 C 118 214, 122 192, 126 174 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Right Wing -->
+    <path d="M 200 150 C 228 122, 266 108, 280 126 C 287 137, 282 156, 272 168 L 279 176 L 266 184 C 272 202, 264 224, 246 236 C 234 244, 220 240, 216 226 L 208 230 C 202 212, 198 190, 196 172 Z"
+          fill="#9f8bb8" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <g clip-path="url(#mothling-rwing-clip)">
+      <path d="M 286 176 C 260 198, 228 210, 196 196 L 196 252 L 286 252 Z" fill="#7c6896" />
+      <path d="M 202 166 Q 238 156 266 140" fill="none" stroke="#685482" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M 204 178 Q 236 188 256 208" fill="none" stroke="#685482" stroke-width="3.5" stroke-linecap="round" />
+      <!-- Pale lavender moon spots -->
+      <path d="M 253 136 A 12 12 0 1 1 238 153 A 9.5 9.5 0 1 0 253 136 Z" fill="#dcd2eb" stroke="#1a1620" stroke-width="3" stroke-linejoin="round" />
+      <circle cx="238" cy="206" r="9" fill="#dcd2eb" stroke="#1a1620" stroke-width="3" />
+      <circle cx="250" cy="224" r="4" fill="#dcd2eb" />
+    </g>
+    <path d="M 200 150 C 228 122, 266 108, 280 126 C 287 137, 282 156, 272 168 L 279 176 L 266 184 C 272 202, 264 224, 246 236 C 234 244, 220 240, 216 226 L 208 230 C 202 212, 198 190, 196 172 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- FEATHERY ANTENNAE -->
+  <g id="mothling-antennae">
+    <!-- Left feathery antenna -->
+    <path d="M 142 94 C 134 72, 118 52, 98 44 C 102 58, 108 66, 116 74 C 108 72, 101 74, 96 78 C 106 84, 118 88, 134 96 Z"
+          fill="#9f8bb8" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 138 92 C 128 74, 114 58, 102 48" fill="none" stroke="#dcd2eb" stroke-width="3" stroke-linecap="round" />
+    <!-- Tiny silver safety pin clipped to left antenna -->
+    <g transform="translate(106, 62) rotate(-32)">
+      <rect x="-11" y="-5" width="22" height="10" rx="5" fill="none" stroke="#1a1620" stroke-width="6" />
+      <rect x="-11" y="-5" width="22" height="10" rx="5" fill="none" stroke="#d8dde6" stroke-width="2.6" />
+      <circle cx="-10" cy="0" r="3.2" fill="#d8dde6" stroke="#1a1620" stroke-width="2.2" />
+      <rect x="6" y="-4.5" width="6.5" height="9" rx="2.5" fill="#b8c0cf" stroke="#1a1620" stroke-width="2.2" />
+      <line x1="-6" y1="-4.5" x2="5" y2="-4.5" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" />
+    </g>
+
+    <!-- Right feathery antenna -->
+    <path d="M 180 94 C 188 70, 204 50, 224 42 C 220 56, 214 64, 206 72 C 214 70, 221 72, 226 76 C 216 82, 204 86, 188 96 Z"
+          fill="#9f8bb8" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 184 92 C 194 74, 208 58, 220 46" fill="none" stroke="#dcd2eb" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <!-- SMALL BAT EARS -->
+  <g id="mothling-ears">
+    <!-- Left ear -->
+    <path d="M 118 114 C 106 94, 106 74, 118 68 C 128 76, 136 88, 138 100 Z"
+          fill="#383242" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 118 104 C 113 92, 114 82, 119 78 C 125 84, 129 92, 130 100 Z" fill="#9f8bb8" />
+    <!-- Right ear -->
+    <path d="M 204 114 C 216 94, 216 74, 204 68 C 194 76, 186 88, 184 100 Z"
+          fill="#383242" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 204 104 C 209 92, 208 82, 203 78 C 197 84, 193 92, 192 100 Z" fill="#9f8bb8" />
+  </g>
+
+  <!-- STUBBY FEET (resting at y=275) -->
+  <g id="mothling-feet">
+    <path d="M 122 252 C 116 264, 120 275, 134 275 L 146 275 C 154 275, 156 266, 152 254 Z"
+          fill="#383242" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="134" y1="274" x2="134" y2="268" stroke="#1a1620" stroke-width="3.5" stroke-linecap="round" />
+
+    <path d="M 172 254 C 168 266, 170 275, 180 275 L 194 275 C 206 275, 208 264, 200 252 Z"
+          fill="#383242" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="190" y1="274" x2="190" y2="268" stroke="#1a1620" stroke-width="3.5" stroke-linecap="round" />
+  </g>
+
+  <!-- PLUMP VELVET-CHARCOAL BODY -->
+  <g id="mothling-body">
+    <path d="M 110 144 C 108 106, 134 86, 162 86 C 192 86, 214 106, 214 142 C 218 164, 222 192, 216 218 C 210 246, 188 262, 160 262 C 132 262, 108 246, 104 218 C 100 192, 104 166, 110 144 Z"
+          fill="#383242" />
+    <g clip-path="url(#mothling-body-clip)">
+      <!-- Cel-shading shadow crescent along left & bottom -->
+      <path d="M 96 90 C 122 128, 116 226, 174 244 C 200 252, 218 242, 226 232 L 226 274 L 92 274 Z" fill="#262130" />
+      <!-- Soft velvet highlight arc on upper-right forehead -->
+      <ellipse cx="182" cy="108" rx="22" ry="12" transform="rotate(14 182 108)" fill="#4d445c" />
+      <!-- Crisp forehead specular highlight dot -->
+      <ellipse cx="192" cy="104" rx="5.5" ry="3.2" transform="rotate(18 192 104)" fill="#8c7ea6" opacity="0.85" />
+    </g>
+    <path d="M 110 144 C 108 106, 134 86, 162 86 C 192 86, 214 106, 214 142 C 218 164, 222 192, 216 218 C 210 246, 188 262, 160 262 C 132 262, 108 246, 104 218 C 100 192, 104 166, 110 144 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- FLUFFY DUSTY-LAVENDER CHEST RUFF -->
+  <g id="mothling-ruff">
+    <path d="M 106 184 C 102 198, 112 208, 122 208 C 126 220, 142 224, 152 216 C 162 228, 180 226, 186 214 C 198 218, 214 210, 214 196 C 216 186, 208 178, 198 180 C 184 186, 146 186, 122 180 C 112 178, 108 180, 106 184 Z"
+          fill="#b5a3cc" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Ruff cel-shadow -->
+    <path d="M 114 202 C 124 214, 142 218, 154 210 C 164 220, 180 218, 186 208 C 196 212, 208 206, 210 198 C 198 202, 184 200, 174 206 C 158 210, 134 206, 114 202 Z"
+          fill="#8c79a6" />
+    <!-- Ruff highlight tuft -->
+    <path d="M 156 190 Q 172 194 184 189" fill="none" stroke="#dcd2eb" stroke-width="3.5" stroke-linecap="round" />
+  </g>
+
+  <!-- STUBBY FOREPAWS TUCKED ON TUMMY -->
+  <g id="mothling-paws">
+    <path d="M 122 204 C 118 220, 132 232, 144 224 C 150 218, 148 206, 140 202"
+          fill="#383242" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 200 202 C 206 218, 194 230, 182 222 C 176 216, 178 204, 186 200"
+          fill="#383242" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- FACE (big glossy sleepy eyes, melancholic expression, facing slightly right) -->
+  <g id="mothling-face">
+    <!-- Subtle cheek blush -->
+    <ellipse cx="128" cy="166" rx="8.5" ry="4.5" fill="#b87696" opacity="0.55" />
+    <ellipse cx="204" cy="164" rx="8" ry="4.5" fill="#b87696" opacity="0.55" />
+
+    <!-- Left glossy sleepy eye -->
+    <g>
+      <ellipse cx="144" cy="150" rx="14.5" ry="16" fill="#16121c" stroke="#1a1620" stroke-width="4" />
+      <!-- Subtle lavender iris glow at bottom -->
+      <path d="M 135 156 C 140 163, 150 163, 154 156 C 148 159, 140 159, 135 156 Z" fill="#9a82ba" />
+      <!-- Crisp white specular highlights -->
+      <circle cx="149" cy="146" r="5" fill="#ffffff" />
+      <circle cx="139" cy="154" r="2.2" fill="#ffffff" />
+      <!-- Heavy sleepy eyelid -->
+      <path d="M 127 144 C 134 134, 154 134, 161 146 C 151 142, 137 142, 127 144 Z" fill="#383242" />
+      <path d="M 127 144 C 136 141, 151 141, 161 146" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Right glossy sleepy eye -->
+    <g>
+      <ellipse cx="190" cy="148" rx="13.5" ry="15.5" fill="#16121c" stroke="#1a1620" stroke-width="4" />
+      <path d="M 181 154 C 186 161, 195 161, 199 154 C 193 157, 186 157, 181 154 Z" fill="#9a82ba" />
+      <circle cx="194" cy="144" r="4.8" fill="#ffffff" />
+      <circle cx="185" cy="152" r="2.1" fill="#ffffff" />
+      <!-- Heavy sleepy eyelid -->
+      <path d="M 174 144 C 182 133, 200 133, 206 143 C 196 140, 183 140, 174 144 Z" fill="#383242" />
+      <path d="M 174 144 C 184 140, 197 140, 206 143" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Small melancholic moth mouth -->
+    <path d="M 162 168 Q 168 164 174 168" fill="none" stroke="#dcd2eb" stroke-width="3.2" stroke-linecap="round" />
+  </g>
+</svg>

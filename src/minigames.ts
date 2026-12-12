@@ -2,6 +2,7 @@ import type {
   Critter,
   GameState,
   MinigameId,
+  PaintBrushId,
   SpeciesId,
   SpeciesInfo,
 } from "./types";
@@ -19,9 +20,31 @@ export interface MinigameResult {
 const LOGICAL_WIDTH = 640;
 const LOGICAL_HEIGHT = 420;
 const GAME_DURATION = 35;
-const OUTLINE = "#22192E";
-const FONT_STACK =
-  '"Fredoka", "Trebuchet MS", "Comic Sans MS", system-ui, sans-serif';
+
+// 2003 Peyton Sawyer / indie-punk / photocopied zine palette
+const PALETTE = {
+  ink: "#0D0B10",
+  charcoal: "#15131A",
+  charcoalMid: "#211E28",
+  charcoalLight: "#302B38",
+  burgundy: "#8C1D35",
+  crimson: "#D93654",
+  magenta: "#E84A8A",
+  tealDark: "#1E4B52",
+  teal: "#48A9A6",
+  cyan: "#6ED4CE",
+  cream: "#EFE6D5",
+  creamDim: "#CFC2AC",
+  paperMuted: "#9A8E7D",
+  gold: "#E8B949",
+  goldBright: "#F8DC88",
+  rust: "#7A4B3A",
+} as const;
+
+const FONT_MONO =
+  '"Courier New", "Special Elite", "American Typewriter", monospace';
+const FONT_DISPLAY =
+  '"Impact", "Arial Black", "Trebuchet MS", system-ui, sans-serif';
 
 interface Particle {
   x: number;
@@ -34,7 +57,7 @@ interface Particle {
   life: number;
   maxLife: number;
   gravity: number;
-  shape: "circle" | "star" | "ring" | "confetti";
+  shape: "circle" | "star" | "ring" | "confetti" | "splat" | "spark";
   rotation: number;
   vRot: number;
 }
@@ -50,9 +73,18 @@ interface FloatingText {
   maxLife: number;
 }
 
-interface BerryItem {
+interface RainDrop {
+  x: number;
+  y: number;
+  len: number;
+  speed: number;
+  alpha: number;
+}
+
+// Game 1: Vinyl Rescue! (berry-catch)
+interface VinylItem {
   id: number;
-  kind: "starberry" | "fizzberry" | "starfruit" | "boot" | "anvil";
+  kind: "vinyl" | "cdr" | "cassette" | "box" | "string";
   x: number;
   y: number;
   vx: number;
@@ -63,9 +95,10 @@ interface BerryItem {
   wobblePhase: number;
 }
 
-interface BubbleItem {
+// Game 2: Static Burst! (bubble-pop)
+interface StaticOrb {
   id: number;
-  kind: "normal" | "rainbow" | "clock" | "urchin";
+  kind: "soundwave" | "cassette" | "metronome" | "feedback";
   baseX: number;
   x: number;
   y: number;
@@ -75,12 +108,12 @@ interface BubbleItem {
   wobbleFreq: number;
   phase: number;
   age: number;
-  hue: number;
 }
 
+// Game 3: Wheatpaste Splat! (snowball-splat)
 interface GalleryTarget {
   id: number;
-  kind: "bullseye" | "crab" | "duck";
+  kind: "billboard" | "vinyl" | "boombox";
   lane: 0 | 1 | 2;
   x: number;
   y: number;
@@ -92,9 +125,10 @@ interface GalleryTarget {
   maxActiveTime: number;
   hitTimer: number;
   bobPhase: number;
+  hitColor: string;
 }
 
-interface SnowballShot {
+interface PaintBomb {
   startX: number;
   startY: number;
   targetX: number;
@@ -102,12 +136,16 @@ interface SnowballShot {
   t: number;
   duration: number;
   arcHeight: number;
+  color: string;
+  accent: string;
 }
 
 interface SplatDecal {
   x: number;
   y: number;
   radius: number;
+  color: string;
+  accent: string;
   life: number;
   maxLife: number;
   seed: number;
@@ -120,13 +158,14 @@ interface StoreAccess {
 }
 
 interface OptionalSfx {
-  pop?: (pitch?: number) => void;
+  pop?: () => void;
   coin?: () => void;
-  happy?: () => void;
-  fanfare?: () => void;
+  splat?: () => void;
+  catch?: () => void;
+  bad?: () => void;
+  stamp?: () => void;
   click?: () => void;
-  whoosh?: () => void;
-  sparkle?: () => void;
+  emote?: () => void;
 }
 
 function readGameState(): GameState | null {
@@ -165,12 +204,35 @@ function lookupSpecies(speciesId: SpeciesId): SpeciesInfo | undefined {
   return undefined;
 }
 
+function getPaintBrushFilter(brush: PaintBrushId): string {
+  switch (brush) {
+    case "sketch":
+      return "grayscale(1) contrast(1.45) brightness(1.12)";
+    case "grey":
+      return "grayscale(0.95) brightness(0.86) contrast(1.08)";
+    case "shadow":
+      return "brightness(0.55) contrast(1.42) saturate(0.55) hue-rotate(220deg)";
+    case "zine":
+      return "sepia(0.55) contrast(1.38) hue-rotate(310deg) saturate(1.55)";
+    case "twilight":
+      return "hue-rotate(195deg) saturate(1.25) brightness(0.92) contrast(1.12)";
+    case "classic":
+    default:
+      return "none";
+  }
+}
+
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
 function randRange(min: number, max: number): number {
   return min + Math.random() * (max - min);
+}
+
+function seededRand(seed: number): number {
+  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
 }
 
 function comboMultiplier(combo: number): number {
@@ -205,14 +267,15 @@ export class MinigameHost {
   private shakeIntensity = 0;
   private flashColor: string | null = null;
   private flashAlpha = 0;
-  private bannerTimer = 0.9;
+  private bannerTimer = 1.25;
   private finalResult: MinigameResult | null = null;
   private gameOverTime = 0;
   private nextEntityId = 1;
 
-  // Shared FX
+  // Shared FX & atmosphere
   private particles: Particle[] = [];
   private popups: FloatingText[] = [];
+  private rainDrops: RainDrop[] = [];
 
   // Input state
   private pointerX = LOGICAL_WIDTH / 2;
@@ -220,34 +283,35 @@ export class MinigameHost {
   private keysPressed = new Set<string>();
   private usingKeyboard = false;
 
-  // Critter sprite cache
+  // Critter sprite & paintBrush cache
   private critterImg: HTMLImageElement | null = null;
   private critterImgLoaded = false;
-  private critterColor = "#FF8A5B";
+  private critterColor: string = PALETTE.crimson;
   private critterName = "Critter";
+  private critterBrush: PaintBrushId = "classic";
 
-  // Web Audio context for pitch-scaled combo pops
+  // Web Audio context for pitch-scaled combo pops & subtle synth accents
   private toneCtx: AudioContext | null = null;
 
-  // Berry Catch state
+  // Game 1: Vinyl Rescue! (berry-catch)
   private playerX = LOGICAL_WIDTH / 2;
   private playerVx = 0;
-  private basketSquash = 0;
+  private toteSquash = 0;
   private playerHurtTimer = 0;
-  private berries: BerryItem[] = [];
-  private berrySpawnTimer = 0;
-  private cloudOffset = 0;
+  private vinylItems: VinylItem[] = [];
+  private vinylSpawnTimer = 0;
 
-  // Bubble Pop state
-  private bubbles: BubbleItem[] = [];
-  private bubbleSpawnTimer = 0;
+  // Game 2: Static Burst! (bubble-pop)
+  private orbs: StaticOrb[] = [];
+  private orbSpawnTimer = 0;
 
-  // Snowball Splat state
+  // Game 3: Wheatpaste Splat! (snowball-splat)
   private targets: GalleryTarget[] = [];
   private targetSpawnTimer = 0;
-  private snowballs: SnowballShot[] = [];
+  private paintBombs: PaintBomb[] = [];
   private splats: SplatDecal[] = [];
   private throwCooldown = 0;
+  private nextBombIsCyan = false;
 
   // Bound event listeners for clean teardown
   private handlePointerMoveBound: (e: PointerEvent) => void;
@@ -272,7 +336,21 @@ export class MinigameHost {
     this.handleKeyDownBound = (e) => this.onKeyDown(e);
     this.handleKeyUpBound = (e) => this.onKeyUp(e);
 
+    this.initRain();
     this.configureCanvas();
+  }
+
+  private initRain(): void {
+    this.rainDrops = [];
+    for (let i = 0; i < 64; i++) {
+      this.rainDrops.push({
+        x: randRange(-40, LOGICAL_WIDTH + 40),
+        y: randRange(0, LOGICAL_HEIGHT),
+        len: randRange(10, 22),
+        speed: randRange(260, 420),
+        alpha: randRange(0.12, 0.34),
+      });
+    }
   }
 
   private configureCanvas(): void {
@@ -302,7 +380,7 @@ export class MinigameHost {
     this.shakeIntensity = 0;
     this.flashColor = null;
     this.flashAlpha = 0;
-    this.bannerTimer = 0.95;
+    this.bannerTimer = 1.3;
     this.finalResult = null;
     this.gameOverTime = 0;
     this.particles = [];
@@ -313,30 +391,32 @@ export class MinigameHost {
     this.pointerX = LOGICAL_WIDTH / 2;
     this.pointerY = LOGICAL_HEIGHT / 2;
 
-    // Reset game-specific states
+    // Reset Vinyl Rescue!
     this.playerX = LOGICAL_WIDTH / 2;
     this.playerVx = 0;
-    this.basketSquash = 0;
+    this.toteSquash = 0;
     this.playerHurtTimer = 0;
-    this.berries = [];
-    this.berrySpawnTimer = 0.3;
-    this.cloudOffset = 0;
+    this.vinylItems = [];
+    this.vinylSpawnTimer = 0.28;
 
-    this.bubbles = [];
-    this.bubbleSpawnTimer = 0.15;
+    // Reset Static Burst!
+    this.orbs = [];
+    this.orbSpawnTimer = 0.14;
 
+    // Reset Wheatpaste Splat!
     this.targets = [];
     this.targetSpawnTimer = 0.25;
-    this.snowballs = [];
+    this.paintBombs = [];
     this.splats = [];
     this.throwCooldown = 0;
+    this.nextBombIsCyan = false;
 
     this.loadActiveCritterSprite();
 
-    // Seed initial entities so the screen is immediately lively
+    // Seed initial entities so the canvas is immediately alive
     if (game === "bubble-pop") {
       for (let i = 0; i < 6; i++) {
-        this.spawnBubble(randRange(LOGICAL_HEIGHT * 0.55, LOGICAL_HEIGHT + 10));
+        this.spawnStaticOrb(randRange(LOGICAL_HEIGHT * 0.55, LOGICAL_HEIGHT + 12));
       }
     } else if (game === "snowball-splat") {
       this.spawnGalleryTarget(0);
@@ -381,14 +461,16 @@ export class MinigameHost {
   private loadActiveCritterSprite(): void {
     this.critterImg = null;
     this.critterImgLoaded = false;
-    this.critterColor = "#FF8A5B";
+    this.critterColor = PALETTE.crimson;
     this.critterName = "Critter";
+    this.critterBrush = "classic";
 
     const critter = getActiveCritter();
     if (!critter) return;
 
     this.critterName = critter.name;
-    this.critterColor = critter.badgeColor || "#FF8A5B";
+    this.critterColor = critter.badgeColor || PALETTE.crimson;
+    this.critterBrush = critter.paintBrush || "classic";
 
     const info = lookupSpecies(critter.species);
     if (info) {
@@ -433,9 +515,9 @@ export class MinigameHost {
     this.usingKeyboard = false;
 
     if (this.activeGame === "bubble-pop") {
-      this.handleBubbleClick(this.pointerX, this.pointerY);
+      this.handleOrbClick(this.pointerX, this.pointerY);
     } else if (this.activeGame === "snowball-splat") {
-      this.launchSnowball(this.pointerX, this.pointerY);
+      this.launchPaintBomb(this.pointerX, this.pointerY);
     }
   }
 
@@ -464,9 +546,9 @@ export class MinigameHost {
 
     if (key === " " || key === "enter") {
       if (this.activeGame === "snowball-splat") {
-        this.launchSnowball(this.pointerX, this.pointerY);
+        this.launchPaintBomb(this.pointerX, this.pointerY);
       } else if (this.activeGame === "bubble-pop") {
-        this.handleBubbleClick(this.pointerX, this.pointerY);
+        this.handleOrbClick(this.pointerX, this.pointerY);
       }
     }
   }
@@ -477,7 +559,7 @@ export class MinigameHost {
 
   // ==================== AUDIO HELPERS ====================
 
-  private playOptionalSfx(name: keyof OptionalSfx, fallbackTone?: () => void): void {
+  private callSfx(name: keyof OptionalSfx, fallbackTone?: () => void): void {
     const ext = sfx as unknown as OptionalSfx;
     const fn = ext[name];
     if (typeof fn === "function") {
@@ -498,7 +580,7 @@ export class MinigameHost {
     freqEnd: number,
     duration = 0.1,
     type: OscillatorType = "sine",
-    gainPeak = 0.12
+    gainPeak = 0.11
   ): void {
     const state = readGameState();
     if (state?.muted) return;
@@ -524,7 +606,7 @@ export class MinigameHost {
         now + duration
       );
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.014);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(gain);
       gain.connect(this.toneCtx.destination);
@@ -536,25 +618,36 @@ export class MinigameHost {
   }
 
   private playPopSound(comboCount: number): void {
-    const basePitch = 340 + Math.min(comboCount, 14) * 42;
-    this.playTone(basePitch, basePitch * 1.55, 0.09, "sine", 0.14);
+    const basePitch = 310 + Math.min(comboCount, 14) * 38;
+    this.playTone(basePitch, basePitch * 1.5, 0.085, "triangle", 0.12);
   }
 
   private playCatchSound(bonus = false): void {
     if (bonus) {
-      this.playOptionalSfx("sparkle", () => {
-        this.playTone(580, 980, 0.16, "triangle", 0.14);
+      this.callSfx("coin", () => {
+        this.playTone(540, 960, 0.16, "triangle", 0.13);
       });
+      this.playTone(720, 1080, 0.14, "sine", 0.09);
     } else {
-      this.playOptionalSfx("coin", () => {
-        this.playTone(520, 760, 0.09, "triangle", 0.12);
+      this.callSfx("catch", () => {
+        this.playTone(460, 680, 0.09, "triangle", 0.11);
       });
     }
   }
 
+  private playBadSound(): void {
+    this.callSfx("bad", () => {
+      this.playTone(210, 88, 0.2, "sawtooth", 0.12);
+    });
+  }
+
   private playThrowSound(): void {
-    this.playOptionalSfx("whoosh", () => {
-      this.playTone(320, 150, 0.08, "sine", 0.07);
+    this.playTone(300, 140, 0.08, "triangle", 0.07);
+  }
+
+  private playSplatSound(): void {
+    this.callSfx("splat", () => {
+      this.playTone(190, 95, 0.11, "sawtooth", 0.09);
     });
   }
 
@@ -565,15 +658,21 @@ export class MinigameHost {
     this.shakeTime = Math.max(this.shakeTime, duration);
   }
 
-  private triggerFlash(color: string, alpha = 0.28): void {
+  private triggerFlash(color: string, alpha = 0.26): void {
     this.flashColor = color;
     this.flashAlpha = alpha;
   }
 
-  private addScore(points: number, x: number, y: number, color = "#FFF275", label?: string): void {
+  private addScore(
+    points: number,
+    x: number,
+    y: number,
+    color: string = PALETTE.cream,
+    label?: string
+  ): void {
     this.score = Math.max(0, this.score + points);
     this.scoreBounce = 1;
-    const text = label ?? (points >= 0 ? `+${points}!` : `${points}`);
+    const text = label ?? (points >= 0 ? `+${points}` : `${points}`);
     this.spawnPopup(x, y, text, color, points >= 40 ? 1.25 : 1.0);
   }
 
@@ -585,9 +684,9 @@ export class MinigameHost {
     scale = 1
   ): void {
     this.popups.push({
-      x: clamp(x, 45, LOGICAL_WIDTH - 45),
-      y: clamp(y, 70, LOGICAL_HEIGHT - 25),
-      vy: -58,
+      x: clamp(x, 52, LOGICAL_WIDTH - 52),
+      y: clamp(y, 72, LOGICAL_HEIGHT - 26),
+      vy: -56,
       text,
       color,
       scale,
@@ -602,19 +701,19 @@ export class MinigameHost {
     colors: string[],
     count = 14,
     shape: Particle["shape"] = "circle",
-    speed = 160,
-    gravity = 240
+    speed = 155,
+    gravity = 230
   ): void {
     for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + randRange(-0.25, 0.25);
-      const spd = randRange(speed * 0.45, speed * 1.15);
-      const maxLife = randRange(0.35, 0.75);
+      const angle = (Math.PI * 2 * i) / count + randRange(-0.28, 0.28);
+      const spd = randRange(speed * 0.42, speed * 1.18);
+      const maxLife = randRange(0.32, 0.72);
       this.particles.push({
         x,
         y,
         vx: Math.cos(angle) * spd,
-        vy: Math.sin(angle) * spd - (gravity > 0 ? 40 : 0),
-        size: randRange(4, 9),
+        vy: Math.sin(angle) * spd - (gravity > 0 ? 38 : 0),
+        size: randRange(3.5, 8.5),
         color: colors[i % colors.length],
         alpha: 1,
         life: maxLife,
@@ -627,7 +726,7 @@ export class MinigameHost {
     }
   }
 
-  private spawnSplashRing(x: number, y: number, color: string, size = 18): void {
+  private spawnRing(x: number, y: number, color: string, size = 16): void {
     this.particles.push({
       x,
       y,
@@ -645,31 +744,31 @@ export class MinigameHost {
     });
   }
 
-  private spawnConfetti(): void {
+  private spawnZineConfetti(): void {
     const colors = [
-      "#FF5964",
-      "#FFE74C",
-      "#35A7FF",
-      "#52E396",
-      "#FF8AE2",
-      "#FFA630",
+      PALETTE.crimson,
+      PALETTE.teal,
+      PALETTE.cream,
+      PALETTE.gold,
+      PALETTE.magenta,
+      PALETTE.cyan,
     ];
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 58; i++) {
       const maxLife = randRange(1.6, 3.0);
       this.particles.push({
         x: randRange(40, LOGICAL_WIDTH - 40),
-        y: randRange(-30, 80),
-        vx: randRange(-120, 120),
-        vy: randRange(-80, 90),
-        size: randRange(5, 9),
+        y: randRange(-30, 75),
+        vx: randRange(-115, 115),
+        vy: randRange(-70, 85),
+        size: randRange(4.5, 8.5),
         color: colors[i % colors.length],
         alpha: 1,
         life: maxLife,
         maxLife,
-        gravity: 165,
-        shape: "confetti",
+        gravity: 160,
+        shape: i % 4 === 0 ? "star" : "confetti",
         rotation: randRange(0, Math.PI * 2),
-        vRot: randRange(-9, 9),
+        vRot: randRange(-8, 8),
       });
     }
   }
@@ -680,7 +779,7 @@ export class MinigameHost {
     if (!this.running) return;
     const rawDt = (timestamp - this.lastTimestamp) / 1000;
     this.lastTimestamp = timestamp;
-    const dt = Math.min(rawDt, 0.05);
+    const dt = Math.min(Math.max(rawDt, 0), 0.05);
 
     this.update(dt);
     this.render();
@@ -695,7 +794,8 @@ export class MinigameHost {
     if (this.displayedScore < this.score) {
       this.displayedScore = Math.min(
         this.score,
-        this.displayedScore + Math.max(1, Math.ceil((this.score - this.displayedScore) * 12 * dt))
+        this.displayedScore +
+          Math.max(1, Math.ceil((this.score - this.displayedScore) * 12 * dt))
       );
     } else if (this.displayedScore > this.score) {
       this.displayedScore = this.score;
@@ -709,12 +809,13 @@ export class MinigameHost {
       if (this.shakeTime === 0) this.shakeIntensity = 0;
     }
     if (this.flashAlpha > 0) {
-      this.flashAlpha = Math.max(0, this.flashAlpha - dt * 1.4);
+      this.flashAlpha = Math.max(0, this.flashAlpha - dt * 1.5);
     }
     if (this.bannerTimer > 0) {
       this.bannerTimer = Math.max(0, this.bannerTimer - dt);
     }
 
+    this.updateRain(dt);
     this.updateParticles(dt);
     this.updatePopups(dt);
 
@@ -731,11 +832,23 @@ export class MinigameHost {
     }
 
     if (this.activeGame === "berry-catch") {
-      this.updateBerryCatch(dt);
+      this.updateVinylRescue(dt);
     } else if (this.activeGame === "bubble-pop") {
-      this.updateBubblePop(dt);
+      this.updateStaticBurst(dt);
     } else if (this.activeGame === "snowball-splat") {
-      this.updateSnowballSplat(dt);
+      this.updateWheatpasteSplat(dt);
+    }
+  }
+
+  private updateRain(dt: number): void {
+    for (let i = 0; i < this.rainDrops.length; i++) {
+      const r = this.rainDrops[i];
+      r.x -= r.speed * 0.22 * dt;
+      r.y += r.speed * dt;
+      if (r.y > LOGICAL_HEIGHT + 24) {
+        r.y = randRange(-36, -6);
+        r.x = randRange(-20, LOGICAL_WIDTH + 80);
+      }
     }
   }
 
@@ -752,7 +865,7 @@ export class MinigameHost {
       p.y += p.vy * dt;
       p.rotation += p.vRot * dt;
       if (p.shape === "ring") {
-        p.size += 140 * dt;
+        p.size += 145 * dt;
       }
       p.alpha = clamp(p.life / p.maxLife, 0, 1);
     }
@@ -796,174 +909,163 @@ export class MinigameHost {
     };
     this.finalResult = result;
 
-    this.spawnConfetti();
-    this.playOptionalSfx("fanfare", () => {
-      this.playTone(523, 784, 0.22, "triangle", 0.14);
+    this.spawnZineConfetti();
+    this.callSfx("stamp", () => {
+      this.playTone(440, 660, 0.18, "triangle", 0.14);
+      setTimeout(() => this.playTone(660, 880, 0.24, "triangle", 0.14), 130);
     });
 
     this.onFinish(result);
   }
 
-  // ==================== MINIGAME 1: BERRY CATCH ====================
+  // ==================== GAME 1: VINYL RESCUE! (berry-catch) ====================
 
-  private updateBerryCatch(dt: number): void {
-    this.cloudOffset = (this.cloudOffset + dt * 16) % (LOGICAL_WIDTH + 160);
-    if (this.basketSquash > 0) {
-      this.basketSquash = Math.max(0, this.basketSquash - dt * 6);
+  private updateVinylRescue(dt: number): void {
+    if (this.toteSquash > 0) {
+      this.toteSquash = Math.max(0, this.toteSquash - dt * 4.5);
     }
     if (this.playerHurtTimer > 0) {
       this.playerHurtTimer = Math.max(0, this.playerHurtTimer - dt);
     }
+    if (this.comboTimer > 0) {
+      this.comboTimer = Math.max(0, this.comboTimer - dt);
+      if (this.comboTimer === 0) this.combo = 0;
+    }
 
-    // Player horizontal movement (mouse or keyboard)
+    // Player movement
     const prevX = this.playerX;
-    const moveSpeed = 450;
+    const moveSpeed = 430;
     const left =
       this.keysPressed.has("arrowleft") || this.keysPressed.has("a");
     const right =
       this.keysPressed.has("arrowright") || this.keysPressed.has("d");
 
     if (left || right) {
+      this.usingKeyboard = true;
+    }
+
+    if (this.usingKeyboard) {
       const dir = (right ? 1 : 0) - (left ? 1 : 0);
       this.playerX += dir * moveSpeed * dt;
-    } else if (!this.usingKeyboard) {
-      this.playerX += (this.pointerX - this.playerX) * Math.min(1, dt * 18);
+    } else {
+      const targetX = clamp(this.pointerX, 52, LOGICAL_WIDTH - 52);
+      const diff = targetX - this.playerX;
+      this.playerX += diff * Math.min(1, dt * 16);
     }
     this.playerX = clamp(this.playerX, 52, LOGICAL_WIDTH - 52);
     this.playerVx = (this.playerX - prevX) / Math.max(dt, 0.001);
 
-    // Difficulty escalation over 35s
-    const progress = clamp((GAME_DURATION - this.timeLeft) / GAME_DURATION, 0, 1);
-    const spawnInterval = 0.72 - progress * 0.34;
-    const speedBoost = 1 + progress * 0.55;
-
-    this.berrySpawnTimer -= dt;
-    if (this.berrySpawnTimer <= 0) {
-      this.spawnBerryItem(speedBoost);
-      this.berrySpawnTimer = spawnInterval * randRange(0.8, 1.15);
+    // Spawn falling crates/records
+    const progress = clamp(this.elapsed / GAME_DURATION, 0, 1);
+    this.vinylSpawnTimer -= dt;
+    if (this.vinylSpawnTimer <= 0) {
+      this.spawnVinylItem(progress);
+      this.vinylSpawnTimer = randRange(
+        0.52 - progress * 0.2,
+        0.84 - progress * 0.28
+      );
     }
 
-    // Basket catch hitbox
-    const basketY = LOGICAL_HEIGHT - 68;
-    const basketHalfW = 46;
+    // Catch zone around tote bag
+    const catchY = LOGICAL_HEIGHT - 64;
+    const catchHalfW = 46;
 
-    for (let i = this.berries.length - 1; i >= 0; i--) {
-      const item = this.berries[i];
+    for (let i = this.vinylItems.length - 1; i >= 0; i--) {
+      const item = this.vinylItems[i];
+      item.wobblePhase += dt * 3.4;
+      item.x += (item.vx + Math.sin(item.wobblePhase) * 20) * dt;
+      item.x = clamp(item.x, 28, LOGICAL_WIDTH - 28);
       item.y += item.vy * dt;
-      item.x += item.vx * dt;
       item.rotation += item.vRot * dt;
 
-      // Gentle sparkle trail for golden starfruit & fizzberry
-      if (item.kind === "starfruit" && Math.random() < 0.35) {
-        this.particles.push({
-          x: item.x + randRange(-10, 10),
-          y: item.y + randRange(-10, 10),
-          vx: randRange(-18, 18),
-          vy: randRange(-30, 10),
-          size: randRange(3, 6),
-          color: "#FFF275",
-          alpha: 1,
-          life: 0.35,
-          maxLife: 0.35,
-          gravity: 0,
-          shape: "star",
-          rotation: randRange(0, Math.PI),
-          vRot: 4,
-        });
-      }
-
-      // Check basket catch
-      const inX = Math.abs(item.x - this.playerX) <= basketHalfW + item.radius * 0.55;
-      const inY =
-        item.y + item.radius * 0.6 >= basketY - 12 &&
-        item.y - item.radius * 0.5 <= basketY + 24;
-
-      if (inX && inY) {
-        this.berries.splice(i, 1);
-        this.handleBerryCatch(item);
+      const dx = Math.abs(item.x - this.playerX);
+      const dy = Math.abs(item.y - catchY);
+      if (dx <= catchHalfW + item.radius * 0.45 && dy <= 28 + item.radius * 0.45) {
+        this.handleVinylCatch(item);
+        this.vinylItems.splice(i, 1);
         continue;
       }
 
-      // Missed off bottom
-      if (item.y > LOGICAL_HEIGHT + 40) {
-        if (item.kind !== "boot" && item.kind !== "anvil") {
-          if (this.combo >= 3) {
-            this.spawnPopup(item.x, LOGICAL_HEIGHT - 30, "Combo Lost!", "#FFD166", 0.85);
-          }
-          this.combo = 0;
-        }
-        this.berries.splice(i, 1);
+      if (item.y > LOGICAL_HEIGHT + 44) {
+        this.vinylItems.splice(i, 1);
       }
     }
   }
 
-  private spawnBerryItem(speedBoost: number): void {
+  private spawnVinylItem(progress: number): void {
     const roll = Math.random();
-    let kind: BerryItem["kind"];
-    let radius = 18;
-    let baseVy = 165;
+    let kind: VinylItem["kind"];
+    let radius = 19;
+    let vy = randRange(155, 225) + progress * 95;
+    let vRot = randRange(-2.6, 2.6);
 
     if (roll < 0.09) {
-      kind = "starfruit";
+      // Golden Bootleg Cassette (+50)
+      kind = "cassette";
       radius = 20;
-      baseVy = 215;
+      vy = randRange(215, 275) + progress * 80;
     } else if (roll < 0.34) {
-      kind = "fizzberry";
-      radius = 17;
-      baseVy = 195;
-    } else if (roll < 0.74) {
-      kind = "starberry";
+      // Burned CD-R (+20)
+      kind = "cdr";
       radius = 18;
-      baseVy = 165;
-    } else if (roll < 0.88) {
-      kind = "boot";
+      vy = randRange(175, 240) + progress * 85;
+      vRot = randRange(-3.4, 3.4);
+    } else if (roll < 0.74) {
+      // 7" Black Vinyl (+10)
+      kind = "vinyl";
+      radius = 20;
+      vRot = randRange(-2.2, 2.2);
+    } else if (roll < 0.89) {
+      // Soggy Cardboard Box (hazard)
+      kind = "box";
       radius = 21;
-      baseVy = 175;
+      vy = randRange(170, 235) + progress * 90;
+      vRot = randRange(-1.4, 1.4);
     } else {
-      kind = "anvil";
-      radius = 22;
-      baseVy = 235;
+      // Snapped Guitar String (hazard)
+      kind = "string";
+      radius = 18;
+      vy = randRange(210, 285) + progress * 95;
+      vRot = randRange(-5.5, 5.5);
     }
 
-    this.berries.push({
+    this.vinylItems.push({
       id: this.nextEntityId++,
       kind,
-      x: randRange(46, LOGICAL_WIDTH - 46),
+      x: randRange(42, LOGICAL_WIDTH - 42),
       y: -30,
       vx: randRange(-18, 18),
-      vy: baseVy * speedBoost * randRange(0.92, 1.1),
+      vy,
       radius,
-      rotation: randRange(-0.3, 0.3),
-      vRot: kind === "anvil" ? randRange(-1.2, 1.2) : randRange(-2.5, 2.5),
+      rotation: randRange(0, Math.PI * 2),
+      vRot,
       wobblePhase: randRange(0, Math.PI * 2),
     });
   }
 
-  private handleBerryCatch(item: BerryItem): void {
-    const basketY = LOGICAL_HEIGHT - 74;
-
-    if (item.kind === "boot" || item.kind === "anvil") {
+  private handleVinylCatch(item: VinylItem): void {
+    if (item.kind === "box" || item.kind === "string") {
       this.lives = Math.max(0, this.lives - 1);
       this.combo = 0;
+      this.comboTimer = 0;
       this.playerHurtTimer = 0.65;
-      this.triggerShake(10, 0.32);
-      this.triggerFlash("#FF3B5C", 0.32);
-      sfx.bad();
+      this.triggerShake(9, 0.3);
+      this.triggerFlash(PALETTE.crimson, 0.34);
+      this.playBadSound();
       this.spawnBurst(
         item.x,
-        basketY,
-        item.kind === "anvil"
-          ? ["#6B7280", "#9CA3AF", "#FDE047"]
-          : ["#8D6E63", "#7CB342", "#BCAAA4"],
+        item.y,
+        [PALETTE.crimson, PALETTE.rust, PALETTE.creamDim],
         16,
-        "circle",
-        190
+        "spark",
+        180,
+        240
       );
       this.spawnPopup(
         item.x,
-        basketY - 22,
-        item.kind === "anvil" ? "CLANG! -1 ♥" : "YUCK! -1 ♥",
-        "#FF5964",
+        item.y - 16,
+        item.kind === "box" ? "SOGGY! -1 ♥" : "SNAP! -1 ♥",
+        PALETTE.crimson,
         1.15
       );
       if (this.lives <= 0) {
@@ -973,340 +1075,348 @@ export class MinigameHost {
     }
 
     this.combo += 1;
+    this.comboTimer = 2.8;
     const mult = comboMultiplier(this.combo);
-    this.basketSquash = 1;
+    this.toteSquash = 1;
 
-    let basePts = 10;
-    let colors = ["#FF4D6D", "#FF8FA3", "#72EFDD"];
-    let textColor = "#FFF275";
-    let isStarfruit = false;
-
-    if (item.kind === "fizzberry") {
-      basePts = 20;
-      colors = ["#38BDF8", "#7DD3FC", "#FFFFFF"];
-      textColor = "#7DD3FC";
-    } else if (item.kind === "starfruit") {
-      basePts = 50;
-      colors = ["#FFE74C", "#FFA630", "#FFFFFF", "#FFF59D"];
-      textColor = "#FFE74C";
-      isStarfruit = true;
-    }
-
-    const totalPts = basePts * mult;
-    const label = mult > 1 ? `+${totalPts}! x${mult}` : `+${totalPts}!`;
-    this.addScore(totalPts, item.x, basketY - 18, textColor, label);
-    this.playCatchSound(isStarfruit);
-
-    this.spawnBurst(
-      item.x,
-      basketY,
-      colors,
-      isStarfruit ? 24 : 12,
-      isStarfruit ? "star" : "circle",
-      isStarfruit ? 230 : 150
-    );
-
-    if (isStarfruit) {
-      this.spawnSplashRing(item.x, basketY, "#FFE74C", 22);
-      this.triggerFlash("#FFE74C", 0.16);
+    if (item.kind === "vinyl") {
+      const pts = 10 * mult;
+      this.addScore(pts, item.x, item.y - 12, PALETTE.cream);
+      this.playCatchSound(false);
+      this.spawnBurst(
+        item.x,
+        item.y,
+        [PALETTE.cream, PALETTE.burgundy, PALETTE.teal],
+        10,
+        "circle",
+        125,
+        200
+      );
+    } else if (item.kind === "cdr") {
+      const pts = 20 * mult;
+      this.addScore(pts, item.x, item.y - 12, PALETTE.cyan);
+      this.playCatchSound(false);
+      this.spawnRing(item.x, item.y, PALETTE.cyan, 14);
+      this.spawnBurst(
+        item.x,
+        item.y,
+        [PALETTE.cyan, PALETTE.magenta, PALETTE.cream],
+        14,
+        "star",
+        155,
+        190
+      );
+    } else {
+      // Golden Bootleg Cassette (+50 + burst!)
+      const pts = 50 * mult;
+      this.addScore(
+        pts,
+        item.x,
+        item.y - 14,
+        PALETTE.goldBright,
+        `BOOTLEG +${pts}!`
+      );
+      this.playCatchSound(true);
+      this.triggerFlash(PALETTE.gold, 0.22);
+      this.triggerShake(4, 0.16);
+      this.spawnRing(item.x, item.y, PALETTE.goldBright, 20);
+      this.spawnBurst(
+        item.x,
+        item.y,
+        [PALETTE.goldBright, PALETTE.gold, PALETTE.cream, PALETTE.crimson],
+        24,
+        "star",
+        215,
+        185
+      );
     }
   }
 
-  // ==================== MINIGAME 2: BUBBLE POP ====================
+  // ==================== GAME 2: STATIC BURST! (bubble-pop) ====================
 
-  private updateBubblePop(dt: number): void {
+  private updateStaticBurst(dt: number): void {
     if (this.comboTimer > 0) {
-      this.comboTimer -= dt;
-      if (this.comboTimer <= 0) {
-        this.combo = 0;
-      }
+      this.comboTimer = Math.max(0, this.comboTimer - dt);
+      if (this.comboTimer === 0) this.combo = 0;
     }
 
-    // Keyboard reticle control for accessibility
-    const reticleSpd = 380;
+    // Keyboard reticle steering for accessibility
+    const reticleSpeed = 340;
     if (this.keysPressed.has("arrowleft") || this.keysPressed.has("a")) {
-      this.pointerX = clamp(this.pointerX - reticleSpd * dt, 20, LOGICAL_WIDTH - 20);
+      this.pointerX = clamp(this.pointerX - reticleSpeed * dt, 16, LOGICAL_WIDTH - 16);
     }
     if (this.keysPressed.has("arrowright") || this.keysPressed.has("d")) {
-      this.pointerX = clamp(this.pointerX + reticleSpd * dt, 20, LOGICAL_WIDTH - 20);
+      this.pointerX = clamp(this.pointerX + reticleSpeed * dt, 16, LOGICAL_WIDTH - 16);
     }
     if (this.keysPressed.has("arrowup") || this.keysPressed.has("w")) {
-      this.pointerY = clamp(this.pointerY - reticleSpd * dt, 60, LOGICAL_HEIGHT - 20);
+      this.pointerY = clamp(this.pointerY - reticleSpeed * dt, 58, LOGICAL_HEIGHT - 16);
     }
     if (this.keysPressed.has("arrowdown") || this.keysPressed.has("s")) {
-      this.pointerY = clamp(this.pointerY + reticleSpd * dt, 60, LOGICAL_HEIGHT - 20);
+      this.pointerY = clamp(this.pointerY + reticleSpeed * dt, 58, LOGICAL_HEIGHT - 16);
     }
 
-    const progress = clamp((GAME_DURATION - this.timeLeft) / GAME_DURATION, 0, 1);
-    const spawnInterval = 0.56 - progress * 0.22;
-
-    this.bubbleSpawnTimer -= dt;
-    if (this.bubbleSpawnTimer <= 0 && this.bubbles.length < 18) {
-      this.spawnBubble(LOGICAL_HEIGHT + 36);
-      this.bubbleSpawnTimer = spawnInterval * randRange(0.7, 1.2);
-    }
-
-    for (let i = this.bubbles.length - 1; i >= 0; i--) {
-      const b = this.bubbles[i];
-      b.age += dt;
-      b.y -= b.vy * dt;
-      b.x = clamp(
-        b.baseX + Math.sin(b.age * b.wobbleFreq + b.phase) * b.wobbleAmp,
-        b.radius + 10,
-        LOGICAL_WIDTH - b.radius - 10
+    const progress = clamp(this.elapsed / GAME_DURATION, 0, 1);
+    this.orbSpawnTimer -= dt;
+    if (this.orbSpawnTimer <= 0 && this.orbs.length < 18) {
+      this.spawnStaticOrb(LOGICAL_HEIGHT + 30);
+      this.orbSpawnTimer = randRange(
+        0.44 - progress * 0.15,
+        0.72 - progress * 0.2
       );
-      if (b.kind === "rainbow") {
-        b.hue = (b.hue + dt * 240) % 360;
-      }
-      if (b.y < 36 - b.radius) {
-        this.bubbles.splice(i, 1);
+    }
+
+    for (let i = this.orbs.length - 1; i >= 0; i--) {
+      const orb = this.orbs[i];
+      orb.age += dt;
+      orb.y -= orb.vy * dt;
+      orb.x =
+        orb.baseX +
+        Math.sin(orb.age * orb.wobbleFreq + orb.phase) * orb.wobbleAmp;
+      orb.x = clamp(orb.x, orb.radius + 14, LOGICAL_WIDTH - orb.radius - 14);
+
+      if (orb.y < -orb.radius - 28) {
+        this.orbs.splice(i, 1);
       }
     }
   }
 
-  private spawnBubble(startY: number): void {
+  private spawnStaticOrb(startY: number): void {
     const roll = Math.random();
-    let kind: BubbleItem["kind"] = "normal";
-    let radius = randRange(25, 34);
-    let vy = randRange(65, 108);
+    let kind: StaticOrb["kind"];
+    let radius = randRange(23, 31);
+    let vy = randRange(58, 96);
+    let wobbleAmp = randRange(12, 26);
+    let wobbleFreq = randRange(1.7, 3.1);
 
-    if (roll < 0.11) {
-      kind = "rainbow";
-      radius = randRange(18, 22);
-      vy = randRange(125, 165);
-    } else if (roll < 0.19) {
-      kind = "clock";
-      radius = 26;
+    if (roll < 0.08) {
+      // Metronome Time Orb (+3s)
+      kind = "metronome";
+      radius = 24;
       vy = randRange(82, 118);
-    } else if (roll < 0.34) {
-      kind = "urchin";
-      radius = 25;
-      vy = randRange(70, 105);
+    } else if (roll < 0.24) {
+      // Fast Crimson/Magenta Neon Cassette (+35)
+      kind = "cassette";
+      radius = 23;
+      vy = randRange(122, 165);
+      wobbleAmp = randRange(18, 34);
+      wobbleFreq = randRange(2.8, 4.2);
+    } else if (roll < 0.4) {
+      // Spiky Feedback Sphere (-25, resets combo)
+      kind = "feedback";
+      radius = 23;
+      vy = randRange(66, 108);
+      wobbleAmp = randRange(10, 22);
+    } else {
+      // Teal Soundwave Orb (+10)
+      kind = "soundwave";
+      radius = randRange(24, 32);
     }
 
-    const paletteHues = [195, 330, 145, 275, 32, 175];
-    this.bubbles.push({
+    const baseX = randRange(radius + 26, LOGICAL_WIDTH - radius - 26);
+    this.orbs.push({
       id: this.nextEntityId++,
       kind,
-      baseX: randRange(52, LOGICAL_WIDTH - 52),
-      x: 0,
+      baseX,
+      x: baseX,
       y: startY,
       vy,
       radius,
-      wobbleAmp: randRange(14, 34),
-      wobbleFreq: randRange(1.8, 3.3),
+      wobbleAmp,
+      wobbleFreq,
       phase: randRange(0, Math.PI * 2),
       age: 0,
-      hue: paletteHues[Math.floor(Math.random() * paletteHues.length)],
     });
   }
 
-  private handleBubbleClick(x: number, y: number): void {
-    // Check topmost (newest) bubble first
-    for (let i = this.bubbles.length - 1; i >= 0; i--) {
-      const b = this.bubbles[i];
-      const dx = x - b.x;
-      const dy = y - b.y;
-      const hitRadius = b.radius + 7; // forgiving touch hitbox
+  private handleOrbClick(x: number, y: number): void {
+    // Check topmost orb first
+    for (let i = this.orbs.length - 1; i >= 0; i--) {
+      const orb = this.orbs[i];
+      const dx = x - orb.x;
+      const dy = y - orb.y;
+      const hitRadius = orb.radius + 7;
       if (dx * dx + dy * dy <= hitRadius * hitRadius) {
-        this.bubbles.splice(i, 1);
-        this.popBubble(b);
+        this.orbs.splice(i, 1);
+        this.popStaticOrb(orb);
         return;
       }
     }
 
-    // Subtle water ripple on empty click
-    this.spawnSplashRing(x, y, "rgba(255,255,255,0.65)", 8);
+    // Empty static ping
+    this.spawnRing(x, y, "rgba(110, 212, 206, 0.35)", 6);
+    this.callSfx("click", () => {
+      this.playTone(210, 155, 0.045, "sine", 0.04);
+    });
   }
 
-  private popBubble(b: BubbleItem): void {
-    if (b.kind === "urchin") {
+  private popStaticOrb(orb: StaticOrb): void {
+    if (orb.kind === "feedback") {
       this.combo = 0;
       this.comboTimer = 0;
       this.score = Math.max(0, this.score - 25);
+      this.scoreBounce = 1;
       this.triggerShake(9, 0.28);
-      this.triggerFlash("#FF3B5C", 0.26);
-      sfx.bad();
+      this.triggerFlash(PALETTE.crimson, 0.34);
+      this.playBadSound();
+      this.spawnPopup(orb.x, orb.y - 10, "FEEDBACK -25!", PALETTE.crimson, 1.15);
+      this.spawnRing(orb.x, orb.y, PALETTE.crimson, orb.radius * 0.7);
       this.spawnBurst(
-        b.x,
-        b.y,
-        ["#7E22CE", "#EF4444", "#F472B6"],
-        16,
-        "circle",
-        180,
+        orb.x,
+        orb.y,
+        [PALETTE.crimson, PALETTE.burgundy, PALETTE.cream],
+        18,
+        "spark",
+        195,
         110
       );
-      this.spawnPopup(b.x, b.y - 10, "-25! SPIKY!", "#FF5964", 1.15);
       return;
     }
 
     this.combo += 1;
-    this.comboTimer = 1.3;
+    this.comboTimer = 2.4;
     const mult = comboMultiplier(this.combo);
-    this.playPopSound(this.combo);
 
-    if (b.kind === "clock") {
-      this.timeLeft = Math.min(GAME_DURATION + 10, this.timeLeft + 3);
+    if (orb.kind === "metronome") {
+      this.timeLeft = Math.min(GAME_DURATION + 12, this.timeLeft + 3);
       const pts = 15 * mult;
-      this.addScore(pts, b.x, b.y - 10, "#FFE74C", `+3s! +${pts}`);
-      this.spawnSplashRing(b.x, b.y, "#FFE74C", b.radius * 0.9);
+      this.addScore(pts, orb.x, orb.y - 8, PALETTE.goldBright, `+3s  +${pts}`);
+      this.callSfx("coin", () => {
+        this.playTone(540, 880, 0.16, "triangle", 0.13);
+      });
+      this.triggerFlash(PALETTE.gold, 0.16);
+      this.spawnRing(orb.x, orb.y, PALETTE.goldBright, orb.radius * 0.75);
       this.spawnBurst(
-        b.x,
-        b.y,
-        ["#FFE74C", "#38BDF8", "#FFFFFF"],
-        16,
+        orb.x,
+        orb.y,
+        [PALETTE.goldBright, PALETTE.cream, PALETTE.teal],
+        18,
         "star",
         175,
         80
       );
-      return;
-    }
-
-    if (b.kind === "rainbow") {
+    } else if (orb.kind === "cassette") {
       const pts = 35 * mult;
-      this.addScore(
-        pts,
-        b.x,
-        b.y - 10,
-        "#FFF275",
-        mult > 1 ? `+${pts}! x${mult}` : `+${pts}! ★`
-      );
-      this.spawnSplashRing(b.x, b.y, "#FF8AE2", b.radius);
-      this.spawnSplashRing(b.x, b.y, "#52E396", b.radius * 0.5);
+      this.addScore(pts, orb.x, orb.y - 8, PALETTE.magenta, `TAPE +${pts}!`);
+      this.playPopSound(this.combo + 3);
+      this.callSfx("pop");
+      this.spawnRing(orb.x, orb.y, PALETTE.magenta, orb.radius * 0.8);
       this.spawnBurst(
-        b.x,
-        b.y,
-        ["#FF5964", "#FFE74C", "#52E396", "#35A7FF", "#FF8AE2"],
-        22,
+        orb.x,
+        orb.y,
+        [PALETTE.crimson, PALETTE.magenta, PALETTE.cream, PALETTE.cyan],
+        20,
         "star",
-        210,
-        90
+        190,
+        95
       );
-      return;
+    } else {
+      // Teal Soundwave Orb (+10)
+      const pts = 10 * mult;
+      this.addScore(pts, orb.x, orb.y - 6, PALETTE.cyan);
+      this.playPopSound(this.combo);
+      this.callSfx("pop");
+      this.spawnRing(orb.x, orb.y, PALETTE.cyan, orb.radius * 0.75);
+      this.spawnBurst(
+        orb.x,
+        orb.y,
+        [PALETTE.teal, PALETTE.cyan, PALETTE.cream],
+        12,
+        "circle",
+        145,
+        85
+      );
     }
-
-    // Normal bubble
-    const pts = 10 * mult;
-    const bubbleColor = `hsl(${b.hue}, 92%, 68%)`;
-    this.addScore(
-      pts,
-      b.x,
-      b.y - 8,
-      mult >= 3 ? "#FFE74C" : "#FFFFFF",
-      mult > 1 ? `+${pts}! x${mult}` : `+${pts}!`
-    );
-    this.spawnSplashRing(b.x, b.y, bubbleColor, b.radius * 0.85);
-    this.spawnBurst(
-      b.x,
-      b.y,
-      [bubbleColor, "#FFFFFF", `hsl(${(b.hue + 25) % 360}, 95%, 80%)`],
-      11,
-      "circle",
-      145,
-      110
-    );
   }
 
-  // ==================== MINIGAME 3: SNOWBALL SPLAT ====================
+  // ==================== GAME 3: WHEATPASTE SPLAT! (snowball-splat) ====================
 
-  private laneY(lane: 0 | 1 | 2): number {
-    if (lane === 0) return 164; // back
-    if (lane === 1) return 234; // middle
-    return 308; // front
+  private getFenceY(lane: 0 | 1 | 2): number {
+    if (lane === 0) return 188; // Back fence tier
+    if (lane === 1) return 262; // Middle fence tier
+    return 338; // Front fence tier
   }
 
-  private laneScale(lane: 0 | 1 | 2): number {
-    if (lane === 0) return 0.78;
-    if (lane === 1) return 0.96;
-    return 1.15;
-  }
-
-  private updateSnowballSplat(dt: number): void {
+  private updateWheatpasteSplat(dt: number): void {
     if (this.throwCooldown > 0) {
       this.throwCooldown = Math.max(0, this.throwCooldown - dt);
     }
+    if (this.comboTimer > 0) {
+      this.comboTimer = Math.max(0, this.comboTimer - dt);
+      if (this.comboTimer === 0) this.combo = 0;
+    }
 
-    // Keyboard aiming support
-    const aimSpeed = 400;
+    // Keyboard reticle steering
+    const reticleSpeed = 350;
     if (this.keysPressed.has("arrowleft") || this.keysPressed.has("a")) {
-      this.pointerX = clamp(this.pointerX - aimSpeed * dt, 30, LOGICAL_WIDTH - 30);
+      this.pointerX = clamp(this.pointerX - reticleSpeed * dt, 24, LOGICAL_WIDTH - 24);
     }
     if (this.keysPressed.has("arrowright") || this.keysPressed.has("d")) {
-      this.pointerX = clamp(this.pointerX + aimSpeed * dt, 30, LOGICAL_WIDTH - 30);
+      this.pointerX = clamp(this.pointerX + reticleSpeed * dt, 24, LOGICAL_WIDTH - 24);
     }
     if (this.keysPressed.has("arrowup") || this.keysPressed.has("w")) {
-      this.pointerY = clamp(this.pointerY - aimSpeed * dt, 90, LOGICAL_HEIGHT - 60);
+      this.pointerY = clamp(this.pointerY - reticleSpeed * dt, 66, LOGICAL_HEIGHT - 30);
     }
     if (this.keysPressed.has("arrowdown") || this.keysPressed.has("s")) {
-      this.pointerY = clamp(this.pointerY + aimSpeed * dt, 90, LOGICAL_HEIGHT - 60);
+      this.pointerY = clamp(this.pointerY + reticleSpeed * dt, 66, LOGICAL_HEIGHT - 30);
     }
 
-    const progress = clamp((GAME_DURATION - this.timeLeft) / GAME_DURATION, 0, 1);
-    const spawnInterval = 0.88 - progress * 0.34;
-
+    // Spawn gallery targets across the 3 fence tiers
+    const progress = clamp(this.elapsed / GAME_DURATION, 0, 1);
     this.targetSpawnTimer -= dt;
-    if (this.targetSpawnTimer <= 0 && this.targets.length < 8) {
+    if (this.targetSpawnTimer <= 0 && this.targets.length < 6) {
       const lane = Math.floor(Math.random() * 3) as 0 | 1 | 2;
       this.spawnGalleryTarget(lane);
-      this.targetSpawnTimer = spawnInterval * randRange(0.75, 1.15);
+      this.targetSpawnTimer = randRange(
+        0.74 - progress * 0.24,
+        1.18 - progress * 0.32
+      );
     }
 
     // Update targets
     for (let i = this.targets.length - 1; i >= 0; i--) {
-      const t = this.targets[i];
-      t.bobPhase += dt * 5;
-      t.x += t.vx * dt;
+      const tgt = this.targets[i];
+      tgt.bobPhase += dt * 4.2;
 
-      if (t.state === "rising") {
-        t.popProgress = Math.min(1, t.popProgress + dt * 5.2);
-        if (t.popProgress >= 1) t.state = "active";
-      } else if (t.state === "active") {
-        t.timer += dt;
-        if (t.timer >= t.maxActiveTime) {
-          t.state = "lowering";
+      if (tgt.state === "rising") {
+        tgt.popProgress = Math.min(1, tgt.popProgress + dt * 4.4);
+        if (tgt.popProgress >= 1) tgt.state = "active";
+      } else if (tgt.state === "active") {
+        tgt.timer += dt;
+        tgt.x += tgt.vx * dt;
+        if (tgt.x < 56 || tgt.x > LOGICAL_WIDTH - 56) {
+          tgt.vx = -tgt.vx;
+          tgt.x = clamp(tgt.x, 56, LOGICAL_WIDTH - 56);
         }
-      } else if (t.state === "lowering") {
-        t.popProgress = Math.max(0, t.popProgress - dt * 4.5);
-        if (t.popProgress <= 0) {
+        if (tgt.timer >= tgt.maxActiveTime) {
+          tgt.state = "lowering";
+        }
+      } else if (tgt.state === "lowering") {
+        tgt.popProgress = Math.max(0, tgt.popProgress - dt * 3.8);
+        if (tgt.popProgress <= 0) {
           this.targets.splice(i, 1);
           continue;
         }
-      } else if (t.state === "hit") {
-        t.hitTimer += dt;
-        t.popProgress = Math.max(0, 1 - t.hitTimer * 4);
-        if (t.hitTimer >= 0.32) {
+      } else if (tgt.state === "hit") {
+        tgt.hitTimer += dt;
+        tgt.popProgress = Math.max(0, 1 - tgt.hitTimer * 3.5);
+        if (tgt.hitTimer >= 0.34) {
           this.targets.splice(i, 1);
           continue;
-        }
-      }
-
-      // Bounce or exit horizontally
-      if (t.kind === "duck") {
-        if (t.x < -50 || t.x > LOGICAL_WIDTH + 50) {
-          this.targets.splice(i, 1);
-        }
-      } else {
-        if (t.x < 56) {
-          t.x = 56;
-          t.vx = Math.abs(t.vx);
-        } else if (t.x > LOGICAL_WIDTH - 56) {
-          t.x = LOGICAL_WIDTH - 56;
-          t.vx = -Math.abs(t.vx);
         }
       }
     }
 
-    // Update flying snowballs
-    for (let i = this.snowballs.length - 1; i >= 0; i--) {
-      const sb = this.snowballs[i];
-      sb.t += dt / sb.duration;
-      if (sb.t >= 1) {
-        this.resolveSnowballImpact(sb.targetX, sb.targetY);
-        this.snowballs.splice(i, 1);
+    // Update arcing punk paint bombs
+    for (let i = this.paintBombs.length - 1; i >= 0; i--) {
+      const bomb = this.paintBombs[i];
+      bomb.t += dt / bomb.duration;
+      if (bomb.t >= 1) {
+        this.resolvePaintBombImpact(bomb);
+        this.paintBombs.splice(i, 1);
       }
     }
 
-    // Update splat decals
+    // Fade wall ink-splatter decals slowly
     for (let i = this.splats.length - 1; i >= 0; i--) {
       this.splats[i].life -= dt;
       if (this.splats[i].life <= 0) {
@@ -1316,28 +1426,40 @@ export class MinigameHost {
   }
 
   private spawnGalleryTarget(lane: 0 | 1 | 2): void {
-    const scale = this.laneScale(lane);
-    const y = this.laneY(lane);
     const roll = Math.random();
-
-    let kind: GalleryTarget["kind"] = "bullseye";
-    let radius = 28 * scale;
-    let vx = randRange(-45, 45);
-    let x = randRange(75, LOGICAL_WIDTH - 75);
-    let maxActiveTime = randRange(2.4, 3.6);
+    let kind: GalleryTarget["kind"];
+    let radius = 29;
+    let vx = 0;
+    let maxActiveTime = randRange(2.2, 3.3);
 
     if (roll < 0.16) {
-      kind = "duck";
-      radius = 24 * scale;
-      const fromLeft = Math.random() < 0.5;
-      x = fromLeft ? -24 : LOGICAL_WIDTH + 24;
-      vx = (fromLeft ? 1 : -1) * randRange(170, 235);
-      maxActiveTime = 5.0;
-    } else if (roll < 0.54) {
-      kind = "crab";
-      radius = 27 * scale;
-      vx = (Math.random() < 0.5 ? -1 : 1) * randRange(75, 130);
-      maxActiveTime = randRange(2.6, 3.8);
+      // Speedy Golden Boombox (+60!)
+      kind = "boombox";
+      radius = 27;
+      vx = (Math.random() < 0.5 ? 1 : -1) * randRange(150, 215);
+      maxActiveTime = randRange(1.75, 2.35);
+    } else if (roll < 0.56) {
+      // Spinning Vinyl Target (+25)
+      kind = "vinyl";
+      radius = 27;
+      vx = (Math.random() < 0.5 ? 1 : -1) * randRange(75, 130);
+      maxActiveTime = randRange(2.1, 3.0);
+    } else {
+      // Corporate Pop Billboard (+15)
+      kind = "billboard";
+      radius = 30;
+      vx = (Math.random() < 0.5 ? 1 : -1) * randRange(20, 48);
+      maxActiveTime = randRange(2.4, 3.4);
+    }
+
+    // Avoid direct overlap with existing targets on the same lane
+    let x = randRange(80, LOGICAL_WIDTH - 80);
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const tooClose = this.targets.some(
+        (t) => t.lane === lane && Math.abs(t.x - x) < 92
+      );
+      if (!tooClose) break;
+      x = randRange(80, LOGICAL_WIDTH - 80);
     }
 
     this.targets.push({
@@ -1345,157 +1467,179 @@ export class MinigameHost {
       kind,
       lane,
       x,
-      y,
+      y: this.getFenceY(lane),
       vx,
       radius,
-      popProgress: kind === "duck" ? 1 : 0,
-      state: kind === "duck" ? "active" : "rising",
+      popProgress: 0,
+      state: "rising",
       timer: 0,
       maxActiveTime,
       hitTimer: 0,
       bobPhase: randRange(0, Math.PI * 2),
+      hitColor: PALETTE.crimson,
     });
   }
 
-  private launchSnowball(targetX: number, targetY: number): void {
+  private launchPaintBomb(targetX: number, targetY: number): void {
     if (this.throwCooldown > 0) return;
     this.throwCooldown = 0.14;
 
-    const clampedY = clamp(targetY, 72, LOGICAL_HEIGHT - 36);
-    const dist = Math.hypot(
-      targetX - LOGICAL_WIDTH / 2,
-      clampedY - (LOGICAL_HEIGHT + 16)
-    );
-    const duration = clamp(0.22 + dist / 1450, 0.24, 0.38);
+    const isCyan = this.nextBombIsCyan;
+    this.nextBombIsCyan = !this.nextBombIsCyan;
 
-    this.snowballs.push({
-      startX: LOGICAL_WIDTH / 2 + randRange(-18, 18),
-      startY: LOGICAL_HEIGHT + 14,
-      targetX,
-      targetY: clampedY,
+    this.paintBombs.push({
+      startX: LOGICAL_WIDTH / 2 + randRange(-24, 24),
+      startY: LOGICAL_HEIGHT + 16,
+      targetX: clamp(targetX, 20, LOGICAL_WIDTH - 20),
+      targetY: clamp(targetY, 56, LOGICAL_HEIGHT - 24),
       t: 0,
-      duration,
-      arcHeight: clamp(dist * 0.28, 55, 125),
+      duration: 0.24,
+      arcHeight: randRange(72, 108),
+      color: isCyan ? PALETTE.cyan : PALETTE.crimson,
+      accent: isCyan ? PALETTE.teal : PALETTE.burgundy,
     });
     this.playThrowSound();
   }
 
-  private resolveSnowballImpact(x: number, y: number): void {
-    sfx.splat();
+  private resolvePaintBombImpact(bomb: PaintBomb): void {
+    const x = bomb.targetX;
+    const y = bomb.targetY;
 
-    // Frosty splat burst & decal
-    this.spawnBurst(
-      x,
-      y,
-      ["#FFFFFF", "#E0F7FA", "#BAE6FD", "#7DD3FC"],
-      14,
-      "circle",
-      155,
-      210
-    );
-    this.spawnSplashRing(x, y, "#E0F7FA", 16);
+    // Leave persistent juicy ink-splatter decal on the brick wall
     this.splats.push({
       x,
       y,
-      radius: randRange(14, 20),
-      life: 1.4,
-      maxLife: 1.4,
-      seed: Math.random() * 100,
+      radius: randRange(18, 28),
+      color: bomb.color,
+      accent: bomb.accent,
+      life: 6.5,
+      maxLife: 6.5,
+      seed: Math.random() * 1000,
     });
-
-    // Check front-to-back targets (lane 2 -> 1 -> 0)
-    const sorted = [...this.targets].sort((a, b) => b.lane - a.lane);
-    for (const t of sorted) {
-      if (t.state === "hit" || t.popProgress < 0.35) continue;
-      const targetCenterY = t.y - t.radius * 0.85 * t.popProgress;
-      const dx = x - t.x;
-      const dy = y - targetCenterY;
-      const hitRad = t.radius + 15;
-      if (dx * dx + dy * dy <= hitRad * hitRad) {
-        t.state = "hit";
-        t.hitTimer = 0;
-
-        this.combo += 1;
-        const mult = comboMultiplier(this.combo);
-        let basePts = 15;
-        let color = "#FFFFFF";
-        let prefix = "";
-
-        if (t.kind === "crab") {
-          basePts = 25;
-          color = "#FFA69E";
-        } else if (t.kind === "duck") {
-          basePts = 60;
-          color = "#FFE74C";
-          prefix = "QUACK! ";
-          this.triggerShake(6, 0.2);
-          this.triggerFlash("#FFE74C", 0.16);
-          this.spawnBurst(
-            t.x,
-            targetCenterY,
-            ["#FFE74C", "#FFA630", "#FFFFFF"],
-            22,
-            "star",
-            220,
-            160
-          );
-        }
-
-        const totalPts = basePts * mult;
-        const label =
-          mult > 1
-            ? `${prefix}+${totalPts}! x${mult}`
-            : `${prefix}+${totalPts}!`;
-        this.addScore(totalPts, t.x, targetCenterY - 16, color, label);
-        return;
-      }
+    if (this.splats.length > 26) {
+      this.splats.shift();
     }
 
-    // Missed all targets -> reset streak
-    this.combo = 0;
+    this.playSplatSound();
+
+    // Check front-to-back lanes so frontmost target wins
+    let hitTarget: GalleryTarget | null = null;
+    for (let lane = 2; lane >= 0; lane--) {
+      for (const tgt of this.targets) {
+        if (tgt.lane !== lane) continue;
+        if (tgt.state === "hit" || tgt.popProgress < 0.3) continue;
+        const centerY = tgt.y - tgt.popProgress * 46;
+        const dx = x - tgt.x;
+        const dy = y - centerY;
+        const hitR = tgt.radius + 13;
+        if (dx * dx + dy * dy <= hitR * hitR) {
+          hitTarget = tgt;
+          break;
+        }
+      }
+      if (hitTarget) break;
+    }
+
+    if (hitTarget) {
+      hitTarget.state = "hit";
+      hitTarget.hitTimer = 0;
+      hitTarget.hitColor = bomb.color;
+
+      this.combo += 1;
+      this.comboTimer = 2.6;
+      const mult = comboMultiplier(this.combo);
+
+      const basePts =
+        hitTarget.kind === "boombox"
+          ? 60
+          : hitTarget.kind === "vinyl"
+          ? 25
+          : 15;
+      const pts = basePts * mult;
+      const color =
+        hitTarget.kind === "boombox"
+          ? PALETTE.goldBright
+          : hitTarget.kind === "vinyl"
+          ? PALETTE.cyan
+          : PALETTE.cream;
+      const label =
+        hitTarget.kind === "boombox" ? `BOOMBOX +${pts}!` : `+${pts}!`;
+
+      this.addScore(pts, x, y - 14, color, label);
+      this.spawnRing(x, y, bomb.color, 16);
+      this.spawnBurst(
+        x,
+        y,
+        [bomb.color, bomb.accent, PALETTE.cream, PALETTE.gold],
+        hitTarget.kind === "boombox" ? 24 : 15,
+        hitTarget.kind === "boombox" ? "star" : "splat",
+        hitTarget.kind === "boombox" ? 210 : 155,
+        215
+      );
+
+      if (hitTarget.kind === "boombox") {
+        this.triggerShake(5.5, 0.2);
+        this.triggerFlash(PALETTE.gold, 0.2);
+        this.playCatchSound(true);
+      } else {
+        this.playPopSound(this.combo);
+      }
+    } else {
+      // Missed target -> juicy paint splat on brick wall, resets combo
+      this.combo = 0;
+      this.comboTimer = 0;
+      this.spawnBurst(
+        x,
+        y,
+        [bomb.color, bomb.accent, PALETTE.cream],
+        10,
+        "splat",
+        115,
+        240
+      );
+    }
   }
 
-  // ==================== RENDERING ====================
+  // ==================== MASTER RENDER ====================
 
   private render(): void {
     const ctx = this.ctx;
     ctx.save();
 
-    // Screen shake offset
     if (this.shakeTime > 0 && this.shakeIntensity > 0) {
-      const mag = this.shakeIntensity * (this.shakeTime / 0.3);
+      const mag = this.shakeIntensity * (this.shakeTime / 0.28);
       ctx.translate(randRange(-mag, mag), randRange(-mag, mag));
     }
 
     if (this.activeGame === "berry-catch") {
-      this.renderBerryCatch(ctx);
+      this.renderVinylRescue(ctx);
     } else if (this.activeGame === "bubble-pop") {
-      this.renderBubblePop(ctx);
+      this.renderStaticBurst(ctx);
     } else if (this.activeGame === "snowball-splat") {
-      this.renderSnowballSplat(ctx);
+      this.renderWheatpasteSplat(ctx);
     }
 
-    // Shared particles & popups
     this.renderParticles(ctx);
     this.renderPopups(ctx);
 
+    // Subtle photocopied zine halftone & vignette framing
+    this.renderZineAtmosphere(ctx);
+
     // Screen flash
-    if (this.flashAlpha > 0 && this.flashColor) {
-      ctx.fillStyle = this.flashColor;
+    if (this.flashColor && this.flashAlpha > 0) {
+      ctx.save();
       ctx.globalAlpha = this.flashAlpha;
+      ctx.fillStyle = this.flashColor;
       ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
-    // Top HUD
     this.renderHud(ctx);
 
-    // Opening "GO!" banner
     if (this.bannerTimer > 0 && !this.finished) {
-      this.renderStartBanner(ctx);
+      this.renderIntroBanner(ctx);
     }
 
-    // Game Over Overlay
     if (this.finished && this.finalResult) {
       this.renderGameOver(ctx, this.finalResult);
     }
@@ -1503,832 +1647,1222 @@ export class MinigameHost {
     ctx.restore();
   }
 
-  // -------------------- BERRY CATCH RENDER --------------------
+  // ==================== RENDER GAME 1: VINYL RESCUE! ====================
 
-  private renderBerryCatch(ctx: CanvasRenderingContext2D): void {
-    // Sky gradient
+  private renderVinylRescue(ctx: CanvasRenderingContext2D): void {
+    // 1. Rainy twilight alley sky
     const sky = ctx.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT);
-    sky.addColorStop(0, "#4CC9F0");
-    sky.addColorStop(0.62, "#A8EDEA");
-    sky.addColorStop(1, "#FEF9C3");
+    sky.addColorStop(0, "#100F16");
+    sky.addColorStop(0.48, "#1E1926");
+    sky.addColorStop(0.82, "#2E1E2B");
+    sky.addColorStop(1, "#18151D");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-    // Sunburst top-right
+    // Misty moon / alley haze
+    const moonGlow = ctx.createRadialGradient(505, 82, 8, 505, 82, 120);
+    moonGlow.addColorStop(0, "rgba(239, 230, 213, 0.24)");
+    moonGlow.addColorStop(0.5, "rgba(72, 169, 166, 0.08)");
+    moonGlow.addColorStop(1, "rgba(16, 15, 22, 0)");
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(360, 0, 280, 220);
+
+    // Crescent zine moon
     ctx.save();
-    ctx.fillStyle = "rgba(255, 245, 157, 0.45)";
+    ctx.fillStyle = PALETTE.cream;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(560, 82, 54, 0, Math.PI * 2);
+    ctx.arc(505, 82, 22, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#FFE74C";
+    ctx.stroke();
+    ctx.fillStyle = "#171420";
     ctx.beginPath();
-    ctx.arc(560, 82, 32, 0, Math.PI * 2);
+    ctx.arc(514, 77, 19, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Puffy Flash clouds
-    this.drawCloud(ctx, ((90 + this.cloudOffset) % (LOGICAL_WIDTH + 160)) - 80, 96, 1);
-    this.drawCloud(ctx, ((340 + this.cloudOffset * 0.7) % (LOGICAL_WIDTH + 160)) - 80, 128, 0.8);
-    this.drawCloud(ctx, ((520 + this.cloudOffset * 0.5) % (LOGICAL_WIDTH + 160)) - 80, 82, 0.7);
+    // Distant city roofline silhouettes
+    ctx.fillStyle = "#17141E";
+    ctx.fillRect(92, 145, 75, 230);
+    ctx.fillRect(172, 185, 92, 190);
+    ctx.fillRect(380, 168, 98, 205);
+    ctx.fillRect(482, 132, 72, 240);
 
-    // Rolling hills
-    ctx.fillStyle = "#7AE582";
-    ctx.beginPath();
-    ctx.moveTo(0, LOGICAL_HEIGHT);
-    ctx.quadraticCurveTo(160, 265, 340, 325);
-    ctx.quadraticCurveTo(500, 275, LOGICAL_WIDTH, 320);
-    ctx.lineTo(LOGICAL_WIDTH, LOGICAL_HEIGHT);
-    ctx.closePath();
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#2E7D32";
-    ctx.stroke();
-
-    // Wooden orchard fence
-    ctx.fillStyle = "#D99B66";
-    ctx.strokeStyle = "#6D4C41";
+    // Hanging power lines across alley
+    ctx.strokeStyle = "rgba(13, 11, 16, 0.78)";
     ctx.lineWidth = 2;
-    ctx.fillRect(0, 326, LOGICAL_WIDTH, 8);
-    ctx.strokeRect(0, 326, LOGICAL_WIDTH, 8);
-    for (let x = 22; x < LOGICAL_WIDTH; x += 58) {
-      ctx.fillRect(x, 308, 12, 42);
-      ctx.strokeRect(x, 308, 12, 42);
-    }
-
-    // Foreground meadow grass
-    const grass = ctx.createLinearGradient(0, 344, 0, LOGICAL_HEIGHT);
-    grass.addColorStop(0, "#52D17A");
-    grass.addColorStop(1, "#2DA44E");
-    ctx.fillStyle = grass;
-    ctx.fillRect(0, 344, LOGICAL_WIDTH, LOGICAL_HEIGHT - 344);
-    ctx.strokeStyle = "#1E6F3A";
-    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(0, 344);
-    ctx.lineTo(LOGICAL_WIDTH, 344);
+    ctx.moveTo(76, 112);
+    ctx.quadraticCurveTo(320, 156, 566, 108);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(76, 128);
+    ctx.quadraticCurveTo(320, 178, 566, 126);
     ctx.stroke();
 
-    // Falling berries & hazards
-    for (const item of this.berries) {
-      this.drawBerryItem(ctx, item);
+    // Left & Right brick alley walls
+    this.drawAlleyBuilding(ctx, 0, 56, 78, 326, true);
+    this.drawAlleyBuilding(ctx, LOGICAL_WIDTH - 78, 48, 78, 334, false);
+
+    // Flickering neon "45 RPM" sign on left building
+    const neonFlicker =
+      0.85 + 0.15 * Math.sin(this.elapsed * 9.5) * Math.cos(this.elapsed * 3.1);
+    ctx.save();
+    ctx.translate(82, 150);
+    ctx.fillStyle = PALETTE.charcoal;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.5;
+    this.roundRect(ctx, -4, -14, 58, 28, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.globalAlpha = neonFlicker;
+    ctx.strokeStyle = PALETTE.crimson;
+    ctx.lineWidth = 1.6;
+    this.roundRect(ctx, -1, -11, 52, 22, 3);
+    ctx.stroke();
+    ctx.font = `bold 11px ${FONT_MONO}`;
+    ctx.fillStyle = PALETTE.crimson;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("45 RPM", 25, 0);
+    ctx.restore();
+
+    // Wet alley asphalt ground
+    const groundY = LOGICAL_HEIGHT - 44;
+    const groundGrad = ctx.createLinearGradient(0, groundY, 0, LOGICAL_HEIGHT);
+    groundGrad.addColorStop(0, "#24202B");
+    groundGrad.addColorStop(1, "#121017");
+    ctx.fillStyle = groundGrad;
+    ctx.fillRect(0, groundY, LOGICAL_WIDTH, 44);
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(LOGICAL_WIDTH, groundY);
+    ctx.stroke();
+
+    // Puddle reflections on wet pavement
+    ctx.fillStyle = "rgba(72, 169, 166, 0.15)";
+    ctx.beginPath();
+    ctx.ellipse(168, groundY + 22, 48, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(217, 54, 84, 0.14)";
+    ctx.beginPath();
+    ctx.ellipse(470, groundY + 26, 56, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Falling rain streaks
+    this.renderRainOverlay(ctx, 0.9);
+
+    // Falling items
+    for (const item of this.vinylItems) {
+      this.drawVinylItem(ctx, item);
     }
 
-    // Player critter + woven basket
-    this.drawCritterBasket(ctx);
+    // Active critter + record-store tote bag
+    this.drawCritterWithTote(ctx);
   }
 
-  private drawCloud(
+  private drawAlleyBuilding(
     ctx: CanvasRenderingContext2D,
     x: number,
     y: number,
-    scale: number
+    w: number,
+    h: number,
+    isLeft: boolean
   ): void {
     ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-    ctx.beginPath();
-    ctx.arc(0, 0, 22, 0, Math.PI * 2);
-    ctx.arc(22, -8, 26, 0, Math.PI * 2);
-    ctx.arc(46, 0, 20, 0, Math.PI * 2);
-    ctx.arc(24, 6, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  private drawBerryItem(ctx: CanvasRenderingContext2D, item: BerryItem): void {
-    ctx.save();
-    ctx.translate(item.x, item.y);
-    ctx.rotate(item.rotation);
+    ctx.fillStyle = "#1D1822";
+    ctx.strokeStyle = PALETTE.ink;
     ctx.lineWidth = 3;
-    ctx.strokeStyle = OUTLINE;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeRect(x, y, w, h);
 
-    if (item.kind === "starberry") {
-      // Plump red starberry
-      ctx.fillStyle = "#FF3B5C";
+    // Subtle brick lines
+    ctx.strokeStyle = "rgba(13, 11, 16, 0.45)";
+    ctx.lineWidth = 1;
+    for (let by = y + 14; by < y + h; by += 14) {
       ctx.beginPath();
-      ctx.ellipse(0, 3, 16, 17, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(x, by);
+      ctx.lineTo(x + w, by);
       ctx.stroke();
-      // Gloss
-      ctx.fillStyle = "rgba(255,255,255,0.65)";
-      ctx.beginPath();
-      ctx.ellipse(-6, -2, 4, 7, -0.4, 0, Math.PI * 2);
-      ctx.fill();
-      // Seeds
-      ctx.fillStyle = "#FFE74C";
-      for (const [sx, sy] of [
-        [-4, 7],
-        [4, 4],
-        [1, 12],
-        [7, 10],
-      ]) {
-        ctx.beginPath();
-        ctx.arc(sx, sy, 1.7, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Star leaf cap
-      ctx.fillStyle = "#4ADE80";
-      ctx.beginPath();
-      ctx.moveTo(0, -19);
-      ctx.lineTo(5, -12);
-      ctx.lineTo(13, -13);
-      ctx.lineTo(6, -7);
-      ctx.lineTo(0, -10);
-      ctx.lineTo(-6, -7);
-      ctx.lineTo(-13, -13);
-      ctx.lineTo(-5, -12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else if (item.kind === "fizzberry") {
-      // Electric blue fizzberry
-      ctx.fillStyle = "#22B8CF";
-      ctx.beginPath();
-      ctx.arc(0, 2, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Inner highlight
-      ctx.fillStyle = "#A5F3FC";
-      ctx.beginPath();
-      ctx.arc(-5, -4, 5, 0, Math.PI * 2);
-      ctx.fill();
-      // Fizzy crown bubbles
-      ctx.fillStyle = "#FFFFFF";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(-6, -16, 4, 0, Math.PI * 2);
-      ctx.arc(5, -19, 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else if (item.kind === "starfruit") {
-      // Glowing golden starfruit
-      ctx.fillStyle = "rgba(255, 231, 76, 0.35)";
-      ctx.beginPath();
-      ctx.arc(0, 0, 25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#FFD60A";
-      this.traceStar(ctx, 0, 0, 5, 21, 10);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#FFF9C4";
-      this.traceStar(ctx, -2, -2, 5, 10, 5);
-      ctx.fill();
-    } else if (item.kind === "boot") {
-      // Soggy boot
-      ctx.fillStyle = "#795548";
-      ctx.beginPath();
-      ctx.roundRect(-10, -18, 16, 26, 4);
-      ctx.roundRect(-10, 2, 27, 13, 6);
-      ctx.fill();
-      ctx.stroke();
-      // Mossy patch
-      ctx.fillStyle = "#84CC16";
-      ctx.beginPath();
-      ctx.arc(-2, -6, 4, 0, Math.PI * 2);
-      ctx.fill();
-      // Stink squiggle
-      ctx.strokeStyle = "#A3E635";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-4, -22);
-      ctx.quadraticCurveTo(-8, -26, -3, -30);
-      ctx.moveTo(4, -21);
-      ctx.quadraticCurveTo(8, -26, 3, -30);
-      ctx.stroke();
-    } else {
-      // Heavy cartoon anvil
-      ctx.fillStyle = "#475569";
-      ctx.beginPath();
-      ctx.moveTo(-22, -10);
-      ctx.lineTo(18, -10);
-      ctx.lineTo(14, 0);
-      ctx.lineTo(19, 12);
-      ctx.lineTo(-17, 12);
-      ctx.lineTo(-12, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      // Metallic highlight
-      ctx.fillStyle = "#CBD5E1";
-      ctx.fillRect(-15, -7, 26, 4);
     }
 
+    // Lit amber & muted teal apartment windows
+    const winX = isLeft ? x + 18 : x + 16;
+    const rows = [y + 34, y + 104, y + 184, y + 252];
+    rows.forEach((wy, idx) => {
+      const lit = (idx + (isLeft ? 0 : 1)) % 2 === 0;
+      ctx.fillStyle = lit
+        ? idx === 1
+          ? "rgba(72, 169, 166, 0.42)"
+          : "rgba(232, 185, 73, 0.36)"
+        : "#121018";
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2;
+      ctx.fillRect(winX, wy, 40, 32);
+      ctx.strokeRect(winX, wy, 40, 32);
+      // Window muntin cross
+      ctx.beginPath();
+      ctx.moveTo(winX + 20, wy);
+      ctx.lineTo(winX + 20, wy + 32);
+      ctx.moveTo(winX, wy + 16);
+      ctx.lineTo(winX + 40, wy + 16);
+      ctx.stroke();
+    });
     ctx.restore();
   }
 
-  private drawCritterBasket(ctx: CanvasRenderingContext2D): void {
+  private drawCritterWithTote(ctx: CanvasRenderingContext2D): void {
     const x = this.playerX;
-    const baseY = LOGICAL_HEIGHT - 44;
-    const tilt = clamp(this.playerVx * 0.00025, -0.14, 0.14);
-    const sx = 1 + this.basketSquash * 0.16;
-    const sy = 1 - this.basketSquash * 0.14;
-    const hurtFlash =
+    const baseY = LOGICAL_HEIGHT - 40;
+    const tilt = clamp(this.playerVx * 0.00055, -0.18, 0.18);
+    const squash = this.toteSquash;
+    const hurtBlink =
       this.playerHurtTimer > 0 && Math.floor(this.playerHurtTimer * 18) % 2 === 0;
 
     ctx.save();
     ctx.translate(x, baseY);
 
     // Ground shadow
-    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
     ctx.beginPath();
-    ctx.ellipse(0, 22, 46, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 4, 42, 9, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.rotate(tilt);
-    ctx.scale(sx, sy);
+    if (hurtBlink) {
+      ctx.globalAlpha = 0.55;
+    }
 
-    // Draw critter peeking behind/under basket
+    // Critter peeking right behind the tote bag (with live paintBrush filter!)
+    ctx.save();
+    ctx.translate(0, -34 - Math.abs(Math.sin(this.elapsed * 7)) * 2.5);
+    ctx.rotate(tilt * 0.6);
+
     if (this.critterImgLoaded && this.critterImg) {
       ctx.save();
-      if (hurtFlash) ctx.globalAlpha = 0.55;
-      ctx.drawImage(this.critterImg, -30, -56, 60, 60);
+      ctx.filter = getPaintBrushFilter(this.critterBrush);
+      ctx.drawImage(this.critterImg, -27, -27, 54, 54);
       ctx.restore();
     } else {
-      // Cute procedural fallback critter
-      ctx.fillStyle = hurtFlash ? "#FF5964" : this.critterColor;
-      ctx.strokeStyle = OUTLINE;
+      // Hand-inked fallback critter silhouette
+      ctx.save();
+      ctx.filter = getPaintBrushFilter(this.critterBrush);
+      ctx.fillStyle = this.critterColor;
+      ctx.strokeStyle = PALETTE.ink;
       ctx.lineWidth = 3;
-      // Ears
       ctx.beginPath();
-      ctx.ellipse(-15, -46, 8, 13, -0.25, 0, Math.PI * 2);
-      ctx.ellipse(15, -46, 8, 13, 0.25, 0, Math.PI * 2);
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      // Round body
+      // Ears
       ctx.beginPath();
-      ctx.arc(0, -24, 24, 0, Math.PI * 2);
+      ctx.moveTo(-16, -12);
+      ctx.lineTo(-22, -28);
+      ctx.lineTo(-6, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(16, -12);
+      ctx.lineTo(22, -28);
+      ctx.lineTo(6, -20);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
       // Eyes
-      ctx.fillStyle = OUTLINE;
+      ctx.fillStyle = PALETTE.ink;
       ctx.beginPath();
-      ctx.arc(-8, -28, 3.5, 0, Math.PI * 2);
-      ctx.arc(8, -28, 3.5, 0, Math.PI * 2);
+      ctx.arc(-7, -3, 3.2, 0, Math.PI * 2);
+      ctx.arc(7, -3, 3.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#FFFFFF";
+      ctx.fillStyle = PALETTE.cream;
       ctx.beginPath();
-      ctx.arc(-9, -29, 1.3, 0, Math.PI * 2);
-      ctx.arc(7, -29, 1.3, 0, Math.PI * 2);
+      ctx.arc(-8, -4.2, 1.2, 0, Math.PI * 2);
+      ctx.arc(6, -4.2, 1.2, 0, Math.PI * 2);
       ctx.fill();
-      // Cheeks
-      ctx.fillStyle = "rgba(255, 107, 139, 0.65)";
-      ctx.beginPath();
-      ctx.arc(-14, -22, 4, 0, Math.PI * 2);
-      ctx.arc(14, -22, 4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.restore();
     }
+    ctx.restore();
 
-    // Woven wicker basket held in front
-    ctx.fillStyle = hurtFlash ? "#FF8A80" : "#E6A15C";
-    ctx.strokeStyle = OUTLINE;
+    // Canvas Record-Store Tote Bag
+    ctx.save();
+    ctx.translate(0, -14);
+    ctx.rotate(tilt);
+    ctx.scale(1 + squash * 0.18, 1 - squash * 0.14);
+
+    // Burgundy canvas straps
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.arc(-16, -14, 10, Math.PI, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(16, -14, 10, Math.PI, 0);
+    ctx.stroke();
+
+    ctx.strokeStyle = PALETTE.burgundy;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(-44, -26);
-    ctx.lineTo(44, -26);
-    ctx.lineTo(34, 10);
-    ctx.quadraticCurveTo(0, 18, -34, 10);
+    ctx.arc(-16, -14, 10, Math.PI, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(16, -14, 10, Math.PI, 0);
+    ctx.stroke();
+
+    // Bag body (aged cream canvas)
+    ctx.fillStyle = PALETTE.cream;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-40, -16);
+    ctx.lineTo(40, -16);
+    ctx.lineTo(35, 16);
+    ctx.lineTo(-35, 16);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Crisscross weave lines
-    ctx.strokeStyle = "#9C5B25";
-    ctx.lineWidth = 2;
-    for (let wx = -28; wx <= 28; wx += 14) {
-      ctx.beginPath();
-      ctx.moveTo(wx, -22);
-      ctx.lineTo(wx * 0.78, 10);
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    ctx.moveTo(-39, -12);
-    ctx.lineTo(39, -12);
-    ctx.moveTo(-36, 0);
-    ctx.lineTo(36, 0);
-    ctx.stroke();
+    // Bag inner dark lip
+    ctx.fillStyle = "#2A2430";
+    ctx.fillRect(-35, -16, 70, 6);
 
-    // Chunky braided rim
-    ctx.fillStyle = "#F4BC78";
-    ctx.strokeStyle = OUTLINE;
-    ctx.lineWidth = 3;
+    // Printed indie record-shop zine emblem on tote
+    ctx.fillStyle = PALETTE.ink;
     ctx.beginPath();
-    ctx.roundRect(-48, -32, 96, 12, 6);
+    ctx.arc(-12, 2, 8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
+    ctx.fillStyle = PALETTE.crimson;
+    ctx.beginPath();
+    ctx.arc(-12, 2, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = `bold 9px ${FONT_MONO}`;
+    ctx.fillStyle = PALETTE.ink;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText("VINYL", 1, -1);
+    ctx.fillStyle = PALETTE.burgundy;
+    ctx.fillText("CLUB", 1, 8);
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  private drawVinylItem(ctx: CanvasRenderingContext2D, item: VinylItem): void {
+    ctx.save();
+    ctx.translate(item.x, item.y);
+    ctx.rotate(item.rotation);
+
+    if (item.kind === "vinyl") {
+      // 7" Black Vinyl (+10)
+      ctx.fillStyle = "#141218";
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, item.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Grooves
+      ctx.strokeStyle = "rgba(239, 230, 213, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, item.radius * 0.78, 0.2, Math.PI * 0.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, item.radius * 0.58, Math.PI + 0.3, Math.PI * 1.9);
+      ctx.stroke();
+
+      // Burgundy/Cream center label
+      ctx.fillStyle = PALETTE.crimson;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = PALETTE.cream;
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (item.kind === "cdr") {
+      // Burned CD-R (+20, iridescent glint)
+      const grad = ctx.createLinearGradient(
+        -item.radius,
+        -item.radius,
+        item.radius,
+        item.radius
+      );
+      grad.addColorStop(0, "#D8E4E8");
+      grad.addColorStop(0.32, PALETTE.cyan);
+      grad.addColorStop(0.55, PALETTE.cream);
+      grad.addColorStop(0.76, PALETTE.magenta);
+      grad.addColorStop(1, "#B6C4CE");
+
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, item.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Sharpie glint stripe
+      ctx.strokeStyle = "rgba(255,255,255,0.65)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-10, -10);
+      ctx.lineTo(10, 10);
+      ctx.stroke();
+
+      // Clear inner ring & spindle hole
+      ctx.fillStyle = "#26222E";
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (item.kind === "cassette") {
+      // Golden Bootleg Cassette (+50 + glow)
+      ctx.shadowColor = PALETTE.goldBright;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = PALETTE.gold;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.6;
+      this.roundRect(ctx, -20, -13, 40, 26, 4);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.stroke();
+
+      // Cream label strip
+      ctx.fillStyle = PALETTE.cream;
+      ctx.fillRect(-16, -9, 32, 9);
+      ctx.strokeStyle = PALETTE.burgundy;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-13, -5);
+      ctx.lineTo(13, -5);
+      ctx.stroke();
+
+      // Tape window & twin reels
+      ctx.fillStyle = PALETTE.charcoal;
+      ctx.fillRect(-12, 2, 24, 7);
+      ctx.fillStyle = PALETTE.goldBright;
+      ctx.beginPath();
+      ctx.arc(-6, 5.5, 2.5, 0, Math.PI * 2);
+      ctx.arc(6, 5.5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (item.kind === "box") {
+      // Soggy Cardboard Box (hazard)
+      ctx.fillStyle = "#7D6652";
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.8;
+      // Slightly droopy trapezoid
+      ctx.beginPath();
+      ctx.moveTo(-18, -14);
+      ctx.lineTo(19, -12);
+      ctx.lineTo(16, 16);
+      ctx.lineTo(-19, 15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Water stain patch
+      ctx.fillStyle = "rgba(28, 38, 44, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(5, 7, 11, 7, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Peeling packing tape
+      ctx.fillStyle = "#B8A689";
+      ctx.fillRect(-17, -4, 34, 5);
+      ctx.strokeStyle = PALETTE.crimson;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, -10);
+      ctx.lineTo(6, 2);
+      ctx.moveTo(6, -10);
+      ctx.lineTo(-6, 2);
+      ctx.stroke();
+    } else {
+      // Snapped Guitar String (hazard)
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(-16, -12);
+      ctx.lineTo(-4, -2);
+      ctx.lineTo(-12, 8);
+      ctx.lineTo(4, 2);
+      ctx.lineTo(15, 13);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#C9D3DC";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Warning spark on broken tip
+      ctx.fillStyle = PALETTE.crimson;
+      ctx.beginPath();
+      ctx.arc(15, 13, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
   }
 
-  // -------------------- BUBBLE POP RENDER --------------------
+  // ==================== RENDER GAME 2: STATIC BURST! ====================
 
-  private renderBubblePop(ctx: CanvasRenderingContext2D): void {
-    // Deep turquoise-to-aqua tidepool gradient
-    const bg = ctx.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT);
-    bg.addColorStop(0, "#00B4D8");
-    bg.addColorStop(0.55, "#0077B6");
-    bg.addColorStop(1, "#023E8A");
+  private renderStaticBurst(ctx: CanvasRenderingContext2D): void {
+    // 1. Moody late-night TRIC soundboard / CRT glow backdrop
+    const bg = ctx.createRadialGradient(
+      LOGICAL_WIDTH / 2,
+      LOGICAL_HEIGHT * 0.45,
+      30,
+      LOGICAL_WIDTH / 2,
+      LOGICAL_HEIGHT * 0.5,
+      390
+    );
+    bg.addColorStop(0, "#1B2930");
+    bg.addColorStop(0.55, "#151620");
+    bg.addColorStop(1, "#0E0D13");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-    // Animated caustic light rays
-    ctx.save();
-    for (let i = 0; i < 5; i++) {
-      const sway = Math.sin(this.elapsed * 0.9 + i * 1.4) * 24;
-      const rx = 70 + i * 130 + sway;
-      const grad = ctx.createLinearGradient(rx, 0, rx + 30, LOGICAL_HEIGHT * 0.85);
-      grad.addColorStop(0, "rgba(180, 248, 255, 0.22)");
-      grad.addColorStop(1, "rgba(180, 248, 255, 0)");
-      ctx.fillStyle = grad;
+    // Subtle oscilloscope grid
+    ctx.strokeStyle = "rgba(72, 169, 166, 0.08)";
+    ctx.lineWidth = 1;
+    for (let gx = 40; gx < LOGICAL_WIDTH; gx += 40) {
       ctx.beginPath();
-      ctx.moveTo(rx - 22, 0);
-      ctx.lineTo(rx + 28, 0);
-      ctx.lineTo(rx + 78, LOGICAL_HEIGHT * 0.9);
-      ctx.lineTo(rx - 52, LOGICAL_HEIGHT * 0.9);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, LOGICAL_HEIGHT);
+      ctx.stroke();
     }
+    for (let gy = 40; gy < LOGICAL_HEIGHT; gy += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(LOGICAL_WIDTH, gy);
+      ctx.stroke();
+    }
+
+    // Live ambient oscilloscope wave across mid-screen
+    ctx.save();
+    ctx.strokeStyle = "rgba(110, 212, 206, 0.22)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let wx = 0; wx <= LOGICAL_WIDTH; wx += 8) {
+      const wy =
+        LOGICAL_HEIGHT * 0.52 +
+        Math.sin(wx * 0.025 + this.elapsed * 4.5) * 16 +
+        Math.cos(wx * 0.06 - this.elapsed * 7) * 6;
+      if (wx === 0) ctx.moveTo(wx, wy);
+      else ctx.lineTo(wx, wy);
+    }
+    ctx.stroke();
     ctx.restore();
 
-    // Swaying kelp fronds
-    this.drawKelp(ctx, 48, 125, 0);
-    this.drawKelp(ctx, 94, 95, 1.5);
-    this.drawKelp(ctx, 560, 130, 0.8);
-    this.drawKelp(ctx, 602, 88, 2.1);
-
-    // Sandy tidepool floor
-    ctx.fillStyle = "#F4D58D";
-    ctx.strokeStyle = "#C99E4C";
+    // Bottom TRIC Soundboard Console silhouette with dancing LED VU meters
+    const deckY = LOGICAL_HEIGHT - 54;
+    ctx.fillStyle = "#191720";
+    ctx.strokeStyle = PALETTE.ink;
     ctx.lineWidth = 3;
+    ctx.fillRect(0, deckY, LOGICAL_WIDTH, 54);
     ctx.beginPath();
-    ctx.moveTo(0, LOGICAL_HEIGHT);
-    ctx.lineTo(0, 384);
-    ctx.quadraticCurveTo(180, 366, 350, 386);
-    ctx.quadraticCurveTo(510, 400, LOGICAL_WIDTH, 376);
-    ctx.lineTo(LOGICAL_WIDTH, LOGICAL_HEIGHT);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(0, deckY);
+    ctx.lineTo(LOGICAL_WIDTH, deckY);
     ctx.stroke();
 
-    // Cute coral silhouettes
-    ctx.fillStyle = "#FF6B8B";
-    ctx.strokeStyle = OUTLINE;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(160, 386, 16, Math.PI, 0);
-    ctx.arc(178, 388, 12, Math.PI, 0);
-    ctx.fill();
-    ctx.stroke();
+    // Channel fader grooves + LED VU meters
+    for (let ch = 0; ch < 12; ch++) {
+      const cx = 36 + ch * 52;
+      const level =
+        0.3 +
+        0.65 *
+          Math.abs(
+            Math.sin(this.elapsed * (3.2 + (ch % 4) * 0.8) + ch * 1.1)
+          );
+      const bars = Math.floor(level * 6);
 
-    ctx.fillStyle = "#FFA630";
-    ctx.beginPath();
-    ctx.arc(470, 390, 15, Math.PI, 0);
-    ctx.arc(488, 392, 11, Math.PI, 0);
-    ctx.fill();
-    ctx.stroke();
+      // Fader track
+      ctx.fillStyle = "#0E0C12";
+      ctx.fillRect(cx - 3, deckY + 10, 6, 34);
+      const knobY = deckY + 12 + (1 - level) * 24;
+      ctx.fillStyle = PALETTE.creamDim;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(cx - 8, knobY, 16, 7);
+      ctx.strokeRect(cx - 8, knobY, 16, 7);
 
-    // Draw bubbles
-    for (const b of this.bubbles) {
-      this.drawBubble(ctx, b);
-    }
-  }
-
-  private drawKelp(
-    ctx: CanvasRenderingContext2D,
-    x: number,
-    height: number,
-    phase: number
-  ): void {
-    ctx.save();
-    ctx.strokeStyle = "#2EC4B6";
-    ctx.lineWidth = 10;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(x, LOGICAL_HEIGHT - 20);
-    const sway = Math.sin(this.elapsed * 2 + phase) * 16;
-    ctx.quadraticCurveTo(
-      x + sway,
-      LOGICAL_HEIGHT - 20 - height * 0.5,
-      x - sway * 0.6,
-      LOGICAL_HEIGHT - 20 - height
-    );
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  private drawBubble(ctx: CanvasRenderingContext2D, b: BubbleItem): void {
-    ctx.save();
-    ctx.translate(b.x, b.y);
-
-    if (b.kind === "urchin") {
-      // Spiky purple-crimson sea urchin
-      const spikes = 12;
-      ctx.fillStyle = "#6B21A8";
-      ctx.strokeStyle = OUTLINE;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      for (let i = 0; i < spikes * 2; i++) {
-        const ang = (i * Math.PI) / spikes + this.elapsed * 0.8;
-        const r = i % 2 === 0 ? b.radius + 7 : b.radius - 4;
-        const px = Math.cos(ang) * r;
-        const py = Math.sin(ang) * r;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+      // LED stack next to fader
+      for (let b = 0; b < 6; b++) {
+        const lit = b < bars;
+        ctx.fillStyle = !lit
+          ? "rgba(255,255,255,0.06)"
+          : b >= 5
+          ? PALETTE.crimson
+          : b >= 3
+          ? PALETTE.gold
+          : PALETTE.teal;
+        ctx.fillRect(cx + 12, deckY + 38 - b * 5, 7, 3.5);
       }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Inner body
-      ctx.fillStyle = "#9333EA";
-      ctx.beginPath();
-      ctx.arc(0, 0, b.radius - 6, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Grumpy cartoon eyes
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.arc(-6, -1, 4.5, 0, Math.PI * 2);
-      ctx.arc(6, -1, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = OUTLINE;
-      ctx.beginPath();
-      ctx.arc(-6, 0, 2.2, 0, Math.PI * 2);
-      ctx.arc(6, 0, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-      // Angry brows
-      ctx.strokeStyle = OUTLINE;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(-11, -7);
-      ctx.lineTo(-2, -4);
-      ctx.moveTo(11, -7);
-      ctx.lineTo(2, -4);
-      ctx.stroke();
-
-      ctx.restore();
-      return;
     }
 
-    // Glossy translucent bubble (normal / rainbow / clock)
-    const baseHue = b.kind === "clock" ? 48 : b.hue;
-    const grad = ctx.createRadialGradient(
-      -b.radius * 0.3,
-      -b.radius * 0.3,
-      b.radius * 0.1,
-      0,
-      0,
-      b.radius
-    );
-    grad.addColorStop(0, "rgba(255, 255, 255, 0.88)");
-    grad.addColorStop(0.55, `hsla(${baseHue}, 92%, 68%, 0.58)`);
-    grad.addColorStop(1, `hsla(${(baseHue + 35) % 360}, 95%, 52%, 0.85)`);
-
-    ctx.fillStyle = grad;
-    ctx.strokeStyle = b.kind === "rainbow" ? "#FFFFFF" : OUTLINE;
-    ctx.lineWidth = b.kind === "rainbow" ? 3 : 2.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Specular crescent shine
-    ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
-    ctx.beginPath();
-    ctx.ellipse(
-      -b.radius * 0.34,
-      -b.radius * 0.34,
-      b.radius * 0.28,
-      b.radius * 0.14,
-      -0.75,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
-
-    // Clock face inside Clock Bubble
-    if (b.kind === "clock") {
-      ctx.fillStyle = "#FFFBEB";
-      ctx.strokeStyle = OUTLINE;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(0, 1, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Hands
-      ctx.beginPath();
-      ctx.moveTo(0, 1);
-      ctx.lineTo(0, -7);
-      ctx.moveTo(0, 1);
-      ctx.lineTo(6, 4);
-      ctx.stroke();
-    } else if (b.kind === "rainbow") {
-      // Center sparkle
-      ctx.fillStyle = "#FFFFFF";
-      this.traceStar(ctx, 0, 0, 4, 7, 2.5);
-      ctx.fill();
+    // Rising orbs
+    for (const orb of this.orbs) {
+      this.drawStaticOrb(ctx, orb);
     }
 
-    ctx.restore();
+    // CRT scanlines
+    ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+    for (let sy = 0; sy < LOGICAL_HEIGHT; sy += 4) {
+      ctx.fillRect(0, sy, LOGICAL_WIDTH, 1.5);
+    }
+
+    // Reticle when using keyboard or hovering
+    if (!this.finished) {
+      this.drawZineReticle(ctx, this.pointerX, this.pointerY, PALETTE.cyan);
+    }
   }
 
-  // -------------------- SNOWBALL SPLAT RENDER --------------------
+  private drawStaticOrb(ctx: CanvasRenderingContext2D, orb: StaticOrb): void {
+    const pulse = 1 + Math.sin(this.elapsed * 6 + orb.phase) * 0.045;
+    ctx.save();
+    ctx.translate(orb.x, orb.y);
+    ctx.scale(pulse, pulse);
 
-  private renderSnowballSplat(ctx: CanvasRenderingContext2D): void {
-    // Crisp winter sky backdrop
-    const sky = ctx.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT);
-    sky.addColorStop(0, "#38BDF8");
-    sky.addColorStop(0.55, "#BAE6FD");
-    sky.addColorStop(1, "#E0F2FE");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    if (orb.kind === "soundwave") {
+      // Teal Soundwave Orb (+10)
+      const grad = ctx.createRadialGradient(
+        -orb.radius * 0.3,
+        -orb.radius * 0.3,
+        3,
+        0,
+        0,
+        orb.radius
+      );
+      grad.addColorStop(0, "rgba(110, 212, 206, 0.85)");
+      grad.addColorStop(0.65, "rgba(45, 110, 115, 0.65)");
+      grad.addColorStop(1, "rgba(20, 44, 52, 0.85)");
 
-    // Distant snowy peaks
-    ctx.fillStyle = "#E2E8F0";
-    ctx.beginPath();
-    ctx.moveTo(0, 180);
-    ctx.lineTo(110, 96);
-    ctx.lineTo(220, 165);
-    ctx.lineTo(350, 88);
-    ctx.lineTo(480, 168);
-    ctx.lineTo(590, 102);
-    ctx.lineTo(LOGICAL_WIDTH, 165);
-    ctx.lineTo(LOGICAL_WIDTH, 210);
-    ctx.lineTo(0, 210);
-    ctx.closePath();
-    ctx.fill();
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, orb.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
-    // Draw 3 lanes back-to-front: targets behind each wooden rail!
-    for (let lane = 0 as 0 | 1 | 2; lane <= 2; lane = (lane + 1) as 0 | 1 | 2) {
-      // Targets in this lane
-      for (const t of this.targets) {
-        if (t.lane === lane) {
-          this.drawGalleryTarget(ctx, t);
-        }
-      }
-      // Wooden rail for this lane
-      this.drawWoodenRail(ctx, this.laneY(lane), lane);
-    }
-
-    // Snow splat decals
-    for (const s of this.splats) {
-      const alpha = clamp(s.life / s.maxLife, 0, 1);
-      ctx.save();
-      ctx.globalAlpha = alpha * 0.9;
-      ctx.translate(s.x, s.y);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.strokeStyle = "#7DD3FC";
+      // Inner oscillating soundwave
+      ctx.strokeStyle = PALETTE.cream;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const ang = (i * Math.PI * 2) / 8 + s.seed;
-        const r = s.radius * (i % 2 === 0 ? 1.15 : 0.68);
-        const px = Math.cos(ang) * r;
-        const py = Math.sin(ang) * r;
-        if (i === 0) ctx.moveTo(px, py);
+      const span = orb.radius * 0.68;
+      for (let px = -span; px <= span; px += 3) {
+        const py =
+          Math.sin(px * 0.28 + this.elapsed * 9 + orb.phase) *
+          (orb.radius * 0.26);
+        if (px === -span) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Glossy highlight
+      ctx.fillStyle = "rgba(239, 230, 213, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(
+        -orb.radius * 0.34,
+        -orb.radius * 0.36,
+        orb.radius * 0.22,
+        orb.radius * 0.12,
+        -0.5,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    } else if (orb.kind === "cassette") {
+      // Fast Crimson/Magenta Neon Cassette (+35)
+      ctx.shadowColor = PALETTE.magenta;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = PALETTE.crimson;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.8;
+      this.roundRect(ctx, -23, -15, 46, 30, 5);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.stroke();
+
+      // Neon magenta rim
+      ctx.strokeStyle = PALETTE.magenta;
+      ctx.lineWidth = 1.5;
+      this.roundRect(ctx, -20, -12, 40, 24, 3);
+      ctx.stroke();
+
+      // Cream tape label
+      ctx.fillStyle = PALETTE.cream;
+      ctx.fillRect(-17, -10, 34, 9);
+
+      // Tape window + spinning twin reels
+      ctx.fillStyle = PALETTE.charcoal;
+      ctx.fillRect(-13, 1, 26, 9);
+      ctx.fillStyle = PALETTE.cyan;
+      ctx.beginPath();
+      ctx.arc(-6.5, 5.5, 2.8, 0, Math.PI * 2);
+      ctx.arc(6.5, 5.5, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (orb.kind === "metronome") {
+      // Metronome Time Orb (+3s bonus!)
+      ctx.shadowColor = PALETTE.gold;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = PALETTE.cream;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, orb.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.stroke();
+
+      // Metronome pyramid body
+      ctx.fillStyle = PALETTE.burgundy;
+      ctx.beginPath();
+      ctx.moveTo(0, -13);
+      ctx.lineTo(11, 10);
+      ctx.lineTo(-11, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Swinging pendulum arm
+      const swing = Math.sin(this.elapsed * 9 + orb.phase) * 0.55;
+      ctx.save();
+      ctx.translate(0, 7);
+      ctx.rotate(swing);
+      ctx.strokeStyle = PALETTE.goldBright;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -18);
+      ctx.stroke();
+      ctx.fillStyle = PALETTE.goldBright;
+      ctx.fillRect(-3, -13, 6, 4);
+      ctx.restore();
+
+      // "+3s" tag
+      ctx.font = `bold 9px ${FONT_MONO}`;
+      ctx.fillStyle = PALETTE.ink;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("+3s", 0, 17);
+    } else {
+      // Spiky Feedback Sphere (-25, resets combo)
+      const spikes = 10;
+      ctx.fillStyle = PALETTE.burgundy;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let s = 0; s < spikes * 2; s++) {
+        const ang = (s * Math.PI) / spikes + this.elapsed * 1.4;
+        const r = s % 2 === 0 ? orb.radius + 6 : orb.radius - 5;
+        const sx = Math.cos(ang) * r;
+        const sy = Math.sin(ang) * r;
+        if (s === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
       }
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.restore();
-    }
 
-    // Foreground wooden carnival counter & snowball pile
-    ctx.fillStyle = "#9A5B2C";
-    ctx.strokeStyle = OUTLINE;
-    ctx.lineWidth = 3;
-    ctx.fillRect(0, LOGICAL_HEIGHT - 38, LOGICAL_WIDTH, 40);
-    ctx.strokeRect(-2, LOGICAL_HEIGHT - 38, LOGICAL_WIDTH + 4, 42);
-
-    // Pile of snowballs at bottom center
-    for (const [bx, by, br] of [
-      [LOGICAL_WIDTH / 2 - 22, LOGICAL_HEIGHT - 14, 15],
-      [LOGICAL_WIDTH / 2 + 22, LOGICAL_HEIGHT - 14, 15],
-      [LOGICAL_WIDTH / 2, LOGICAL_HEIGHT - 18, 17],
-      [LOGICAL_WIDTH / 2 - 11, LOGICAL_HEIGHT - 28, 14],
-      [LOGICAL_WIDTH / 2 + 12, LOGICAL_HEIGHT - 28, 14],
-    ]) {
-      ctx.fillStyle = "#FFFFFF";
-      ctx.strokeStyle = "#38BDF8";
-      ctx.lineWidth = 2.5;
+      // Dark core & crackling warning X
+      ctx.fillStyle = PALETTE.charcoal;
       ctx.beginPath();
-      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.arc(0, 0, orb.radius * 0.55, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.strokeStyle = PALETTE.crimson;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-6, -6);
+      ctx.lineTo(6, 6);
+      ctx.moveTo(6, -6);
+      ctx.lineTo(-6, 6);
       ctx.stroke();
     }
 
-    // Striped carnival awning at top (below HUD bar)
-    const stripeW = 40;
-    for (let x = 0; x < LOGICAL_WIDTH; x += stripeW) {
-      const isRed = Math.floor(x / stripeW) % 2 === 0;
-      ctx.fillStyle = isRed ? "#EF4444" : "#FFFBEB";
-      ctx.strokeStyle = OUTLINE;
-      ctx.lineWidth = 2.5;
+    ctx.restore();
+  }
+
+  // ==================== RENDER GAME 3: WHEATPASTE SPLAT! ====================
+
+  private renderWheatpasteSplat(ctx: CanvasRenderingContext2D): void {
+    // 1. Twilight sky strip above the alley wall
+    const sky = ctx.createLinearGradient(0, 0, 0, 86);
+    sky.addColorStop(0, "#121018");
+    sky.addColorStop(1, "#261E2B");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, 86);
+
+    // 2. Weathered brick alley wall
+    const wallTop = 64;
+    ctx.fillStyle = "#2A1F26";
+    ctx.fillRect(0, wallTop, LOGICAL_WIDTH, LOGICAL_HEIGHT - wallTop);
+
+    // Brick mortar pattern
+    ctx.strokeStyle = "rgba(13, 11, 16, 0.55)";
+    ctx.lineWidth = 1.5;
+    const brickH = 20;
+    const brickW = 48;
+    for (let row = 0; row * brickH + wallTop < LOGICAL_HEIGHT; row++) {
+      const y = wallTop + row * brickH;
       ctx.beginPath();
-      ctx.moveTo(x, 48);
-      ctx.lineTo(x + stripeW, 48);
-      ctx.lineTo(x + stripeW, 70);
-      ctx.arc(x + stripeW / 2, 70, stripeW / 2, 0, Math.PI);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(0, y);
+      ctx.lineTo(LOGICAL_WIDTH, y);
       ctx.stroke();
+      const offset = row % 2 === 0 ? 0 : brickW / 2;
+      for (let x = offset; x < LOGICAL_WIDTH; x += brickW) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + brickH);
+        ctx.stroke();
+      }
     }
 
-    // Arcing snowballs in 3D perspective
-    for (const sb of this.snowballs) {
-      const t = clamp(sb.t, 0, 1);
-      const gx = sb.startX + (sb.targetX - sb.startX) * t;
-      const gy = sb.startY + (sb.targetY - sb.startY) * t;
-      const arc = Math.sin(t * Math.PI) * sb.arcHeight;
-      const curY = gy - arc;
-      const radius = 22 * (1 - t) + 10 * t;
+    // Torn wheatpaste zine flyers pasted on the background wall
+    this.drawBackgroundPoster(ctx, 74, 84, 62, 74, -0.06, "LIVE", "TRIC");
+    this.drawBackgroundPoster(ctx, 494, 78, 66, 78, 0.05, "PUNK", "2003");
 
-      // Ground shadow
-      ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
-      ctx.beginPath();
-      ctx.ellipse(gx, gy, radius * 0.9, radius * 0.4, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Snowball
-      ctx.fillStyle = "#FFFFFF";
-      ctx.strokeStyle = OUTLINE;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(gx, curY, radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Icy highlight
-      ctx.fillStyle = "#BAE6FD";
-      ctx.beginPath();
-      ctx.arc(gx - radius * 0.25, curY + radius * 0.25, radius * 0.35, 0, Math.PI * 2);
-      ctx.fill();
+    // Persistent crimson & cyan ink-splatter decals on the brick wall
+    for (const splat of this.splats) {
+      this.drawWallSplatDecal(ctx, splat);
     }
 
-    // Aiming crosshair reticle
+    // Subtle alley rain behind/over the brick wall
+    this.renderRainOverlay(ctx, 0.6);
+
+    // 3 wooden fence tiers with depth-sorted pop-up targets
+    const lanes: Array<0 | 1 | 2> = [0, 1, 2];
+    for (const lane of lanes) {
+      for (const tgt of this.targets) {
+        if (tgt.lane === lane) {
+          this.drawGalleryTarget(ctx, tgt);
+        }
+      }
+      this.drawWoodenFenceTier(ctx, lane);
+    }
+
+    // Arcing Punk Paint Bombs in flight
+    for (const bomb of this.paintBombs) {
+      this.drawPaintBomb(ctx, bomb);
+    }
+
+    // Stencil crosshair reticle
     if (!this.finished) {
-      ctx.save();
-      ctx.translate(this.pointerX, this.pointerY);
-      ctx.strokeStyle = "#EF4444";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 15, 0, Math.PI * 2);
-      ctx.moveTo(-21, 0);
-      ctx.lineTo(-9, 0);
-      ctx.moveTo(9, 0);
-      ctx.lineTo(21, 0);
-      ctx.moveTo(0, -21);
-      ctx.lineTo(0, -9);
-      ctx.moveTo(0, 9);
-      ctx.lineTo(0, 21);
-      ctx.stroke();
-      ctx.restore();
+      const nextColor = this.nextBombIsCyan ? PALETTE.cyan : PALETTE.crimson;
+      this.drawZineReticle(ctx, this.pointerX, this.pointerY, nextColor);
     }
   }
 
-  private drawWoodenRail(
+  private drawBackgroundPoster(
     ctx: CanvasRenderingContext2D,
+    x: number,
     y: number,
-    lane: number
+    w: number,
+    h: number,
+    angle: number,
+    line1: string,
+    line2: string
   ): void {
-    const h = 18 + lane * 4;
-    const colors = ["#C27B43", "#B56A33", "#9F5826"];
-    ctx.fillStyle = colors[lane] || "#B56A33";
-    ctx.strokeStyle = OUTLINE;
-    ctx.lineWidth = 3;
-    ctx.fillRect(-4, y, LOGICAL_WIDTH + 8, h);
-    ctx.strokeRect(-4, y, LOGICAL_WIDTH + 8, h);
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate(angle);
+    ctx.fillStyle = "rgba(239, 230, 213, 0.22)";
+    ctx.strokeStyle = "rgba(13, 11, 16, 0.6)";
+    ctx.lineWidth = 2;
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.strokeRect(-w / 2, -h / 2, w, h);
 
-    // Snow trim on top edge of rail
-    ctx.fillStyle = "#F8FAFC";
-    ctx.fillRect(0, y - 3, LOGICAL_WIDTH, 6);
+    ctx.font = `bold 13px ${FONT_MONO}`;
+    ctx.fillStyle = "rgba(13, 11, 16, 0.55)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(line1, 0, -10);
+    ctx.fillText(line2, 0, 10);
+    ctx.restore();
+  }
+
+  private drawWallSplatDecal(
+    ctx: CanvasRenderingContext2D,
+    splat: SplatDecal
+  ): void {
+    const alpha = clamp(splat.life / Math.min(splat.maxLife, 1.5), 0, 1) * 0.85;
+    ctx.save();
+    ctx.translate(splat.x, splat.y);
+    ctx.globalAlpha = alpha;
+
+    // Main irregular ink blob
+    ctx.fillStyle = splat.color;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const lobes = 10;
+    for (let i = 0; i < lobes; i++) {
+      const ang = (Math.PI * 2 * i) / lobes;
+      const r =
+        splat.radius * (0.65 + seededRand(splat.seed + i * 7.3) * 0.65);
+      const px = Math.cos(ang) * r;
+      const py = Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Paint drip running down the brick
+    const dripLen = 10 + seededRand(splat.seed + 99) * 18;
+    ctx.fillStyle = splat.accent;
+    ctx.beginPath();
+    ctx.roundRect(-3, splat.radius * 0.4, 6, dripLen, 3);
+    ctx.fill();
+
+    // Satellite droplets
+    for (let d = 0; d < 5; d++) {
+      const ang = seededRand(splat.seed + d * 19.1) * Math.PI * 2;
+      const dist = splat.radius * (1.1 + seededRand(splat.seed + d * 31.7) * 0.7);
+      const dr = 2.5 + seededRand(splat.seed + d * 43.3) * 4;
+      ctx.fillStyle = d % 2 === 0 ? splat.color : splat.accent;
+      ctx.beginPath();
+      ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, dr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  private drawWoodenFenceTier(
+    ctx: CanvasRenderingContext2D,
+    lane: 0 | 1 | 2
+  ): void {
+    const y = this.getFenceY(lane);
+    const plankH = lane === 2 ? 84 : 44;
+    const baseFill =
+      lane === 0 ? "#2A2229" : lane === 1 ? "#352A30" : "#403136";
+    const railFill =
+      lane === 0 ? "#211A21" : lane === 1 ? "#2B2127" : "#34272B";
+
+    ctx.save();
+    ctx.fillStyle = baseFill;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.8;
+    ctx.fillRect(0, y, LOGICAL_WIDTH, plankH);
+
+    // Vertical wooden fence planks
+    const plankW = lane === 0 ? 34 : lane === 1 ? 42 : 52;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2;
+    for (let px = 0; px < LOGICAL_WIDTH; px += plankW) {
+      ctx.beginPath();
+      ctx.moveTo(px, y);
+      ctx.lineTo(px, y + plankH);
+      ctx.stroke();
+
+      // Nail heads
+      ctx.fillStyle = PALETTE.ink;
+      ctx.beginPath();
+      ctx.arc(px + plankW * 0.5, y + 10, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Top wooden rail beam
+    ctx.fillStyle = railFill;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.8;
+    ctx.fillRect(0, y - 5, LOGICAL_WIDTH, 11);
+    ctx.strokeRect(0, y - 5, LOGICAL_WIDTH, 11);
+    ctx.restore();
   }
 
   private drawGalleryTarget(
     ctx: CanvasRenderingContext2D,
-    t: GalleryTarget
+    tgt: GalleryTarget
   ): void {
-    const popOffset = t.radius * 0.9 * t.popProgress;
-    const cy = t.y - popOffset + Math.sin(t.bobPhase) * 2.5;
+    const lift = tgt.popProgress * 46;
+    const bob = Math.sin(tgt.bobPhase) * 2.5;
+    const cx = tgt.x;
+    const cy = tgt.y - lift + bob;
 
     ctx.save();
-    // Clip so targets emerge cleanly from behind the wooden rail
+    // Clip above the fence line so targets cleanly rise from behind the planks
     ctx.beginPath();
-    ctx.rect(0, 0, LOGICAL_WIDTH, t.y + 2);
+    ctx.rect(0, 0, LOGICAL_WIDTH, tgt.y);
     ctx.clip();
 
-    ctx.translate(t.x, cy);
-    if (t.state === "hit") {
-      ctx.rotate(t.hitTimer * 8);
-      ctx.scale(1.15, 0.75);
+    ctx.translate(cx, cy);
+    if (tgt.state === "hit") {
+      ctx.rotate(tgt.hitTimer * 5.2);
+      ctx.scale(1 - tgt.hitTimer * 1.4, 1 - tgt.hitTimer * 1.4);
     }
 
-    // Wooden stick mount
-    ctx.fillStyle = "#D4A373";
-    ctx.strokeStyle = OUTLINE;
+    // Wooden mounting stick
+    ctx.fillStyle = "#5C473C";
+    ctx.strokeStyle = PALETTE.ink;
     ctx.lineWidth = 2.5;
-    ctx.fillRect(-4, t.radius * 0.4, 8, t.radius * 1.4);
-    ctx.strokeRect(-4, t.radius * 0.4, 8, t.radius * 1.4);
+    ctx.fillRect(-4, 12, 8, 44);
+    ctx.strokeRect(-4, 12, 8, 44);
 
-    if (t.kind === "bullseye") {
-      const rings: [number, string][] = [
-        [1, "#EF4444"],
-        [0.72, "#FFFFFF"],
-        [0.45, "#EF4444"],
-        [0.2, "#FFE74C"],
-      ];
-      for (const [ratio, col] of rings) {
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(0, 0, t.radius * ratio, 0, Math.PI * 2);
-        ctx.fill();
-        if (ratio === 1) {
-          ctx.strokeStyle = OUTLINE;
-          ctx.lineWidth = 3;
-          ctx.stroke();
-        }
-      }
-    } else if (t.kind === "crab") {
-      const r = t.radius;
-      // Claws
-      ctx.fillStyle = "#FF595E";
-      ctx.strokeStyle = OUTLINE;
-      ctx.lineWidth = 2.5;
-      const wave = Math.sin(t.bobPhase * 2) * 0.25;
+    if (tgt.kind === "billboard") {
+      // Corporate Pop Billboard (+15)
+      ctx.fillStyle = PALETTE.cream;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 3;
+      this.roundRect(ctx, -30, -24, 60, 44, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Sterile corporate header bar
+      ctx.fillStyle = "#6B7C93";
+      ctx.fillRect(-27, -21, 54, 13);
+      ctx.font = `bold 8px ${FONT_MONO}`;
+      ctx.fillStyle = PALETTE.cream;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("POP CORP™", 0, -14);
+
+      // Fake corporate star/smiley
+      ctx.fillStyle = "#E8B949";
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 5, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = PALETTE.ink;
+      ctx.beginPath();
+      ctx.arc(-4, 3, 1.8, 0, Math.PI * 2);
+      ctx.arc(4, 3, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 5, 5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    } else if (tgt.kind === "vinyl") {
+      // Spinning Vinyl Target (+25)
       ctx.save();
-      ctx.translate(-r * 0.85, -r * 0.35);
-      ctx.rotate(-0.4 + wave);
+      ctx.rotate(this.elapsed * 4.5);
+      ctx.fillStyle = "#16141C";
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.36, 0.4, Math.PI * 1.85);
-      ctx.lineTo(0, 0);
-      ctx.closePath();
+      ctx.arc(0, 0, tgt.radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+
+      // Concentric target rings
+      ctx.strokeStyle = PALETTE.cream;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, tgt.radius * 0.7, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = PALETTE.crimson;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, tgt.radius * 0.42, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = PALETTE.cyan;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
-
-      ctx.save();
-      ctx.translate(r * 0.85, -r * 0.35);
-      ctx.rotate(0.4 - wave);
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.36, -Math.PI * 0.85, Math.PI * 0.6);
-      ctx.lineTo(0, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      // Shell body
-      ctx.beginPath();
-      ctx.ellipse(0, 2, r * 0.92, r * 0.68, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Cool shades
-      ctx.fillStyle = "#1E293B";
-      ctx.fillRect(-r * 0.55, -r * 0.28, r * 0.46, r * 0.28);
-      ctx.fillRect(r * 0.09, -r * 0.28, r * 0.46, r * 0.28);
-      ctx.fillRect(-r * 0.12, -r * 0.2, r * 0.24, r * 0.08);
     } else {
-      // Speedy Golden Rubber Duck!
-      const r = t.radius;
-      const facing = t.vx >= 0 ? 1 : -1;
-      ctx.scale(facing, 1);
+      // Speedy Golden Boombox (+60!)
+      ctx.shadowColor = PALETTE.goldBright;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = PALETTE.gold;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.8;
+      this.roundRect(ctx, -31, -18, 62, 34, 5);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.stroke();
 
-      ctx.fillStyle = "#FFD60A";
-      ctx.strokeStyle = OUTLINE;
-      ctx.lineWidth = 2.5;
-      // Body
+      // Handle
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.ellipse(-2, r * 0.2, r * 0.88, r * 0.56, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(-18, -18);
+      ctx.lineTo(-14, -27);
+      ctx.lineTo(14, -27);
+      ctx.lineTo(18, -18);
       ctx.stroke();
-      // Head
+
+      // Twin speakers
+      ctx.fillStyle = PALETTE.charcoal;
       ctx.beginPath();
-      ctx.arc(r * 0.38, -r * 0.36, r * 0.48, 0, Math.PI * 2);
+      ctx.arc(-18, 0, 10, 0, Math.PI * 2);
+      ctx.arc(18, 0, 10, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = PALETTE.cream;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(-18, 0, 4.5, 0, Math.PI * 2);
+      ctx.arc(18, 0, 4.5, 0, Math.PI * 2);
       ctx.stroke();
-      // Orange beak
-      ctx.fillStyle = "#FB8500";
+
+      // Center cassette deck
+      ctx.fillStyle = PALETTE.burgundy;
+      ctx.fillRect(-6, -8, 12, 14);
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-6, -8, 12, 14);
+    }
+
+    // Paint splat on target if hit
+    if (tgt.state === "hit") {
+      ctx.fillStyle = tgt.hitColor;
       ctx.beginPath();
-      ctx.ellipse(r * 0.86, -r * 0.32, r * 0.32, r * 0.16, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Eye
-      ctx.fillStyle = OUTLINE;
-      ctx.beginPath();
-      ctx.arc(r * 0.52, -r * 0.44, 2.8, 0, Math.PI * 2);
-      ctx.fill();
-      // Gloss
-      ctx.fillStyle = "#FFF9C4";
-      ctx.beginPath();
-      ctx.ellipse(-4, r * 0.06, r * 0.35, r * 0.14, -0.2, 0, Math.PI * 2);
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
       ctx.fill();
     }
 
     ctx.restore();
   }
 
-  // -------------------- SHARED OVERLAYS & HUD --------------------
+  private drawPaintBomb(ctx: CanvasRenderingContext2D, bomb: PaintBomb): void {
+    const t = clamp(bomb.t, 0, 1);
+    const x = bomb.startX + (bomb.targetX - bomb.startX) * t;
+    const linearY = bomb.startY + (bomb.targetY - bomb.startY) * t;
+    const arc = Math.sin(t * Math.PI) * bomb.arcHeight;
+    const y = linearY - arc;
+    const radius = 16 * (1 - t * 0.45);
+
+    ctx.save();
+    // Trailing paint streak
+    ctx.strokeStyle = bomb.color;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = radius * 0.65;
+    ctx.lineCap = "round";
+    const prevT = Math.max(0, t - 0.14);
+    const px = bomb.startX + (bomb.targetX - bomb.startX) * prevT;
+    const py =
+      bomb.startY +
+      (bomb.targetY - bomb.startY) * prevT -
+      Math.sin(prevT * Math.PI) * bomb.arcHeight;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+
+    // Paint bomb orb
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = bomb.color;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Specular highlight
+    ctx.fillStyle = PALETTE.cream;
+    ctx.beginPath();
+    ctx.arc(x - radius * 0.3, y - radius * 0.3, radius * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // ==================== SHARED OVERLAYS & HUD ====================
+
+  private renderRainOverlay(
+    ctx: CanvasRenderingContext2D,
+    intensity: number
+  ): void {
+    ctx.save();
+    ctx.strokeStyle = PALETTE.cream;
+    ctx.lineWidth = 1.2;
+    for (const r of this.rainDrops) {
+      ctx.globalAlpha = r.alpha * intensity;
+      ctx.beginPath();
+      ctx.moveTo(r.x, r.y);
+      ctx.lineTo(r.x - r.len * 0.22, r.y + r.len);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  private renderZineAtmosphere(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    // Subtle corner halftone dots
+    ctx.fillStyle = "rgba(13, 11, 16, 0.28)";
+    for (let y = 8; y < 72; y += 10) {
+      for (let x = 8; x < 92 - y * 0.9; x += 10) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1.4, 0, Math.PI * 2);
+        ctx.arc(LOGICAL_WIDTH - x, y, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Soft moody vignette
+    const vig = ctx.createRadialGradient(
+      LOGICAL_WIDTH / 2,
+      LOGICAL_HEIGHT / 2,
+      LOGICAL_WIDTH * 0.32,
+      LOGICAL_WIDTH / 2,
+      LOGICAL_HEIGHT / 2,
+      LOGICAL_WIDTH * 0.62
+    );
+    vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+    vig.addColorStop(1, "rgba(10, 8, 14, 0.38)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
+    // Hand-inked inner frame border
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, LOGICAL_WIDTH - 4, LOGICAL_HEIGHT - 4);
+    ctx.restore();
+  }
+
+  private drawZineReticle(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    color: string
+  ): void {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.moveTo(-20, 0);
+    ctx.lineTo(-8, 0);
+    ctx.moveTo(8, 0);
+    ctx.lineTo(20, 0);
+    ctx.moveTo(0, -20);
+    ctx.lineTo(0, -8);
+    ctx.moveTo(0, 8);
+    ctx.lineTo(0, 20);
+    ctx.stroke();
+
+    ctx.fillStyle = PALETTE.cream;
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
   private renderParticles(ctx: CanvasRenderingContext2D): void {
     for (const p of this.particles) {
@@ -2339,137 +2873,211 @@ export class MinigameHost {
 
       if (p.shape === "ring") {
         ctx.strokeStyle = p.color;
-        ctx.lineWidth = 3.5;
+        ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(0, 0, p.size, 0, Math.PI * 2);
         ctx.stroke();
       } else if (p.shape === "star") {
         ctx.fillStyle = p.color;
-        this.traceStar(ctx, 0, 0, 5, p.size, p.size * 0.45);
+        ctx.strokeStyle = PALETTE.ink;
+        ctx.lineWidth = 1.4;
+        this.drawStarPath(ctx, 5, p.size, p.size * 0.45);
         ctx.fill();
+        ctx.stroke();
       } else if (p.shape === "confetti") {
         ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
-      } else {
-        ctx.fillStyle = p.color;
+        ctx.strokeStyle = PALETTE.ink;
+        ctx.lineWidth = 1;
+        ctx.fillRect(-p.size * 0.65, -p.size * 0.35, p.size * 1.3, p.size * 0.7);
+        ctx.strokeRect(
+          -p.size * 0.65,
+          -p.size * 0.35,
+          p.size * 1.3,
+          p.size * 0.7
+        );
+      } else if (p.shape === "spark") {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.arc(0, 0, p.size * (0.4 + 0.6 * p.alpha), 0, Math.PI * 2);
+        ctx.moveTo(-p.size, 0);
+        ctx.lineTo(p.size, 0);
+        ctx.stroke();
+      } else {
+        // circle or splat droplet
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = PALETTE.ink;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.58, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
       }
+
       ctx.restore();
     }
   }
 
   private renderPopups(ctx: CanvasRenderingContext2D): void {
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
     for (const pop of this.popups) {
-      const alpha = clamp(pop.life / (pop.maxLife * 0.4), 0, 1);
-      const popIn = Math.min(1, (pop.maxLife - pop.life) * 12);
-      const scale = pop.scale * (0.7 + 0.3 * popIn);
-
+      const alpha = clamp(pop.life / (pop.maxLife * 0.55), 0, 1);
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(pop.x, pop.y);
-      ctx.scale(scale, scale);
-      ctx.font = `900 20px ${FONT_STACK}`;
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = OUTLINE;
+      ctx.scale(pop.scale, pop.scale);
+      ctx.font = `bold 16px ${FONT_MONO}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = PALETTE.ink;
       ctx.strokeText(pop.text, 0, 0);
       ctx.fillStyle = pop.color;
       ctx.fillText(pop.text, 0, 0);
       ctx.restore();
     }
-    ctx.restore();
   }
 
   private renderHud(ctx: CanvasRenderingContext2D): void {
-    // Top bar container
     ctx.save();
-    ctx.fillStyle = "rgba(22, 33, 62, 0.88)";
-    ctx.strokeStyle = "#38BDF8";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(10, 8, LOGICAL_WIDTH - 20, 42, 14);
+
+    // Left taped zine score slip
+    const scoreScale = 1 + this.scoreBounce * 0.12;
+    ctx.save();
+    ctx.translate(16, 12);
+    ctx.fillStyle = PALETTE.cream;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.6;
+    ctx.fillRect(0, 0, 146, 36);
+    ctx.strokeRect(0, 0, 146, 36);
+
+    // Masking tape corner
+    ctx.fillStyle = "rgba(216, 204, 184, 0.78)";
+    ctx.fillRect(-5, -4, 20, 8);
+
+    ctx.font = `bold 10px ${FONT_MONO}`;
+    ctx.fillStyle = PALETTE.burgundy;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("SCORE", 10, 5);
+
+    ctx.save();
+    ctx.translate(74, 24);
+    ctx.scale(scoreScale, scoreScale);
+    ctx.font = `bold 17px ${FONT_MONO}`;
+    ctx.fillStyle = PALETTE.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(this.displayedScore).padStart(4, "0"), 0, 0);
+    ctx.restore();
+    ctx.restore();
+
+    // Center timer pill (xerox charcoal & crimson warning under 8s)
+    const urgent = this.timeLeft <= 8 && !this.finished;
+    const secs = Math.ceil(this.timeLeft);
+    ctx.save();
+    ctx.translate(LOGICAL_WIDTH / 2, 30);
+    ctx.fillStyle = urgent ? PALETTE.burgundy : PALETTE.charcoal;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.8;
+    this.roundRect(ctx, -56, -18, 112, 36, 4);
     ctx.fill();
     ctx.stroke();
 
-    // Left: Score
-    const scoreScale = 1 + this.scoreBounce * 0.16;
-    ctx.save();
-    ctx.translate(28, 29);
-    ctx.scale(scoreScale, scoreScale);
-    ctx.font = `800 18px ${FONT_STACK}`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#FFE74C";
-    ctx.fillText(`SCORE: ${this.displayedScore}`, 0, 0);
-    ctx.restore();
-
-    // Center: Timer + (Lives if Berry Catch)
-    const urgent = this.timeLeft <= 5 && !this.finished;
-    const pulse = urgent ? 1 + Math.sin(this.elapsed * 14) * 0.1 : 1;
-    ctx.save();
-    ctx.translate(LOGICAL_WIDTH / 2, 29);
-    ctx.scale(pulse, pulse);
-    ctx.font = `800 19px ${FONT_STACK}`;
+    ctx.font = `bold 18px ${FONT_MONO}`;
+    ctx.fillStyle = urgent ? PALETTE.cream : PALETTE.cyan;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = urgent ? "#FF5964" : "#FFFFFF";
-    const secs = Math.ceil(this.timeLeft);
-    const timeText = `⏱ ${secs}s`;
+    ctx.fillText(`00:${String(secs).padStart(2, "0")}`, 0, 1);
+    ctx.restore();
+
+    // Right status: Lives (Vinyl Rescue) or Combo Stamp
     if (this.activeGame === "berry-catch") {
-      ctx.fillText(timeText, -44, 0);
-      // Chunky hearts
+      ctx.save();
+      ctx.translate(LOGICAL_WIDTH - 144, 12);
+      ctx.fillStyle = PALETTE.charcoal;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.6;
+      ctx.fillRect(0, 0, 128, 36);
+      ctx.strokeRect(0, 0, 128, 36);
+
       for (let i = 0; i < this.maxLives; i++) {
-        ctx.fillStyle = i < this.lives ? "#FF4D6D" : "#475569";
-        ctx.font = `800 18px ${FONT_STACK}`;
-        ctx.fillText("♥", 18 + i * 22, 0);
+        const hx = 28 + i * 36;
+        const alive = i < this.lives;
+        this.drawHeartIcon(
+          ctx,
+          hx,
+          19,
+          9,
+          alive ? PALETTE.crimson : "#3A3442"
+        );
       }
-    } else {
-      ctx.fillText(timeText, 0, 0);
+      ctx.restore();
     }
-    ctx.restore();
 
-    // Right: Combo pill
+    // Combo stamp badge
     const mult = comboMultiplier(this.combo);
-    ctx.save();
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    ctx.font = `800 16px ${FONT_STACK}`;
     if (this.combo >= 2) {
-      ctx.fillStyle = mult >= 3 ? "#FFE74C" : "#52E396";
-      ctx.fillText(`COMBO ${this.combo} (x${mult})`, LOGICAL_WIDTH - 24, 29);
-    } else {
-      ctx.fillStyle = "#94A3B8";
-      ctx.fillText(this.gameTitleShort(), LOGICAL_WIDTH - 24, 29);
+      const bx =
+        this.activeGame === "berry-catch"
+          ? LOGICAL_WIDTH - 80
+          : LOGICAL_WIDTH - 86;
+      const by = this.activeGame === "berry-catch" ? 66 : 30;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(-0.06);
+      ctx.fillStyle = mult >= 3 ? PALETTE.gold : PALETTE.crimson;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(-52, -14, 104, 28);
+      ctx.strokeRect(-52, -14, 104, 28);
+
+      ctx.font = `bold 13px ${FONT_MONO}`;
+      ctx.fillStyle = mult >= 3 ? PALETTE.ink : PALETTE.cream;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`x${mult} STREAK ${this.combo}`, 0, 1);
+      ctx.restore();
     }
-    ctx.restore();
 
     ctx.restore();
   }
 
-  private gameTitleShort(): string {
-    if (this.activeGame === "berry-catch") return "BERRY CATCH";
-    if (this.activeGame === "bubble-pop") return "BUBBLE POP";
-    return "SNOWBALL SPLAT";
-  }
+  private renderIntroBanner(ctx: CanvasRenderingContext2D): void {
+    const alpha = clamp(this.bannerTimer / 0.45, 0, 1);
+    let title = "VINYL RESCUE!";
+    let sub = "CATCH 7\" VINYLS, CD-Rs & BOOTLEGS — DODGE SOGGY BOXES!";
+    if (this.activeGame === "bubble-pop") {
+      title = "STATIC BURST!";
+      sub = "POP SOUNDWAVES, NEON TAPES & +3s METRONOMES — AVOID FEEDBACK!";
+    } else if (this.activeGame === "snowball-splat") {
+      title = "WHEATPASTE SPLAT!";
+      sub = "CLICK TO THROW PAINT BOMBS AT BILLBOARDS, VINYLS & BOOMBOXES!";
+    }
 
-  private renderStartBanner(ctx: CanvasRenderingContext2D): void {
-    const label = this.bannerTimer > 0.42 ? "READY!" : "GO!!";
-    const scale = 1 + Math.sin(this.bannerTimer * Math.PI * 2) * 0.12;
     ctx.save();
-    ctx.translate(LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2);
-    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    ctx.translate(LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 12);
+    ctx.rotate(-0.02);
+
+    ctx.fillStyle = PALETTE.cream;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 3.5;
+    ctx.fillRect(-256, -44, 512, 88);
+    ctx.strokeRect(-256, -44, 512, 88);
+
+    // Masking tape strips
+    ctx.fillStyle = "rgba(140, 29, 53, 0.72)";
+    ctx.fillRect(-264, -34, 24, 12);
+    ctx.fillRect(240, 22, 24, 12);
+
+    ctx.font = `900 32px ${FONT_DISPLAY}`;
+    ctx.fillStyle = PALETTE.ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `900 54px ${FONT_STACK}`;
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = OUTLINE;
-    ctx.strokeText(label, 0, 0);
-    ctx.fillStyle = label === "GO!!" ? "#52E396" : "#FFE74C";
-    ctx.fillText(label, 0, 0);
+    ctx.fillText(title, 0, -10);
+
+    ctx.font = `bold 11px ${FONT_MONO}`;
+    ctx.fillStyle = PALETTE.burgundy;
+    ctx.fillText(sub, 0, 22);
     ctx.restore();
   }
 
@@ -2477,127 +3085,145 @@ export class MinigameHost {
     ctx: CanvasRenderingContext2D,
     result: MinigameResult
   ): void {
-    // Dim backdrop
+    const t = clamp(this.gameOverTime * 3.5, 0, 1);
+    const scale = 0.85 + 0.15 * Math.sin((t * Math.PI) / 2);
+
     ctx.save();
-    ctx.fillStyle = "rgba(15, 23, 42, 0.62)";
+    ctx.fillStyle = "rgba(13, 11, 16, 0.68)";
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-    // Pop-in plaque
-    const pop = Math.min(1, this.gameOverTime * 5);
-    const scale = 0.8 + 0.2 * pop;
-    ctx.translate(LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 8);
+    ctx.translate(LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2);
     ctx.scale(scale, scale);
 
-    // Shadow
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
-    ctx.beginPath();
-    ctx.roundRect(-200, -130, 400, 268, 24);
-    ctx.fill();
+    // Zine flyer card
+    ctx.fillStyle = PALETTE.cream;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 4;
+    ctx.fillRect(-176, -106, 352, 212);
+    ctx.strokeRect(-176, -106, 352, 212);
 
-    // Cream carnival card
-    ctx.fillStyle = "#FFFBEB";
-    ctx.strokeStyle = OUTLINE;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.roundRect(-204, -138, 408, 268, 24);
-    ctx.fill();
-    ctx.stroke();
+    // Charcoal header bar
+    ctx.fillStyle = PALETTE.charcoal;
+    ctx.fillRect(-176, -106, 352, 46);
 
-    // Header ribbon
-    ctx.fillStyle = "#3B82F6";
-    ctx.beginPath();
-    ctx.roundRect(-155, -160, 310, 46, 16);
-    ctx.fill();
-    ctx.stroke();
-
+    ctx.font = `900 24px ${FONT_DISPLAY}`;
+    ctx.fillStyle = PALETTE.cream;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `900 24px ${FONT_STACK}`;
-    ctx.fillStyle = "#FFFFFF";
-    const headline =
-      this.activeGame === "berry-catch" && this.lives <= 0
-        ? "OUT OF LIVES!"
-        : "TIME'S UP!";
-    ctx.fillText(headline, 0, -137);
+    ctx.fillText("SETLIST COMPLETE!", 0, -82);
 
-    // Stars (1-3 based on score)
-    const stars = result.score >= 450 ? 3 : result.score >= 200 ? 2 : 1;
-    for (let i = 0; i < 3; i++) {
-      const sx = (i - 1) * 46;
-      const sy = -76;
-      ctx.fillStyle = i < stars ? "#FFD60A" : "#CBD5E1";
-      ctx.strokeStyle = OUTLINE;
-      ctx.lineWidth = 2.5;
-      this.traceStar(ctx, sx, sy, 5, 18, 8);
-      ctx.fill();
-      ctx.stroke();
+    if (result.isNewHigh) {
+      ctx.save();
+      ctx.translate(116, -50);
+      ctx.rotate(0.14);
+      ctx.fillStyle = PALETTE.crimson;
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 2.2;
+      ctx.fillRect(-52, -13, 104, 26);
+      ctx.strokeRect(-52, -13, 104, 26);
+      ctx.font = `bold 11px ${FONT_MONO}`;
+      ctx.fillStyle = PALETTE.cream;
+      ctx.fillText("★ NEW HIGH ★", 0, 1);
+      ctx.restore();
     }
 
-    // Score & GP
-    ctx.font = `900 32px ${FONT_STACK}`;
-    ctx.fillStyle = "#1E293B";
-    ctx.fillText(`SCORE: ${result.score}`, 0, -24);
+    ctx.font = `bold 13px ${FONT_MONO}`;
+    ctx.fillStyle = PALETTE.burgundy;
+    ctx.fillText("FINAL SCORE", 0, -32);
 
-    // GP Earned pill
-    ctx.fillStyle = "#FEF08A";
-    ctx.strokeStyle = "#CA8A04";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(-115, 8, 230, 42, 14);
+    ctx.font = `900 38px ${FONT_MONO}`;
+    ctx.fillStyle = PALETTE.ink;
+    ctx.fillText(String(result.score), 0, 8);
+
+    // GP earned stamp
+    ctx.fillStyle = PALETTE.tealDark;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.5;
+    this.roundRect(ctx, -96, 40, 192, 34, 4);
     ctx.fill();
     ctx.stroke();
 
-    ctx.font = `900 21px ${FONT_STACK}`;
-    ctx.fillStyle = "#92400E";
-    ctx.fillText(`+${result.gpEarned} GOLDEN PEBBLES!`, 0, 29);
+    ctx.font = `bold 16px ${FONT_MONO}`;
+    ctx.fillStyle = PALETTE.goldBright;
+    ctx.fillText(`+${result.gpEarned} GP EARNED`, 0, 58);
 
-    // New High Score ribbon
-    if (result.isNewHigh) {
-      const pulse = 1 + Math.sin(this.elapsed * 7) * 0.05;
-      ctx.save();
-      ctx.translate(0, 82);
-      ctx.scale(pulse, pulse);
-      ctx.fillStyle = "#FF5964";
-      ctx.strokeStyle = OUTLINE;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(-124, -18, 248, 36, 12);
-      ctx.fill();
-      ctx.stroke();
-      ctx.font = `900 17px ${FONT_STACK}`;
-      ctx.fillStyle = "#FFE74C";
-      ctx.fillText("★ NEW HIGH SCORE! ★", 0, 1);
-      ctx.restore();
-    } else {
-      ctx.font = `700 15px ${FONT_STACK}`;
-      ctx.fillStyle = "#64748B";
-      ctx.fillText(
-        `Great job, ${this.critterName}!`,
-        0,
-        84
-      );
-    }
+    ctx.font = `bold 10px ${FONT_MONO}`;
+    ctx.fillStyle = PALETTE.charcoalLight;
+    ctx.fillText(`${this.critterName.toUpperCase()} // TRIC ARCADE ZINE`, 0, 90);
 
     ctx.restore();
   }
 
-  private traceStar(
+  // ==================== GEOMETRY HELPERS ====================
+
+  private roundRect(
     ctx: CanvasRenderingContext2D,
-    cx: number,
-    cy: number,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number
+  ): void {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  private drawStarPath(
+    ctx: CanvasRenderingContext2D,
     points: number,
     outerR: number,
     innerR: number
   ): void {
     ctx.beginPath();
     for (let i = 0; i < points * 2; i++) {
+      const ang = (i * Math.PI) / points - Math.PI / 2;
       const r = i % 2 === 0 ? outerR : innerR;
-      const angle = (i * Math.PI) / points - Math.PI / 2;
-      const x = cx + Math.cos(angle) * r;
-      const y = cy + Math.sin(angle) * r;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      const sx = Math.cos(ang) * r;
+      const sy = Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
     }
     ctx.closePath();
+  }
+
+  private drawHeartIcon(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    size: number,
+    color: string
+  ): void {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.85);
+    ctx.bezierCurveTo(
+      -size * 1.25,
+      size * 0.1,
+      -size * 1.15,
+      -size * 0.95,
+      0,
+      -size * 0.3
+    );
+    ctx.bezierCurveTo(
+      size * 1.15,
+      -size * 0.95,
+      size * 1.25,
+      size * 0.1,
+      0,
+      size * 0.85
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
 }
