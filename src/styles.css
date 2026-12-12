@@ -1,0 +1,1811 @@
+/* ==========================================================================
+   CritterCove — Authentic 2003 Neopets + Club Penguin Web Portal Stylesheet
+   ========================================================================== */
+
+:root {
+  --cc-sky-top: #7cd4ff;
+  --cc-sky-mid: #4ba4ff;
+  --cc-sky-bot: #2962d6;
+  --cc-royal-dark: #10327a;
+  --cc-royal: #1c54bd;
+  --cc-royal-mid: #2a70e8;
+  --cc-royal-light: #63a4ff;
+  --cc-cream: #fffdf4;
+  --cc-panel: #f0f8ff;
+  --cc-panel-border: #8ec5ff;
+  --cc-gold-light: #fff3a1;
+  --cc-gold: #ffca28;
+  --cc-gold-dark: #c97a00;
+  --cc-ink: #162b52;
+  --cc-muted: #4b6594;
+  --cc-font-display: "Fredoka", "Trebuchet MS", "Comic Sans MS", "Verdana", sans-serif;
+  --cc-font-body: "Nunito", "Trebuchet MS", "Verdana", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--cc-font-body);
+  color: var(--cc-ink);
+  background-color: #3b82f6;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.32) 2px, transparent 2.5px),
+    radial-gradient(rgba(255, 249, 196, 0.28) 1.5px, transparent 2px),
+    linear-gradient(180deg, #6ec6ff 0%, #4495ff 45%, #2b65d9 100%);
+  background-size: 36px 36px, 54px 54px, 100% 100%;
+  background-position: 0 0, 18px 22px, 0 0;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* Loading Splash */
+.cc-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.cc-loading-badge {
+  font-family: var(--cc-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, #4b9aff 0%, #1d57c5 100%);
+  border: 3px solid #fff;
+  border-radius: 999px;
+  padding: 14px 28px;
+  box-shadow: 0 6px 0 #10327a, 0 12px 24px rgba(10, 32, 84, 0.35);
+}
+
+/* ==========================================================================
+   Portal Frame Shell
+   ========================================================================== */
+
+.cc-shell {
+  max-width: 1068px;
+  margin: 14px auto 24px;
+  padding: 0 10px;
+}
+
+.cc-portal {
+  background: linear-gradient(180deg, #eaf6ff 0%, #d8ecff 100%);
+  border: 4px solid var(--cc-royal-dark);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    0 10px 30px rgba(10, 34, 92, 0.42),
+    0 0 0 3px rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Glossy 2003 Y2K Gel Buttons
+   ========================================================================== */
+
+.cc-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #134094;
+  font-family: var(--cc-font-display);
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.42);
+  background: linear-gradient(180deg, #74bdff 0%, #2a78f0 52%, #1956c2 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 3px 0 #10327a,
+    0 4px 8px rgba(16, 50, 122, 0.24);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.08s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cc-btn::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 8%;
+  right: 8%;
+  height: 42%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.06) 100%);
+  pointer-events: none;
+}
+
+.cc-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.cc-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 #10327a;
+}
+
+.cc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+}
+
+.cc-btn-sm {
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+.cc-btn-lg {
+  padding: 10px 20px;
+  font-size: 1rem;
+}
+
+.cc-btn-gold {
+  border-color: #9c5800;
+  color: #4d2600;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  background: linear-gradient(180deg, #fff5a8 0%, #ffd036 52%, #f09e00 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 #9c5800,
+    0 4px 8px rgba(156, 88, 0, 0.22);
+}
+
+.cc-btn-gold:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 1px 0 #9c5800;
+}
+
+.cc-btn-green {
+  border-color: #166534;
+  background: linear-gradient(180deg, #86efac 0%, #22c55e 52%, #15803d 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 3px 0 #14532d,
+    0 4px 8px rgba(20, 83, 45, 0.22);
+}
+
+.cc-btn-green:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 #14532d;
+}
+
+.cc-btn-pink {
+  border-color: #9d174d;
+  background: linear-gradient(180deg, #fbcfe8 0%, #ec4899 52%, #be185d 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 3px 0 #831843,
+    0 4px 8px rgba(131, 24, 67, 0.22);
+}
+
+.cc-btn-pink:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 #831843;
+}
+
+.cc-btn-purple {
+  border-color: #5b21b6;
+  background: linear-gradient(180deg, #d8b4fe 0%, #9333ea 52%, #6b21a8 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 3px 0 #4c1d95,
+    0 4px 8px rgba(76, 29, 149, 0.22);
+}
+
+.cc-btn-purple:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 #4c1d95;
+}
+
+.cc-btn-red {
+  border-color: #8f1414;
+  background: linear-gradient(180deg, #ff9999 0%, #ef4444 52%, #b91c1c 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 3px 0 #7f1d1d;
+}
+
+.cc-btn-red:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 #7f1d1d;
+}
+
+.cc-btn-cream {
+  border-color: #4678c4;
+  color: #163774;
+  text-shadow: 0 1px 0 #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #e7f3ff 55%, #cbe4ff 100%);
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 3px 0 #4678c4;
+}
+
+.cc-btn-cream:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 1px 0 #4678c4;
+}
+
+/* ==========================================================================
+   Top Neopets-Style Header Bar
+   ========================================================================== */
+
+.cc-header {
+  background: linear-gradient(180deg, #4fa4ff 0%, #1d5ed6 54%, #1443a6 100%);
+  border-bottom: 3px solid var(--cc-royal-dark);
+  padding: 10px 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: relative;
+}
+
+.cc-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 55% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.cc-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cc-logo {
+  font-family: var(--cc-font-display);
+  font-size: 1.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #ffe95c;
+  text-shadow:
+    0 2px 0 #b85d00,
+    0 4px 0 #102a68,
+    0 0 12px rgba(255, 238, 120, 0.55);
+}
+
+.cc-tagline {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #dff2ff;
+  text-shadow: 0 1px 1px #0d2b6b;
+}
+
+.cc-status-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.cc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(9, 31, 82, 0.52);
+  border: 2px solid rgba(169, 214, 255, 0.6);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.cc-pill-gp {
+  background: linear-gradient(180deg, #fff5a8 0%, #ffc928 100%);
+  border-color: #9c5800;
+  color: #4f2800;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #7a4200;
+}
+
+.cc-coin-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffad1 0%, #ffbb00 65%, #b86600 100%);
+  border: 1.5px solid #8a4800;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #6b3400;
+}
+
+.cc-online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px #4ade80;
+  animation: cc-pulse 1.8s infinite;
+}
+
+.cc-icon-toggle {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 2px solid rgba(191, 224, 255, 0.8);
+  background: linear-gradient(180deg, #4389f5 0%, #1d55b8 100%);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #0e2e70;
+}
+
+.cc-icon-toggle.is-off {
+  opacity: 0.65;
+  background: linear-gradient(180deg, #64748b 0%, #334155 100%);
+}
+
+.cc-back-link {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid #ffe066;
+  background: rgba(12, 34, 86, 0.68);
+  color: #fff4b8;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 0.12s ease;
+}
+
+.cc-back-link:hover {
+  background: rgba(255, 224, 102, 0.25);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Scrolling News Ticker
+   ========================================================================== */
+
+.cc-ticker-bar {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(180deg, #102f75 0%, #0b2259 100%);
+  border-bottom: 3px solid var(--cc-royal-dark);
+  height: 30px;
+  overflow: hidden;
+}
+
+.cc-ticker-label {
+  flex: 0 0 auto;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  background: linear-gradient(180deg, #ffe969 0%, #f59e0b 100%);
+  color: #4f2500;
+  font-family: var(--cc-font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-right: 2px solid #9c5800;
+  z-index: 2;
+}
+
+.cc-ticker-track-wrap {
+  flex: 1 1 auto;
+  overflow: hidden;
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.cc-ticker-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 44px;
+  white-space: nowrap;
+  color: #e6f4ff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding-left: 100%;
+  animation: cc-marquee 42s linear infinite;
+}
+
+.cc-ticker-bar:hover .cc-ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes cc-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes cc-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.72;
+  }
+}
+
+/* ==========================================================================
+   Main 2-Column Portal Layout
+   ========================================================================== */
+
+.cc-main {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  align-items: start;
+}
+
+/* ==========================================================================
+   Left Sidebar — Neopets Active Critter Card
+   ========================================================================== */
+
+.cc-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cc-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f2f9ff 100%);
+  border: 2.5px solid #2c6ad6;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 3px 0 rgba(20, 67, 166, 0.25);
+  overflow: hidden;
+}
+
+.cc-card-header {
+  background: linear-gradient(180deg, #56a8ff 0%, #2468db 100%);
+  color: #ffffff;
+  font-family: var(--cc-font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 6px 10px;
+  text-shadow: 0 1px 1px rgba(10, 32, 84, 0.5);
+  border-bottom: 2px solid #194fb3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cc-card-body {
+  padding: 10px;
+}
+
+.cc-portrait-box {
+  position: relative;
+  height: 132px;
+  border-radius: 12px;
+  border: 2.5px solid #86beff;
+  background:
+    radial-gradient(circle at 25% 22%, rgba(255, 255, 255, 0.9) 0%, transparent 24%),
+    radial-gradient(circle at 80% 25%, rgba(255, 245, 168, 0.65) 0%, transparent 22%),
+    radial-gradient(circle at 50% 60%, #e0f5ff 0%, #b5e0ff 65%, #8ec5ff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 8px;
+  box-shadow: inset 0 2px 8px rgba(25, 86, 194, 0.16);
+}
+
+.cc-portrait-img {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgba(18, 52, 118, 0.25));
+  animation: cc-bob 2.6s ease-in-out infinite;
+}
+
+@keyframes cc-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.cc-portrait-hat {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #2b6ee0;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #163774;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+.cc-portrait-lvl {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: linear-gradient(180deg, #fff296 0%, #f59e0b 100%);
+  border: 2px solid #9c5800;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-family: var(--cc-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #4f2500;
+}
+
+.cc-pet-identity {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.cc-pet-name-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-family: var(--cc-font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+  margin-bottom: 3px;
+}
+
+.cc-pet-meta {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--cc-muted);
+}
+
+.cc-mood-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1.5px solid #f59e0b;
+  color: #92400e;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+/* XP & Candy Stat Bars */
+.cc-xp-row {
+  margin: 6px 0 8px;
+}
+
+.cc-stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cc-stat-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #244075;
+  margin-bottom: 2px;
+}
+
+.cc-bar-track {
+  height: 12px;
+  border-radius: 999px;
+  background: #dbeafe;
+  border: 1.5px solid #60a5fa;
+  overflow: hidden;
+  box-shadow: inset 0 2px 3px rgba(15, 42, 102, 0.18);
+}
+
+.cc-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  position: relative;
+  transition: width 0.25s ease;
+}
+
+.cc-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 1px 2px 50% 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.cc-bar-xp {
+  background: linear-gradient(90deg, #a855f7 0%, #6366f1 100%);
+}
+
+.cc-bar-hunger {
+  background: linear-gradient(90deg, #fb923c 0%, #f97316 100%);
+}
+
+.cc-bar-happy {
+  background: linear-gradient(90deg, #f472b6 0%, #ec4899 100%);
+}
+
+.cc-bar-energy {
+  background: linear-gradient(90deg, #34d399 0%, #10b981 100%);
+}
+
+/* Quick Actions + Food Popover */
+.cc-quick-actions {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.cc-quick-actions .cc-btn {
+  padding: 6px 4px;
+  font-size: 0.76rem;
+}
+
+.cc-food-popover {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  background: #fffdf5;
+  border: 2.5px solid #2563eb;
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 10px 24px rgba(16, 48, 120, 0.32);
+}
+
+.cc-food-popover-title {
+  font-family: var(--cc-font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1e40af;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cc-food-popover-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.cc-food-row-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #93c5fd;
+  background: #f0f9ff;
+  color: #1e3a8a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cc-food-row-btn:hover {
+  background: #dbeafe;
+}
+
+/* Critter Switcher */
+.cc-switcher-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.cc-switcher-chip {
+  flex: 1 1 46%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  border: 2px solid #93c5fd;
+  background: #f0f9ff;
+  color: #1e3a8a;
+  font-size: 0.73rem;
+  font-weight: 800;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.cc-switcher-chip.is-active {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  box-shadow: 0 2px 0 #d97706;
+}
+
+.cc-switcher-chip img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.cc-switcher-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mini Room Quick-Nav */
+.cc-room-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.cc-room-btn {
+  padding: 7px 6px;
+  border-radius: 10px;
+  border: 2px solid #60a5fa;
+  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+  color: #1e3a8a;
+  font-family: var(--cc-font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #3b82f6;
+  transition: transform 0.08s ease;
+}
+
+.cc-room-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%);
+}
+
+.cc-room-btn.is-active {
+  border-color: #b45309;
+  color: #522300;
+  background: linear-gradient(180deg, #fff3a1 0%, #fbbf24 100%);
+  box-shadow: 0 2px 0 #b45309;
+}
+
+/* ==========================================================================
+   Right Main Viewport — Club Penguin Stage & Toolbar
+   ========================================================================== */
+
+.cc-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cc-room-banner {
+  background: linear-gradient(180deg, #ffffff 0%, #e6f3ff 100%);
+  border: 2.5px solid #2c6ad6;
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  box-shadow: 0 3px 0 rgba(20, 67, 166, 0.2);
+}
+
+.cc-room-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cc-room-title {
+  font-family: var(--cc-font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #164094;
+  line-height: 1.1;
+}
+
+.cc-room-subtitle {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #4b6594;
+}
+
+.cc-toolbar-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* World Canvas Container */
+.cc-canvas-frame {
+  position: relative;
+  border: 3.5px solid #164094;
+  border-radius: 14px;
+  background: #173b82;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.45),
+    0 5px 0 rgba(16, 50, 122, 0.32);
+}
+
+#world-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 520;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Conditional Den Decorator Bar */
+.cc-decorator-bar {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2.5px solid #d97706;
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 0 3px 0 rgba(180, 83, 9, 0.25);
+}
+
+.cc-decorator-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cc-decorator-title {
+  font-family: var(--cc-font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #92400e;
+}
+
+.cc-decorator-items {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cc-furn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 2px solid #d97706;
+  background: #ffffff;
+  color: #78350f;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cc-furn-chip.is-selected {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: #451a03;
+  box-shadow: 0 2px 0 #92400e;
+}
+
+/* Club Penguin Bottom Chat & Action Bar */
+.cc-chat-bar {
+  position: relative;
+  background: linear-gradient(180deg, #3b82f6 0%, #1d55c4 100%);
+  border: 2.5px solid #10327a;
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 3px 0 #10327a;
+}
+
+.cc-chat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cc-chat-input {
+  flex: 1 1 200px;
+  min-width: 150px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 2px solid #10327a;
+  background: #ffffff;
+  color: #162b52;
+  font-size: 0.86rem;
+  font-weight: 700;
+  box-shadow: inset 0 2px 4px rgba(16, 50, 122, 0.16);
+  outline: none;
+}
+
+.cc-chat-input:focus {
+  border-color: #ffe066;
+  box-shadow: 0 0 0 3px rgba(255, 224, 102, 0.45);
+}
+
+.cc-emote-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cc-emote-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.cc-emote-btn {
+  width: 34px;
+  height: 30px;
+  border-radius: 9px;
+  border: 2px solid #10327a;
+  background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #10327a;
+  transition: transform 0.08s ease;
+}
+
+.cc-emote-btn:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+}
+
+.cc-emote-btn:active {
+  transform: translateY(1px);
+}
+
+/* Safe-Chat Popover */
+.cc-safechat-popover {
+  position: absolute;
+  left: 10px;
+  bottom: calc(100% + 8px);
+  width: min(320px, calc(100% - 20px));
+  max-height: 240px;
+  overflow-y: auto;
+  background: #fffdf4;
+  border: 3px solid #164094;
+  border-radius: 14px;
+  padding: 8px;
+  z-index: 35;
+  box-shadow: 0 12px 26px rgba(10, 32, 84, 0.36);
+}
+
+.cc-safechat-title {
+  font-family: var(--cc-font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #164094;
+  margin-bottom: 6px;
+}
+
+.cc-safechat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cc-safechat-item {
+  width: 100%;
+  text-align: left;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1.5px solid #93c5fd;
+  background: #f0f9ff;
+  color: #162b52;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cc-safechat-item:hover {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+/* ==========================================================================
+   Retro Footer
+   ========================================================================== */
+
+.cc-footer {
+  background: linear-gradient(180deg, #1b52bd 0%, #11347d 100%);
+  border-top: 3px solid #0e2963;
+  color: #d6ebff;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.cc-reset-btn {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  color: #cfe5ff;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cc-reset-btn:hover {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #fca5a5;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Retro Beveled Modals
+   ========================================================================== */
+
+.cc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 28, 72, 0.62);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.cc-modal {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 28px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #ffffff 0%, #ebf6ff 100%);
+  border: 4px solid #10327a;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 16px 40px rgba(8, 24, 68, 0.55),
+    0 0 0 3px rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  animation: cc-pop-in 0.16s ease-out;
+}
+
+.cc-modal-wide {
+  width: min(820px, 100%);
+}
+
+@keyframes cc-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.cc-modal-header {
+  background: linear-gradient(180deg, #58abff 0%, #2063db 55%, #1647ad 100%);
+  border-bottom: 3px solid #10327a;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cc-modal-title {
+  font-family: var(--cc-font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #0e2e70;
+}
+
+.cc-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 2px solid #7f1d1d;
+  background: linear-gradient(180deg, #ff9b9b 0%, #ef4444 55%, #b91c1c 100%);
+  color: #ffffff;
+  font-family: var(--cc-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 2px 0 #7f1d1d;
+}
+
+.cc-modal-close:hover {
+  filter: brightness(1.1);
+}
+
+.cc-modal-body {
+  padding: 14px;
+  overflow-y: auto;
+}
+
+/* Modal Tabs */
+.cc-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  border-bottom: 2px solid #bfdbfe;
+  padding-bottom: 8px;
+}
+
+.cc-tab-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 2px solid #60a5fa;
+  background: #f0f9ff;
+  color: #1e3a8a;
+  font-family: var(--cc-font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cc-tab-btn.is-active {
+  border-color: #10327a;
+  background: linear-gradient(180deg, #58abff 0%, #1d5ed6 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 0 #10327a;
+}
+
+/* ==========================================================================
+   Adoption Center Modal
+   ========================================================================== */
+
+.cc-adopt-intro {
+  background: #fffbeb;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #78350f;
+}
+
+.cc-species-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.cc-species-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 2.5px solid #93c5fd;
+  background: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.cc-species-card:hover {
+  transform: translateY(-2px);
+  border-color: #3b82f6;
+}
+
+.cc-species-card.is-selected {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #fffdf0 0%, #fef3c7 100%);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3), 0 4px 0 #d97706;
+}
+
+.cc-species-card img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.cc-species-name {
+  font-family: var(--cc-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #163774;
+}
+
+.cc-species-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #2563eb;
+  margin-bottom: 3px;
+}
+
+.cc-species-desc {
+  font-size: 0.76rem;
+  color: #3b527a;
+  line-height: 1.3;
+}
+
+.cc-adopt-form {
+  background: #f0f9ff;
+  border: 2px solid #93c5fd;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cc-form-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cc-form-label {
+  font-family: var(--cc-font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #163774;
+  min-width: 112px;
+}
+
+.cc-text-input {
+  flex: 1 1 180px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid #60a5fa;
+  background: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #162b52;
+  outline: none;
+}
+
+.cc-text-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+.cc-color-swatches {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.cc-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 0 2px #94a3b8;
+  cursor: pointer;
+}
+
+.cc-swatch.is-selected {
+  box-shadow: 0 0 0 3px #10327a;
+  transform: scale(1.12);
+}
+
+/* ==========================================================================
+   Island Map Modal
+   ========================================================================== */
+
+.cc-map-stage {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 3px solid #1d55c4;
+  background: linear-gradient(180deg, #60c5ff 0%, #2b82e6 100%);
+  aspect-ratio: 16 / 10;
+}
+
+.cc-map-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cc-map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 2.5px solid #ffffff;
+  background: linear-gradient(180deg, #ffe969 0%, #f59e0b 100%);
+  color: #4f2500;
+  font-family: var(--cc-font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #9c5800, 0 8px 18px rgba(0, 0, 0, 0.35);
+  animation: cc-pin-bob 2s ease-in-out infinite;
+}
+
+.cc-map-pin:hover {
+  filter: brightness(1.08);
+  z-index: 5;
+}
+
+.cc-map-pin.is-here {
+  background: linear-gradient(180deg, #86efac 0%, #16a34a 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 0 #14532d, 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes cc-pin-bob {
+  0%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+  50% {
+    transform: translate(-50%, -58%);
+  }
+}
+
+/* ==========================================================================
+   Barnaby's General Store & Bag / Wardrobe Grids
+   ========================================================================== */
+
+.cc-shopkeeper-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2.5px solid #d97706;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.cc-shopkeeper-img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 2px solid #f59e0b;
+  flex-shrink: 0;
+}
+
+.cc-shopkeeper-bubble {
+  flex: 1;
+}
+
+.cc-shopkeeper-name {
+  font-family: var(--cc-font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #92400e;
+  margin-bottom: 2px;
+}
+
+.cc-shopkeeper-quote {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #451a03;
+}
+
+.cc-item-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cc-item-card {
+  background: #ffffff;
+  border: 2px solid #93c5fd;
+  border-radius: 13px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  box-shadow: 0 2px 0 rgba(37, 99, 235, 0.16);
+}
+
+.cc-item-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.cc-item-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  border: 1.5px solid #93c5fd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.cc-item-name {
+  font-family: var(--cc-font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #163774;
+  line-height: 1.15;
+}
+
+.cc-item-desc {
+  font-size: 0.74rem;
+  color: #4b6594;
+  line-height: 1.3;
+}
+
+.cc-item-stats {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.cc-stat-chip {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+.cc-item-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.cc-price-tag {
+  font-family: var(--cc-font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #b45309;
+}
+
+.cc-empty-state {
+  text-align: center;
+  padding: 26px 14px;
+  background: #f0f9ff;
+  border: 2px dashed #93c5fd;
+  border-radius: 14px;
+  color: #3b527a;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Stamp Book Modal
+   ========================================================================== */
+
+.cc-stamp-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  font-weight: 800;
+  color: #78350f;
+}
+
+.cc-stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cc-stamp-card {
+  border-radius: 13px;
+  padding: 10px;
+  border: 2.5px solid #cbd5e1;
+  background: #f8fafc;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.cc-stamp-card.is-unlocked {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #fffdf0 0%, #fef3c7 100%);
+  box-shadow: 0 3px 0 #d97706;
+}
+
+.cc-stamp-card.is-locked {
+  opacity: 0.72;
+}
+
+.cc-stamp-medal {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  border: 3px solid #94a3b8;
+  background: #e2e8f0;
+}
+
+.cc-stamp-card.is-unlocked .cc-stamp-medal {
+  border-color: #d97706;
+  background: radial-gradient(circle at 35% 30%, #fffbeb 0%, #fde047 65%, #f59e0b 100%);
+  box-shadow: 0 3px 8px rgba(217, 119, 6, 0.32);
+}
+
+.cc-stamp-card.is-locked .cc-stamp-medal {
+  filter: grayscale(1) contrast(0.7);
+}
+
+.cc-stamp-name {
+  font-family: var(--cc-font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #163774;
+}
+
+.cc-stamp-desc {
+  font-size: 0.73rem;
+  color: #475569;
+  line-height: 1.25;
+}
+
+.cc-stamp-reward {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #b45309;
+  background: rgba(254, 243, 199, 0.9);
+  border: 1px solid #f59e0b;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+/* ==========================================================================
+   Arcade Minigame Modal
+   ========================================================================== */
+
+.cc-arcade-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.cc-arcade-canvas-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 3px solid #164094;
+  background: #0f172a;
+  display: flex;
+  justify-content: center;
+}
+
+#minigame-canvas {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  aspect-ratio: 640 / 420;
+  touch-action: none;
+}
+
+.cc-arcade-result {
+  margin-top: 10px;
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2.5px solid #10b981;
+  border-radius: 13px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cc-arcade-result-text {
+  font-family: var(--cc-font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #065f46;
+}
+
+/* ==========================================================================
+   Toast Notification Stack (Top-Right)
+   ========================================================================== */
+
+.cc-toast-stack {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(320px, calc(100vw - 28px));
+  pointer-events: none;
+}
+
+.cc-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2.5px solid #164094;
+  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+  box-shadow: 0 8px 20px rgba(10, 32, 84, 0.32);
+  animation: cc-toast-in 0.2s ease-out;
+}
+
+.cc-toast-stamp {
+  border-color: #b45309;
+  background: linear-gradient(180deg, #fffdf0 0%, #fde68a 100%);
+}
+
+.cc-toast-reward {
+  border-color: #15803d;
+  background: linear-gradient(180deg, #f0fdf4 0%, #bbf7d0 100%);
+}
+
+.cc-toast-warn {
+  border-color: #b91c1c;
+  background: linear-gradient(180deg, #fef2f2 0%, #fecaca 100%);
+}
+
+.cc-toast-icon {
+  font-size: 1.45rem;
+  flex-shrink: 0;
+}
+
+.cc-toast-title {
+  font-family: var(--cc-font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #162b52;
+  line-height: 1.15;
+}
+
+.cc-toast-body {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1.25;
+}
+
+@keyframes cc-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .cc-main {
+    grid-template-columns: 1fr;
+  }
+
+  .cc-sidebar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .cc-species-grid,
+  .cc-item-grid,
+  .cc-stamp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cc-logo {
+    font-size: 1.38rem;
+  }
+
+  .cc-header {
+    padding: 8px 10px;
+  }
+}
