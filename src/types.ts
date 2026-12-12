@@ -37,6 +37,15 @@ export type PaintBrushId =
 
 export type MinigameId = "berry-catch" | "bubble-pop" | "snowball-splat";
 
+export type WeatherKind = "rain" | "clear" | "overcast" | "snow" | "storm";
+
+export interface WeatherState {
+  kind: WeatherKind;
+  source: "random" | "manual" | "geo";
+  tempC?: number;
+  label?: string;
+}
+
 export interface SpeciesInfo {
   id: SpeciesId;
   name: string;
@@ -198,6 +207,7 @@ export interface GameState {
   bgmEnabled: boolean;
   rainEnabled: boolean;
   currentTrack: number; // 0 | 1 | 2
+  weather: WeatherState;
   stats: GameStats;
 }
 

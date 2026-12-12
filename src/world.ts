@@ -9,10 +9,12 @@ import type {
   RoomId,
   ShopId,
   SpeciesId,
+  WeatherKind,
 } from "./types";
-import { ITEMS_BY_ID, LOCAL_CHARACTERS, PAINT_BRUSHES, ROOMS, SPECIES } from "./data";
+import { ITEMS_BY_ID, LOCAL_CHARACTERS, ROOMS, SPECIES } from "./data";
 import { store } from "./store";
 import { sfx } from "./audio";
+import { drawCritterAt, preloadSpeciesImages } from "./critterRenderer";
 
 export interface WorldCallbacks {
   onOpenShop: (shopId: ShopId) => void;
@@ -228,6 +230,38 @@ interface RainDrop {
   alpha: number;
 }
 
+interface SnowFlake {
+  x: number;
+  y: number;
+  radius: number;
+  speedY: number;
+  swayAmp: number;
+  swayFreq: number;
+  phase: number;
+  alpha: number;
+}
+
+interface FogBank {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+  speedX: number;
+  alpha: number;
+  phase: number;
+}
+
+interface FireflyMote {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  phase: number;
+  pulseSpeed: number;
+  color: string;
+}
+
 interface PuddleRipple {
   x: number;
   y: number;
@@ -303,8 +337,13 @@ export class WorldEngine {
   private particles: Particle[] = [];
   private motes: AmbientMote[] = [];
   private raindrops: RainDrop[] = [];
+  private snowflakes: SnowFlake[] = [];
+  private fogBanks: FogBank[] = [];
+  private fireflies: FireflyMote[] = [];
   private puddleRipples: PuddleRipple[] = [];
   private ripples: ClickRipple[] = [];
+  private lightningTimer = 9.5;
+  private lightningAlpha = 0;
 
   private imageCache = new Map<string, HTMLImageElement>();
   private sketchImageCache = new Map<string, HTMLImageElement>();
@@ -392,6 +431,7 @@ export class WorldEngine {
       dialogueIndex: 0,
     };
 
+    preloadSpeciesImages();
     this.preloadAssets();
     this.populateRoomActors(this.roomId);
     this.initWeatherAndMotes(this.roomId);
@@ -778,33 +818,90 @@ export class WorldEngine {
     this.actors = nextActors;
   }
 
+  private isOutdoorRoom(roomId: RoomId): boolean {
+    return roomId === "plaza" || roomId === "cove" || roomId === "overlook";
+  }
+
   private initWeatherAndMotes(roomId: RoomId): void {
     this.motes = [];
     this.raindrops = [];
+    this.snowflakes = [];
+    this.fogBanks = [];
+    this.fireflies = [];
     this.puddleRipples = [];
+    this.lightningTimer = randRange(7, 13);
+    this.lightningAlpha = 0;
 
-    const room = ROOMS[roomId];
-    if (room.hasRain) {
-      // Diagonal twilight rain streaks
-      for (let i = 0; i < 58; i++) {
+    if (this.isOutdoorRoom(roomId)) {
+      // Rain & Storm pool (rain uses first 60, storm uses all 96)
+      for (let i = 0; i < 96; i++) {
         this.raindrops.push({
-          x: randRange(-60, CANVAS_W + 60),
+          x: randRange(-80, CANVAS_W + 100),
           y: randRange(0, CANVAS_H),
-          len: randRange(12, 24),
-          speed: randRange(360, 520),
+          len: randRange(12, 25),
+          speed: randRange(360, 540),
           alpha: randRange(0.14, 0.34),
         });
       }
-      // Subtle twilight mist motes
+
+      // Snowflakes pool (varying sizes & gentle sway)
+      for (let i = 0; i < 68; i++) {
+        const radius = randRange(1.3, 3.8);
+        this.snowflakes.push({
+          x: randRange(0, CANVAS_W),
+          y: randRange(0, CANVAS_H),
+          radius,
+          speedY: 22 + radius * 11 + randRange(-5, 8),
+          swayAmp: randRange(10, 28),
+          swayFreq: randRange(0.65, 1.45),
+          phase: randRange(0, Math.PI * 2),
+          alpha: randRange(0.38, 0.85),
+        });
+      }
+
+      // Overcast drifting translucent fog banks across upper/mid scene
+      for (let i = 0; i < 9; i++) {
+        this.fogBanks.push({
+          x: randRange(-140, CANVAS_W + 140),
+          y: randRange(45, 315),
+          rx: randRange(150, 270),
+          ry: randRange(42, 82),
+          speedX: randRange(6, 16) * (i % 2 === 0 ? 1 : -0.7),
+          alpha: randRange(0.07, 0.14),
+          phase: randRange(0, Math.PI * 2),
+        });
+      }
+
+      // Clear golden dusk fireflies & starlight motes
+      const fireflyColors = ["#fde68a", "#fbbf24", "#fda4af", "#fef3c7", "#99f6e4"];
+      for (let i = 0; i < 28; i++) {
+        this.fireflies.push({
+          x: randRange(24, CANVAS_W - 24),
+          y: randRange(36, CANVAS_H - 55),
+          vx: randRange(-11, 11),
+          vy: randRange(-8, 6),
+          radius: randRange(1.6, 3.4),
+          phase: randRange(0, Math.PI * 2),
+          pulseSpeed: randRange(1.6, 3.2),
+          color: pickRandom(fireflyColors),
+        });
+      }
+
+      // Subtle room-specific ambient motes
       for (let i = 0; i < 12; i++) {
         this.motes.push({
           x: randRange(20, CANVAS_W - 20),
           y: randRange(30, CANVAS_H - 50),
-          vx: randRange(-14, -4),
-          vy: randRange(-6, 6),
-          size: randRange(2, 4),
+          vx: randRange(-10, -3),
+          vy: randRange(-5, 5),
+          size: randRange(1.8, 3.6),
           phase: randRange(0, Math.PI * 2),
-          color: roomId === "cove" ? "#99f6e4" : "#c7d2fe",
+          color:
+            roomId === "cove"
+              ? "#99f6e4"
+              : roomId === "overlook"
+                ? "#fde68a"
+                : "#c7d2fe",
           isBokeh: false,
         });
       }
@@ -835,33 +932,6 @@ export class WorldEngine {
           size: randRange(1.5, 3.2),
           phase: randRange(0, Math.PI * 2),
           color: "#f4eedf",
-          isBokeh: false,
-        });
-      }
-    } else if (roomId === "overlook") {
-      // Starlight cliffside bokeh + drifting twilight fireflies
-      const starColors = ["#fde68a", "#99f6e4", "#c4b5fd", "#f4eedf"];
-      for (let i = 0; i < 9; i++) {
-        this.motes.push({
-          x: randRange(40, CANVAS_W - 40),
-          y: randRange(20, 210),
-          vx: randRange(-2.5, 2.5),
-          vy: randRange(-2, 2),
-          size: randRange(6, 13),
-          phase: randRange(0, Math.PI * 2),
-          color: pickRandom(starColors),
-          isBokeh: true,
-        });
-      }
-      for (let i = 0; i < 18; i++) {
-        this.motes.push({
-          x: randRange(20, CANVAS_W - 20),
-          y: randRange(24, CANVAS_H - 40),
-          vx: randRange(-8, 8),
-          vy: randRange(-6, 4),
-          size: randRange(1.5, 3.0),
-          phase: randRange(0, Math.PI * 2),
-          color: pickRandom(starColors),
           isBokeh: false,
         });
       }
@@ -1515,26 +1585,90 @@ export class WorldEngine {
       this.updateActor(actor, dt, speed);
     }
 
-    // Update twilight rain & puddle ripples
-    if (room.hasRain) {
-      for (const drop of this.raindrops) {
-        drop.x -= drop.speed * 0.24 * dt;
-        drop.y += drop.speed * dt;
-        if (drop.y > CANVAS_H + 20 || drop.x < -70) {
-          drop.x = randRange(-20, CANVAS_W + 90);
-          drop.y = randRange(-40, -10);
+    // Update dynamic 5-mode outdoor weather
+    const weatherKind: WeatherKind = store.getState().weather.kind;
+    if (this.isOutdoorRoom(this.roomId)) {
+      if (weatherKind === "rain" || weatherKind === "storm") {
+        const isStorm = weatherKind === "storm";
+        const activeCount = isStorm ? this.raindrops.length : Math.min(60, this.raindrops.length);
+        const speedMult = isStorm ? 1.38 : 1.0;
+        const slant = isStorm ? 0.34 : 0.24;
+
+        for (let i = 0; i < activeCount; i++) {
+          const drop = this.raindrops[i];
+          const spd = drop.speed * speedMult;
+          drop.x -= spd * slant * dt;
+          drop.y += spd * dt;
+          if (drop.y > CANVAS_H + 24 || drop.x < -90) {
+            drop.x = randRange(-20, CANVAS_W + 130);
+            drop.y = randRange(-45, -10);
+          }
+        }
+
+        const rippleRate = isStorm ? 9.5 : 5.2;
+        const maxRipples = isStorm ? 22 : 14;
+        const rippleLife = isStorm ? 0.56 : 0.75;
+        if (Math.random() < dt * rippleRate && this.puddleRipples.length < maxRipples) {
+          this.puddleRipples.push({
+            x: randRange(room.walkBounds.minX + 10, room.walkBounds.maxX - 10),
+            y: randRange(room.walkBounds.minY + 12, room.walkBounds.maxY - 8),
+            radius: 2,
+            maxRadius: randRange(12, isStorm ? 25 : 22),
+            life: rippleLife,
+            maxLife: rippleLife,
+          });
+        }
+
+        if (isStorm) {
+          if (this.lightningAlpha > 0) {
+            this.lightningAlpha = Math.max(0, this.lightningAlpha - dt * 0.55);
+          }
+          this.lightningTimer -= dt;
+          if (this.lightningTimer <= 0) {
+            this.lightningAlpha = 0.16;
+            this.lightningTimer = randRange(7, 13);
+          }
+        } else {
+          this.lightningAlpha = 0;
+        }
+      } else {
+        this.lightningAlpha = 0;
+      }
+
+      if (weatherKind === "snow") {
+        for (const flake of this.snowflakes) {
+          flake.y += flake.speedY * dt;
+          flake.x +=
+            Math.sin(this.elapsedTime * flake.swayFreq + flake.phase) * flake.swayAmp * dt -
+            6 * dt;
+          if (flake.y > CANVAS_H + 10) {
+            flake.y = randRange(-18, -4);
+            flake.x = randRange(-10, CANVAS_W + 10);
+          }
+          if (flake.x < -14) flake.x = CANVAS_W + 12;
+          if (flake.x > CANVAS_W + 14) flake.x = -12;
+        }
+      } else if (weatherKind === "overcast") {
+        for (const bank of this.fogBanks) {
+          bank.x += bank.speedX * dt;
+          if (bank.speedX > 0 && bank.x - bank.rx > CANVAS_W + 40) {
+            bank.x = -bank.rx - 40;
+          } else if (bank.speedX < 0 && bank.x + bank.rx < -40) {
+            bank.x = CANVAS_W + bank.rx + 40;
+          }
+        }
+      } else if (weatherKind === "clear") {
+        for (const fly of this.fireflies) {
+          fly.x += (fly.vx + Math.sin(this.elapsedTime * 0.9 + fly.phase) * 9) * dt;
+          fly.y += (fly.vy + Math.cos(this.elapsedTime * 1.1 + fly.phase) * 7) * dt;
+          if (fly.x < 14) fly.x = CANVAS_W - 14;
+          if (fly.x > CANVAS_W - 14) fly.x = 14;
+          if (fly.y < 24) fly.y = CANVAS_H - 45;
+          if (fly.y > CANVAS_H - 40) fly.y = 28;
         }
       }
-      if (Math.random() < dt * 5.2 && this.puddleRipples.length < 14) {
-        this.puddleRipples.push({
-          x: randRange(room.walkBounds.minX + 10, room.walkBounds.maxX - 10),
-          y: randRange(room.walkBounds.minY + 12, room.walkBounds.maxY - 8),
-          radius: 2,
-          maxRadius: randRange(12, 22),
-          life: 0.75,
-          maxLife: 0.75,
-        });
-      }
+
+      // Always finish fading out any active puddle ripples cleanly
       for (let i = this.puddleRipples.length - 1; i >= 0; i--) {
         const pr = this.puddleRipples[i];
         pr.life -= dt;
@@ -1542,6 +1676,8 @@ export class WorldEngine {
         pr.radius = 2 + (pr.maxRadius - 2) * progress;
         if (pr.life <= 0) this.puddleRipples.splice(i, 1);
       }
+    } else {
+      this.lightningAlpha = 0;
     }
 
     // Update ambient bokeh & dust motes
@@ -1751,9 +1887,11 @@ export class WorldEngine {
     ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
     const room = this.getCurrentRoom();
+    const weatherKind: WeatherKind = store.getState().weather.kind;
+    const isOutdoor = this.isOutdoorRoom(room.id);
 
-    // 1. Background illustration (or moody fallback gradient)
-    this.renderBackground(ctx, room);
+    // 1. Background illustration (or moody fallback gradient) + weather lighting wash
+    this.renderBackground(ctx, room, weatherKind);
 
     // 2. Attic Studio pinned Zine Sketch Polaroid on wall
     if (this.roomId === "den") {
@@ -1764,8 +1902,8 @@ export class WorldEngine {
     if (this.roomId === "den") {
       this.renderDenFloorRugs(ctx);
     }
-    if (room.hasRain) {
-      this.renderPuddleRipples(ctx);
+    if (isOutdoor && this.puddleRipples.length > 0) {
+      this.renderPuddleRipples(ctx, weatherKind === "storm");
     }
 
     // 4. Click destination ripples
@@ -1817,9 +1955,11 @@ export class WorldEngine {
     // 8. Particles
     this.renderParticles(ctx);
 
-    // 9. Atmospheric weather (twilight rain streaks, bokeh, dust motes)
-    if (room.hasRain) {
-      this.renderRainStreaks(ctx);
+    // 9. Atmospheric weather (outdoor 5-mode weather + ambient bokeh/motes + indoor window-mood tint)
+    if (isOutdoor) {
+      this.renderOutdoorWeather(ctx, weatherKind);
+    } else {
+      this.renderIndoorWindowTint(ctx, weatherKind);
     }
     this.renderAmbientMotes(ctx);
 
@@ -1833,20 +1973,15 @@ export class WorldEngine {
     this.renderActorOverlays(ctx, this.player);
   }
 
-  private renderBackground(ctx: CanvasRenderingContext2D, room: RoomDef): void {
+  private renderBackground(
+    ctx: CanvasRenderingContext2D,
+    room: RoomDef,
+    weatherKind: WeatherKind
+  ): void {
     const bg = this.getReadyImage(room.bgImage);
     if (bg) {
       ctx.drawImage(bg, 0, 0, CANVAS_W, CANVAS_H);
-      // Subtle 2003 twilight tint wash for cohesive moody atmosphere
-      ctx.save();
-      ctx.fillStyle =
-        room.id === "den" || room.id === "shop" || room.id === "thrift"
-          ? "rgba(24, 16, 28, 0.08)"
-          : room.id === "arcade"
-            ? "rgba(18, 12, 32, 0.14)"
-            : "rgba(16, 20, 38, 0.12)";
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-      ctx.restore();
+      this.renderBackgroundWeatherWash(ctx, room, weatherKind);
       return;
     }
 
@@ -1862,6 +1997,64 @@ export class WorldEngine {
     // Subtle floor horizon band
     ctx.fillStyle = "rgba(24, 21, 29, 0.28)";
     ctx.fillRect(0, room.walkBounds.minY - 12, CANVAS_W, CANVAS_H - room.walkBounds.minY + 12);
+
+    this.renderBackgroundWeatherWash(ctx, room, weatherKind);
+  }
+
+  private renderBackgroundWeatherWash(
+    ctx: CanvasRenderingContext2D,
+    room: RoomDef,
+    weatherKind: WeatherKind
+  ): void {
+    ctx.save();
+    if (this.isOutdoorRoom(room.id)) {
+      if (weatherKind === "rain") {
+        // Cool slate-indigo twilight wash
+        const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+        grad.addColorStop(0, "rgba(24, 34, 66, 0.24)");
+        grad.addColorStop(1, "rgba(15, 23, 42, 0.16)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      } else if (weatherKind === "clear") {
+        // Warm amber-rose golden dusk atmospheric glow
+        const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+        grad.addColorStop(0, "rgba(251, 146, 60, 0.15)");
+        grad.addColorStop(0.45, "rgba(244, 114, 152, 0.11)");
+        grad.addColorStop(1, "rgba(42, 24, 38, 0.1)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      } else if (weatherKind === "overcast") {
+        // Cool desaturated silver-sage misty wash
+        const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+        grad.addColorStop(0, "rgba(148, 163, 158, 0.2)");
+        grad.addColorStop(0.6, "rgba(116, 130, 128, 0.14)");
+        grad.addColorStop(1, "rgba(38, 44, 48, 0.14)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      } else if (weatherKind === "snow") {
+        // Crisp pale-blue midnight winter wash
+        const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+        grad.addColorStop(0, "rgba(147, 197, 253, 0.16)");
+        grad.addColorStop(0.55, "rgba(59, 102, 168, 0.12)");
+        grad.addColorStop(1, "rgba(18, 28, 52, 0.18)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      } else if (weatherKind === "storm") {
+        // Deep plum-charcoal twilight wash
+        const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+        grad.addColorStop(0, "rgba(28, 14, 44, 0.34)");
+        grad.addColorStop(0.6, "rgba(20, 14, 32, 0.26)");
+        grad.addColorStop(1, "rgba(12, 10, 22, 0.32)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      }
+    } else {
+      // Base cozy indoor wash
+      ctx.fillStyle =
+        room.id === "arcade" ? "rgba(18, 12, 32, 0.14)" : "rgba(24, 16, 28, 0.08)";
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    }
+    ctx.restore();
   }
 
   private renderPinnedPolaroid(ctx: CanvasRenderingContext2D): void {
@@ -1966,12 +2159,14 @@ export class WorldEngine {
     }
   }
 
-  private renderPuddleRipples(ctx: CanvasRenderingContext2D): void {
+  private renderPuddleRipples(ctx: CanvasRenderingContext2D, isStorm = false): void {
     ctx.save();
     for (const pr of this.puddleRipples) {
-      const alpha = (pr.life / pr.maxLife) * 0.34;
-      ctx.strokeStyle = `rgba(186, 230, 253, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.2;
+      const alpha = (pr.life / pr.maxLife) * (isStorm ? 0.42 : 0.34);
+      ctx.strokeStyle = isStorm
+        ? `rgba(196, 212, 254, ${alpha.toFixed(3)})`
+        : `rgba(186, 230, 253, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = isStorm ? 1.35 : 1.2;
       ctx.beginPath();
       ctx.ellipse(pr.x, pr.y, pr.radius, pr.radius * 0.36, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -2103,13 +2298,11 @@ export class WorldEngine {
   }
 
   // ---------------------------------------------------------------------------
-  // Critter, Paint Brush & 3-Slot Layered Wearables Rendering
+  // Critter Rendering (Shared Anatomical Renderer)
   // ---------------------------------------------------------------------------
 
   private renderActor(ctx: CanvasRenderingContext2D, actor: Actor): void {
     const low = this.isActorLowNeed(actor);
-    const speciesInfo = SPECIES[actor.species];
-    const sprite = speciesInfo ? this.getReadyImage(speciesInfo.sprite) : null;
 
     // Ground shadow
     const shadowScale = clamp(1 + actor.jumpOffset / 120, 0.55, 1.05);
@@ -2131,32 +2324,28 @@ export class WorldEngine {
     }
     ctx.restore();
 
-    // Motion / emotional squash, stretch, bob & droop
+    // Motion / emotional squash, stretch, bob & tilt
     let hopY = 0;
-    let rot = 0;
-    let scaleX = 1;
-    let scaleY = 1;
+    let walkTilt = 0;
+    let squashX = 1;
+    let squashY = 1;
 
     if (actor.isMoving) {
       const s = Math.sin(actor.walkPhase);
       hopY = -Math.abs(s) * (low ? 4.2 : 9.5);
-      rot = s * (low ? 0.045 : 0.085);
-      scaleX = 1 + Math.abs(s) * 0.05;
-      scaleY = 1 - Math.abs(s) * 0.05;
+      walkTilt = s * (low ? 0.045 : 0.085);
+      squashX = 1 + Math.abs(s) * 0.05;
+      squashY = 1 - Math.abs(s) * 0.05;
     } else {
       const breathe = Math.sin(this.elapsedTime * (low ? 1.8 : 2.8) + actor.idleSeed);
-      scaleX = 1 + breathe * 0.025;
-      scaleY = 1 - breathe * 0.025;
+      squashX = 1 + breathe * 0.025;
+      squashY = 1 - breathe * 0.025;
       if (actor.waveTimer > 0) {
-        rot = Math.sin(this.elapsedTime * 22) * 0.1;
+        walkTilt = Math.sin(this.elapsedTime * 22) * 0.1;
       }
     }
 
-    // Real emotional slump when hunger / happiness / energy < 35
     if (low) {
-      scaleY *= 0.91;
-      scaleX *= 1.06;
-      rot += actor.facing * 0.055;
       hopY += 2.5;
     }
 
@@ -2164,47 +2353,22 @@ export class WorldEngine {
 
     ctx.save();
     ctx.translate(actor.x, drawY);
-    ctx.rotate(rot);
-    ctx.scale(actor.facing * scaleX, scaleY);
-
-    // 1. Back-layer wearables (behind critter body)
-    if (actor.neck === "bat-wings") {
-      this.drawBatWingsBack(ctx, actor.idleSeed);
-    } else if (actor.neck === "electric-guitar") {
-      this.drawElectricGuitarBack(ctx);
-    }
-
-    // 2. Critter Sprite with Live Paint Brush CSS Filter
-    const brushFilter = PAINT_BRUSHES[actor.paintBrush]?.cssFilter ?? "none";
-    ctx.filter = brushFilter;
-
-    if (sprite) {
-      const aspect = sprite.naturalWidth / sprite.naturalHeight;
-      const drawH = CRITTER_HEIGHT;
-      const drawW = drawH * aspect;
-      ctx.drawImage(sprite, -drawW / 2, -drawH + 6, drawW, drawH);
-    } else {
-      this.drawFallbackCritter(ctx, actor);
-    }
-
-    // ALWAYS reset filter immediately after drawing the critter sprite!
-    ctx.filter = "none";
-
-    // 3. Front Neck / Body wearables
-    if (actor.neck) {
-      this.drawNeckFront(ctx, actor.neck, actor.walkPhase, actor.isMoving);
-    }
-
-    // 4. Face / Eyewear wearables
-    if (actor.eyewear) {
-      this.drawEyewear(ctx, actor.eyewear, actor.idleSeed);
-    }
-
-    // 5. Head wearables (Hats)
-    if (actor.hat) {
-      this.drawHat(ctx, actor.hat);
-    }
-
+    drawCritterAt(ctx, {
+      species: actor.species,
+      paintBrush: actor.paintBrush,
+      hat: actor.hat,
+      eyewear: actor.eyewear,
+      neck: actor.neck,
+      x: 0,
+      y: 0,
+      drawSize: 96,
+      facing: actor.facing,
+      time: this.elapsedTime,
+      slump: low ? 0.55 : 0,
+      tilt: walkTilt,
+      squashX,
+      squashY,
+    });
     ctx.restore();
 
     // Emotional low-need indicator floating above head (tiny raincloud or sleepy zZz)
@@ -2214,551 +2378,6 @@ export class WorldEngine {
 
     // Moody nameplate
     this.renderNameplate(ctx, actor);
-  }
-
-  private drawFallbackCritter(ctx: CanvasRenderingContext2D, actor: Actor): void {
-    const col = SPECIES[actor.species]?.accentColor ?? actor.badgeColor;
-    ctx.fillStyle = col;
-    ctx.strokeStyle = "#18151d";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.ellipse(0, -32, 26, 30, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Simple hand-inked eyes
-    ctx.fillStyle = "#18151d";
-    ctx.beginPath();
-    ctx.arc(-8, -38, 3.2, 0, Math.PI * 2);
-    ctx.arc(8, -38, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // --- LAYER 1: BACK WEARABLES ---
-
-  private drawBatWingsBack(ctx: CanvasRenderingContext2D, seed: number): void {
-    const flap = Math.sin(this.elapsedTime * 4.4 + seed) * 0.14;
-    ctx.save();
-    ctx.translate(0, -36);
-
-    for (const dir of [-1, 1] as const) {
-      ctx.save();
-      ctx.scale(dir, 1);
-      ctx.rotate(-0.18 + flap);
-      ctx.fillStyle = "#1e1a27";
-      ctx.strokeStyle = "#0e0b14";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(10, 0);
-      ctx.quadraticCurveTo(32, -24, 46, -12);
-      ctx.quadraticCurveTo(38, 0, 42, 10);
-      ctx.quadraticCurveTo(30, 4, 28, 14);
-      ctx.quadraticCurveTo(18, 6, 10, 10);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Subtle wing bone line
-      ctx.strokeStyle = "rgba(244, 238, 223, 0.2)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(12, 2);
-      ctx.lineTo(36, -8);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    ctx.restore();
-  }
-
-  private drawElectricGuitarBack(ctx: CanvasRenderingContext2D): void {
-    ctx.save();
-    ctx.translate(0, -36);
-    ctx.rotate(-0.62);
-
-    // Neck & headstock peeking over shoulder
-    ctx.fillStyle = "#d6c3a5";
-    ctx.strokeStyle = "#18151d";
-    ctx.lineWidth = 1.6;
-    ctx.fillRect(-3.5, -52, 7, 36);
-    ctx.strokeRect(-3.5, -52, 7, 36);
-
-    // Headstock
-    ctx.fillStyle = "#18151d";
-    ctx.beginPath();
-    ctx.moveTo(-4, -52);
-    ctx.lineTo(5, -52);
-    ctx.lineTo(7, -64);
-    ctx.lineTo(-5, -60);
-    ctx.closePath();
-    ctx.fill();
-
-    // Tuning pegs
-    ctx.fillStyle = "#f4eedf";
-    for (let i = 0; i < 3; i++) {
-      ctx.fillRect(5, -61 + i * 3, 2.5, 1.5);
-    }
-
-    // Crimson double-cutaway guitar body
-    ctx.fillStyle = "#be123c";
-    ctx.strokeStyle = "#18151d";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.ellipse(0, 6, 16, 20, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Cream pickguard
-    ctx.fillStyle = "#f4eedf";
-    ctx.beginPath();
-    ctx.ellipse(4, 6, 7, 11, 0.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  // --- LAYER 3: FRONT NECK / BODY WEARABLES ---
-
-  private drawNeckFront(
-    ctx: CanvasRenderingContext2D,
-    neckId: string,
-    walkPhase: number,
-    isMoving: boolean
-  ): void {
-    ctx.save();
-    switch (neckId) {
-      case "electric-guitar": {
-        // Diagonal black guitar strap across chest
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 5;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(-14, -35);
-        ctx.lineTo(15, -14);
-        ctx.stroke();
-        // Silver strap buckle
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillRect(-3, -27, 6, 5);
-        break;
-      }
-      case "sketchbook-bag": {
-        // Crossbody canvas tote strap
-        ctx.strokeStyle = "#d6ccb8";
-        ctx.lineWidth = 4.2;
-        ctx.beginPath();
-        ctx.moveTo(-13, -34);
-        ctx.lineTo(14, -14);
-        ctx.stroke();
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(-13, -34);
-        ctx.lineTo(14, -14);
-        ctx.stroke();
-
-        // Canvas tote pouch + tucked sketchbook at hip
-        ctx.translate(16, -15);
-        ctx.rotate(0.15);
-        ctx.fillStyle = "#e7dfd0";
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 1.6;
-        roundedRectPath(ctx, -8, -4, 16, 15, 2);
-        ctx.fill();
-        ctx.stroke();
-        // Sketchbook corner & yellow pencil peeking out
-        ctx.fillStyle = "#18151d";
-        ctx.fillRect(-5, -9, 9, 6);
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(4, -3);
-        ctx.lineTo(7, -11);
-        ctx.stroke();
-        break;
-      }
-      case "striped-scarf": {
-        const sway = isMoving ? Math.sin(walkPhase) * 3.5 : Math.sin(this.elapsedTime * 2.2) * 1.4;
-        // Scarf wrap around neck
-        ctx.fillStyle = "#18151d";
-        ctx.strokeStyle = "#0e0b14";
-        ctx.lineWidth = 1.5;
-        roundedRectPath(ctx, -18, -32, 36, 9, 4.5);
-        ctx.fill();
-        ctx.stroke();
-        // Cream stripes on wrap
-        ctx.fillStyle = "#f4eedf";
-        for (let sx = -12; sx <= 12; sx += 8) {
-          ctx.fillRect(sx, -31.5, 3.2, 8);
-        }
-        // Hanging tail
-        ctx.save();
-        ctx.translate(9, -24);
-        ctx.rotate(sway * 0.06);
-        ctx.fillStyle = "#18151d";
-        roundedRectPath(ctx, -4, 0, 8, 18, 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#f4eedf";
-        ctx.fillRect(-3.5, 4, 7, 3);
-        ctx.fillRect(-3.5, 11, 7, 3);
-        ctx.restore();
-        break;
-      }
-      case "studded-collar": {
-        ctx.fillStyle = "#18151d";
-        ctx.strokeStyle = "#0e0b14";
-        ctx.lineWidth = 1.4;
-        roundedRectPath(ctx, -16, -31, 32, 7, 3.5);
-        ctx.fill();
-        ctx.stroke();
-        // Silver pyramid studs
-        ctx.fillStyle = "#e2e8f0";
-        for (const sx of [-10, -3.5, 3.5, 10]) {
-          ctx.beginPath();
-          ctx.moveTo(sx, -30);
-          ctx.lineTo(sx + 2.4, -27.5);
-          ctx.lineTo(sx, -25);
-          ctx.lineTo(sx - 2.4, -27.5);
-          ctx.closePath();
-          ctx.fill();
-        }
-        break;
-      }
-      case "checkered-bandana": {
-        ctx.beginPath();
-        ctx.moveTo(-16, -30);
-        ctx.lineTo(16, -30);
-        ctx.lineTo(0, -13);
-        ctx.closePath();
-        ctx.fillStyle = "#18151d";
-        ctx.fill();
-        ctx.save();
-        ctx.clip();
-        ctx.fillStyle = "#f4eedf";
-        const cell = 5;
-        for (let gy = -30; gy < -12; gy += cell) {
-          for (let gx = -16; gx < 16; gx += cell) {
-            if ((Math.floor((gx + 20) / cell) + Math.floor((gy + 35) / cell)) % 2 === 0) {
-              ctx.fillRect(gx, gy, cell, cell);
-            }
-          }
-        }
-        ctx.restore();
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-16, -30);
-        ctx.lineTo(16, -30);
-        ctx.lineTo(0, -13);
-        ctx.closePath();
-        ctx.stroke();
-        break;
-      }
-    }
-    ctx.restore();
-  }
-
-  // --- LAYER 4: FACE / EYEWEAR WEARABLES ---
-
-  private drawEyewear(ctx: CanvasRenderingContext2D, eyewearId: string, seed: number): void {
-    ctx.save();
-    switch (eyewearId) {
-      case "horn-glasses": {
-        ctx.translate(0, -47);
-        ctx.strokeStyle = "#18151d";
-        ctx.fillStyle = "rgba(244, 238, 223, 0.16)";
-        ctx.lineWidth = 2.6;
-        // Left & right thick frames
-        roundedRectPath(ctx, -17, -6, 14, 11, 3);
-        ctx.fill();
-        ctx.stroke();
-        roundedRectPath(ctx, 3, -6, 14, 11, 3);
-        ctx.fill();
-        ctx.stroke();
-        // Bridge
-        ctx.beginPath();
-        ctx.moveTo(-3, -1);
-        ctx.lineTo(3, -1);
-        ctx.stroke();
-        // Lens glare
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(-14, -3);
-        ctx.lineTo(-10, -3);
-        ctx.moveTo(6, -3);
-        ctx.lineTo(10, -3);
-        ctx.stroke();
-        break;
-      }
-      case "eyeliner-bandaid": {
-        ctx.translate(0, -44);
-        // Cute nose band-aid
-        ctx.fillStyle = "#f1d7b8";
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 1.2;
-        roundedRectPath(ctx, -7, -2.5, 14, 5.5, 2.5);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#d9b58d";
-        ctx.fillRect(-2.5, -1.5, 5, 3.5);
-
-        // Dramatic inked star under right eye
-        ctx.fillStyle = "#18151d";
-        ctx.beginPath();
-        const cx = 11;
-        const cy = 2;
-        for (let i = 0; i < 10; i++) {
-          const r = i % 2 === 0 ? 4.2 : 1.7;
-          const a = (Math.PI * i) / 5 - Math.PI / 2;
-          if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-          else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-        }
-        ctx.closePath();
-        ctx.fill();
-        break;
-      }
-      case "rose-shades": {
-        ctx.translate(0, -47);
-        ctx.fillStyle = "rgba(190, 18, 60, 0.62)";
-        ctx.strokeStyle = "#d4af37";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(-9.5, 0, 6.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(9.5, 0, 6.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        // Wire bridge
-        ctx.beginPath();
-        ctx.moveTo(-2.7, -1);
-        ctx.lineTo(2.7, -1);
-        ctx.stroke();
-        // Warm highlight
-        ctx.fillStyle = "rgba(255, 228, 230, 0.45)";
-        ctx.beginPath();
-        ctx.arc(-11.5, -2.2, 2, 0, Math.PI * 2);
-        ctx.arc(7.5, -2.2, 2, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      }
-      case "raincloud-aura": {
-        const floatY = Math.sin(this.elapsedTime * 3.1 + seed) * 2.8;
-        ctx.translate(16, -84 + floatY);
-        // Tiny personal stormcloud
-        ctx.fillStyle = "#475569";
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(-7, 2, 6, 0, Math.PI * 2);
-        ctx.arc(0, -1, 7.5, 0, Math.PI * 2);
-        ctx.arc(8, 2, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        // Animated tiny falling droplets
-        ctx.strokeStyle = "#7dd3fc";
-        ctx.lineWidth = 1.3;
-        for (let i = 0; i < 3; i++) {
-          const dropPhase = (this.elapsedTime * 2.4 + i * 0.33 + seed) % 1;
-          const dx = -5 + i * 5;
-          const dy = 7 + dropPhase * 12;
-          ctx.globalAlpha = 1 - dropPhase;
-          ctx.beginPath();
-          ctx.moveTo(dx, dy);
-          ctx.lineTo(dx - 1, dy + 3.5);
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-        break;
-      }
-    }
-    ctx.restore();
-  }
-
-  // --- LAYER 5: HEAD WEARABLES (HATS) ---
-
-  private drawHat(ctx: CanvasRenderingContext2D, hatId: string): void {
-    ctx.save();
-    ctx.translate(0, -68);
-
-    switch (hatId) {
-      case "indie-beanie": {
-        // Slouchy knit dome
-        ctx.fillStyle = "#881337";
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(-19, 4);
-        ctx.quadraticCurveTo(-20, -18, 2, -19);
-        ctx.quadraticCurveTo(22, -18, 20, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Folded ribbed cuff
-        ctx.fillStyle = "#4c0519";
-        roundedRectPath(ctx, -20, -1, 40, 8, 4);
-        ctx.fill();
-        ctx.stroke();
-        // Knit ribbing lines
-        ctx.strokeStyle = "rgba(244, 238, 223, 0.28)";
-        ctx.lineWidth = 1;
-        for (let rx = -14; rx <= 14; rx += 5.5) {
-          ctx.beginPath();
-          ctx.moveTo(rx, -1);
-          ctx.lineTo(rx, 6.5);
-          ctx.stroke();
-        }
-        break;
-      }
-      case "punk-spikes": {
-        const spikes = [
-          { x: -16, y: 2, tx: -26, ty: -16 },
-          { x: -8, y: -2, tx: -13, ty: -25 },
-          { x: 0, y: -4, tx: 0, ty: -29 },
-          { x: 8, y: -2, tx: 14, ty: -24 },
-          { x: 16, y: 2, tx: 26, ty: -15 },
-        ];
-        for (const sp of spikes) {
-          ctx.fillStyle = "#18151d";
-          ctx.strokeStyle = "#0e0b14";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(sp.x - 4.5, sp.y + 4);
-          ctx.lineTo(sp.tx, sp.ty);
-          ctx.lineTo(sp.x + 4.5, sp.y + 4);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Crimson dyed spike tip
-          ctx.fillStyle = "#e11d48";
-          ctx.beginPath();
-          ctx.moveTo((sp.x + sp.tx) * 0.5 - 1.8, (sp.y + sp.ty) * 0.5);
-          ctx.lineTo(sp.tx, sp.ty);
-          ctx.lineTo((sp.x + sp.tx) * 0.5 + 1.8, (sp.y + sp.ty) * 0.5);
-          ctx.closePath();
-          ctx.fill();
-        }
-        break;
-      }
-      case "artist-beret": {
-        ctx.rotate(-0.16);
-        ctx.fillStyle = "#2b2633";
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.ellipse(2, -4, 24, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        // Little stem on top
-        ctx.beginPath();
-        ctx.moveTo(2, -15);
-        ctx.lineTo(4, -20);
-        ctx.stroke();
-        // Silver safety pin on the side
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-12, -3);
-        ctx.lineTo(-3, -5);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(-13, -3, 1.8, 0, Math.PI * 2);
-        ctx.stroke();
-        break;
-      }
-      case "studio-headphones": {
-        // Padded headband arching over head
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 4.6;
-        ctx.beginPath();
-        ctx.arc(0, 14, 24, Math.PI * 1.05, Math.PI * 1.95);
-        ctx.stroke();
-        ctx.strokeStyle = "#52525b";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(0, 14, 24, Math.PI * 1.12, Math.PI * 1.88);
-        ctx.stroke();
-
-        // Vintage over-ear cups
-        for (const side of [-1, 1]) {
-          ctx.fillStyle = "#27272a";
-          ctx.strokeStyle = "#18151d";
-          ctx.lineWidth = 1.8;
-          roundedRectPath(ctx, side * 23 - 5, 11, 10, 18, 4.5);
-          ctx.fill();
-          ctx.stroke();
-          // Crimson studio ring detail
-          ctx.fillStyle = "#e11d48";
-          ctx.fillRect(side * 23 - 1.5, 15, 3, 10);
-        }
-        break;
-      }
-      case "crooked-crown": {
-        ctx.translate(4, -2);
-        ctx.rotate(0.24);
-        ctx.fillStyle = "#b48a3e";
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(-14, 4);
-        ctx.lineTo(-16, -12);
-        ctx.lineTo(-6, -4);
-        ctx.lineTo(0, -15);
-        ctx.lineTo(6, -4);
-        ctx.lineTo(16, -12);
-        ctx.lineTo(14, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Dark garnet gem
-        ctx.fillStyle = "#9f1239";
-        ctx.beginPath();
-        ctx.arc(0, -2, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-        break;
-      }
-      case "cat-ear-beanie": {
-        ctx.fillStyle = "#1f1b26";
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 1.8;
-        // Pointed cat ears
-        ctx.beginPath();
-        ctx.moveTo(-18, 4);
-        ctx.lineTo(-19, -15);
-        ctx.lineTo(-6, -8);
-        ctx.lineTo(6, -8);
-        ctx.lineTo(19, -15);
-        ctx.lineTo(18, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Inner crimson stitching
-        ctx.fillStyle = "#e11d48";
-        ctx.beginPath();
-        ctx.moveTo(-16, -3);
-        ctx.lineTo(-16, -11);
-        ctx.lineTo(-10, -5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(16, -3);
-        ctx.lineTo(16, -11);
-        ctx.lineTo(10, -5);
-        ctx.closePath();
-        ctx.fill();
-        // Folded cuff
-        ctx.fillStyle = "#2f2938";
-        roundedRectPath(ctx, -19, -1, 38, 7, 3.5);
-        ctx.fill();
-        ctx.stroke();
-        break;
-      }
-    }
-
-    ctx.restore();
   }
 
   private renderLowNeedIndicator(ctx: CanvasRenderingContext2D, actor: Actor, drawY: number): void {
@@ -3169,16 +2788,199 @@ export class WorldEngine {
     }
   }
 
-  private renderRainStreaks(ctx: CanvasRenderingContext2D): void {
+  private renderOutdoorWeather(
+    ctx: CanvasRenderingContext2D,
+    weatherKind: WeatherKind
+  ): void {
+    switch (weatherKind) {
+      case "rain":
+        this.renderRainStreaks(ctx, false);
+        break;
+      case "storm":
+        this.renderRainStreaks(ctx, true);
+        this.renderLightningFlash(ctx);
+        break;
+      case "snow":
+        this.renderSnowflakes(ctx);
+        break;
+      case "overcast":
+        this.renderFogBanks(ctx);
+        break;
+      case "clear":
+        this.renderGoldenDuskGlow(ctx);
+        this.renderFireflies(ctx);
+        break;
+    }
+  }
+
+  private renderIndoorWindowTint(
+    ctx: CanvasRenderingContext2D,
+    weatherKind: WeatherKind
+  ): void {
     ctx.save();
-    ctx.lineWidth = 1.1;
+    let tint = "rgba(56, 82, 130, 0.08)";
+    switch (weatherKind) {
+      case "clear":
+        // Warm golden dusk glow filtering through indoor windows
+        tint = "rgba(251, 180, 96, 0.075)";
+        break;
+      case "rain":
+        // Cozy cool blue-slate rainy window mood
+        tint = "rgba(56, 82, 132, 0.09)";
+        break;
+      case "snow":
+        // Crisp pale winter blue ambient light
+        tint = "rgba(147, 197, 253, 0.075)";
+        break;
+      case "storm":
+        // Moody plum twilight tint
+        tint = "rgba(54, 24, 78, 0.12)";
+        break;
+      case "overcast":
+        // Soft desaturated silver-sage mist tint
+        tint = "rgba(148, 163, 158, 0.08)";
+        break;
+    }
+    const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+    grad.addColorStop(0, tint);
+    grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.restore();
+  }
+
+  private renderRainStreaks(ctx: CanvasRenderingContext2D, isStorm: boolean): void {
+    ctx.save();
+    ctx.lineWidth = isStorm ? 1.3 : 1.1;
     ctx.lineCap = "round";
-    for (const drop of this.raindrops) {
-      ctx.strokeStyle = `rgba(199, 210, 254, ${drop.alpha.toFixed(3)})`;
+    const count = isStorm ? this.raindrops.length : Math.min(60, this.raindrops.length);
+    const slant = isStorm ? 0.34 : 0.24;
+    const lenMult = isStorm ? 1.25 : 1.0;
+
+    for (let i = 0; i < count; i++) {
+      const drop = this.raindrops[i];
+      const len = drop.len * lenMult;
+      const alpha = isStorm ? Math.min(0.46, drop.alpha * 1.25) : drop.alpha;
+      ctx.strokeStyle = isStorm
+        ? `rgba(210, 220, 254, ${alpha.toFixed(3)})`
+        : `rgba(199, 210, 254, ${alpha.toFixed(3)})`;
       ctx.beginPath();
       ctx.moveTo(drop.x, drop.y);
-      ctx.lineTo(drop.x - drop.len * 0.24, drop.y + drop.len);
+      ctx.lineTo(drop.x - len * slant, drop.y + len);
       ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  private renderLightningFlash(ctx: CanvasRenderingContext2D): void {
+    if (this.lightningAlpha <= 0.002) return;
+    ctx.save();
+    const grad = ctx.createRadialGradient(
+      CANVAS_W * 0.52,
+      CANVAS_H * 0.14,
+      20,
+      CANVAS_W * 0.52,
+      CANVAS_H * 0.28,
+      CANVAS_W * 0.78
+    );
+    grad.addColorStop(0, `rgba(232, 236, 255, ${this.lightningAlpha.toFixed(3)})`);
+    grad.addColorStop(0.6, `rgba(196, 181, 253, ${(this.lightningAlpha * 0.55).toFixed(3)})`);
+    grad.addColorStop(1, "rgba(196, 181, 253, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.restore();
+  }
+
+  private renderSnowflakes(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    for (const flake of this.snowflakes) {
+      const twinkle = 0.78 + 0.22 * Math.sin(this.elapsedTime * 2.1 + flake.phase);
+      const alpha = flake.alpha * twinkle;
+      if (flake.radius > 2.6) {
+        const glow = ctx.createRadialGradient(
+          flake.x,
+          flake.y,
+          0,
+          flake.x,
+          flake.y,
+          flake.radius * 2.1
+        );
+        glow.addColorStop(0, `rgba(240, 249, 255, ${alpha.toFixed(3)})`);
+        glow.addColorStop(0.55, `rgba(219, 234, 254, ${(alpha * 0.45).toFixed(3)})`);
+        glow.addColorStop(1, "rgba(219, 234, 254, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.radius * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = `rgba(239, 246, 255, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  private renderFogBanks(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    for (const bank of this.fogBanks) {
+      const breathe = 0.85 + 0.15 * Math.sin(this.elapsedTime * 0.6 + bank.phase);
+      const alpha = bank.alpha * breathe;
+      ctx.save();
+      ctx.translate(bank.x, bank.y);
+      ctx.scale(1, bank.ry / bank.rx);
+      const grad = ctx.createRadialGradient(0, 0, bank.rx * 0.1, 0, 0, bank.rx);
+      grad.addColorStop(0, `rgba(214, 224, 220, ${alpha.toFixed(3)})`);
+      grad.addColorStop(0.55, `rgba(184, 198, 194, ${(alpha * 0.5).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(184, 198, 194, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, bank.rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  private renderGoldenDuskGlow(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    const grad = ctx.createRadialGradient(
+      CANVAS_W * 0.5,
+      CANVAS_H * 0.12,
+      20,
+      CANVAS_W * 0.5,
+      CANVAS_H * 0.25,
+      CANVAS_W * 0.72
+    );
+    grad.addColorStop(0, "rgba(253, 186, 116, 0.13)");
+    grad.addColorStop(0.5, "rgba(251, 113, 133, 0.06)");
+    grad.addColorStop(1, "rgba(251, 113, 133, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.restore();
+  }
+
+  private renderFireflies(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    for (const fly of this.fireflies) {
+      const pulse = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(this.elapsedTime * fly.pulseSpeed + fly.phase));
+      const haloR = fly.radius * 4.2;
+      const grad = ctx.createRadialGradient(fly.x, fly.y, 0, fly.x, fly.y, haloR);
+      grad.addColorStop(0, fly.color);
+      grad.addColorStop(0.4, fly.color);
+      grad.addColorStop(1, "rgba(253, 224, 71, 0)");
+      ctx.globalAlpha = pulse * 0.36;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(fly.x, fly.y, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = pulse * 0.9;
+      ctx.fillStyle = "#fffbeb";
+      ctx.beginPath();
+      ctx.arc(fly.x, fly.y, fly.radius * 0.65, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }

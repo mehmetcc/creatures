@@ -8,6 +8,7 @@ import type {
   ShopId,
   SpeciesId,
   ToastMessage,
+  WeatherKind,
 } from "./types";
 import {
   EMOTES,
@@ -27,6 +28,12 @@ import { sfx } from "./audio";
 import { WorldEngine } from "./world";
 import { MinigameHost, type MinigameResult } from "./minigames";
 import { ZineSketchpad, type SketchTool } from "./sketchpad";
+import { renderCritterPreview } from "./critterRenderer";
+import {
+  WEATHER_OPTIONS,
+  fetchLocalWeather,
+  applyWeatherTheme,
+} from "./weather";
 
 type ModalKind =
   | "adopt"
@@ -196,7 +203,12 @@ type IconName =
   | "trash"
   | "pin"
   | "coin"
-  | "eye";
+  | "eye"
+  | "fog"
+  | "snow"
+  | "storm"
+  | "locate"
+  | "shuffle";
 
 const ICON_PATHS: Record<IconName, string> = {
   vinyl:
@@ -247,6 +259,16 @@ const ICON_PATHS: Record<IconName, string> = {
     '<circle cx="7.5" cy="7.5" r="5.8"/><path d="M7.5 4.2v6.6M5.8 6c0-.8.8-1.3 1.7-1.3s1.7.5 1.7 1.3c0 1.4-3.4 1.2-3.4 2.7 0 .8.8 1.3 1.7 1.3s1.7-.5 1.7-1.3"/>',
   eye:
     '<path d="M1.5 7.5s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4z"/><circle cx="7.5" cy="7.5" r="1.8"/>',
+  fog:
+    '<path d="M2 5.2h11M3.2 8h8.6M1.8 10.8h10.4"/>',
+  snow:
+    '<path d="M7.5 2v11M2.7 4.8l9.6 5.4M12.3 4.8l-9.6 5.4"/>',
+  storm:
+    '<path d="M3.5 7.8a2.5 2.5 0 0 1 .4-4.9 3.4 3.4 0 0 1 6.5-.5A2.2 2.2 0 0 1 11.2 7.8z"/><path d="M8 7.8 5.8 11h2.3l-1.1 2.6 3.2-3.8H7.9z"/>',
+  locate:
+    '<circle cx="7.5" cy="7.5" r="3.4"/><path d="M7.5 1.6v2.2M7.5 11.2v2.2M1.6 7.5h2.2M11.2 7.5h2.2"/>',
+  shuffle:
+    '<path d="M2 4.5h2.5l4.8 6h3.2M2 10.5h2.5l1.6-2M8.9 5.5l.4-.5h3.2"/><path d="m10.8 3.2 2 1.8-2 1.8M10.8 8.7l2 1.8-2 1.8"/>',
 };
 
 export function iconSvg(name: IconName): string {
@@ -320,6 +342,26 @@ function getStampSvgName(stampId: string): IconName {
   }
 }
 
+function getWeatherIconName(kind: WeatherKind): IconName {
+  switch (kind) {
+    case "clear":
+      return "moon";
+    case "overcast":
+      return "fog";
+    case "snow":
+      return "snow";
+    case "storm":
+      return "storm";
+    default:
+      return "rain";
+  }
+}
+
+function getWeatherShortLabel(kind: WeatherKind): string {
+  const match = WEATHER_OPTIONS.find((opt) => opt.kind === kind);
+  return match ? match.label.toLowerCase() : kind;
+}
+
 export class CritterCoveUI {
   private root: HTMLElement;
   private world: WorldEngine | null = null;
@@ -353,6 +395,13 @@ export class CritterCoveUI {
   private profileDraftMood = MOOD_OPTIONS[0];
   private profileDraftBand = "";
   private profileDraftBio = "";
+
+  // Weather picker & Thrift try-on state
+  private weatherPopoverOpen = false;
+  private weatherLocating = false;
+  private weatherNote = "";
+  private tryOnItemId: string | null = null;
+  private handleDocumentClick: ((e: MouseEvent) => void) | null = null;
 
   private unsubscribeStore: (() => void) | null = null;
   private unsubscribeToast: (() => void) | null = null;
@@ -396,12 +445,22 @@ export class CritterCoveUI {
 
   private syncAudioFromStore(): void {
     const s = store.getState();
+    applyWeatherTheme(s.weather.kind);
     sfx.setMuted(s.muted);
     sfx.setBgmEnabled(s.bgmEnabled);
-    sfx.setRainEnabled(s.rainEnabled);
+    this.syncWeatherAudio(s.weather.kind);
     sfx.setTrack(s.currentTrack);
     if (s.bgmEnabled && !s.muted) {
       sfx.startBgm();
+    }
+  }
+
+  private syncWeatherAudio(kind: WeatherKind): void {
+    const s = store.getState();
+    if (kind === "rain" || kind === "storm") {
+      sfx.setRainEnabled(s.rainEnabled);
+    } else {
+      sfx.setRainEnabled(false);
     }
   }
 
@@ -446,6 +505,43 @@ export class CritterCoveUI {
             <button type="button" class="cc-wa-btn" id="cc-wa-play" title="Play / Stop">${iconSvg("play")}</button>
             <button type="button" class="cc-wa-btn is-teal" id="cc-wa-rain" title="Rain ambience">${iconSvg("rain")}<span>Rain</span></button>
             <button type="button" class="cc-wa-btn" id="cc-wa-mute" title="Mute">${iconSvg("volume")}</button>
+          </div>
+
+          <div class="cc-weather-wrap" id="cc-weather-wrap">
+            <button
+              type="button"
+              class="cc-weather-pill"
+              id="cc-weather-btn"
+              title="Weather &amp; atmosphere"
+              aria-expanded="false"
+            >
+              ${iconSvg("rain")}
+              <span>rain</span>
+            </button>
+            <div class="cc-weather-popover is-hidden" id="cc-weather-popover" role="dialog" aria-label="Weather picker">
+              <div class="cc-weather-pop-title">Sky &amp; Atmosphere</div>
+              <button type="button" class="cc-weather-geo-btn" id="cc-weather-geo">
+                ${iconSvg("locate")}<span>Use my location</span>
+              </button>
+              <div class="cc-weather-note is-hidden" id="cc-weather-note"></div>
+              <div class="cc-weather-grid">
+                ${WEATHER_OPTIONS.map(
+                  (opt) => `
+                  <button
+                    type="button"
+                    class="cc-weather-opt"
+                    data-set-weather="${opt.kind}"
+                    title="${escapeHtml(opt.shortDesc)}"
+                  >
+                    ${iconSvg(getWeatherIconName(opt.kind))}<span>${escapeHtml(opt.label)}</span>
+                  </button>
+                `
+                ).join("")}
+                <button type="button" class="cc-weather-opt is-random" id="cc-weather-random" title="Randomize weather">
+                  ${iconSvg("shuffle")}<span>Random</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="cc-header-right">
@@ -593,7 +689,12 @@ export class CritterCoveUI {
     this.root.querySelector("#cc-wa-rain")?.addEventListener("click", () => {
       sfx.unlock();
       const enabled = store.toggleRain();
-      sfx.setRainEnabled(enabled);
+      const kind = store.getState().weather.kind;
+      if (enabled && (kind === "rain" || kind === "storm")) {
+        sfx.setRainEnabled(true);
+      } else {
+        sfx.setRainEnabled(false);
+      }
       sfx.click();
     });
 
@@ -603,6 +704,67 @@ export class CritterCoveUI {
       sfx.setMuted(muted);
       if (!muted) sfx.click();
     });
+
+    // Weather pill & popover
+    this.root.querySelector("#cc-weather-btn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sfx.click();
+      this.weatherPopoverOpen = !this.weatherPopoverOpen;
+      this.renderWeatherControl(store.getState());
+    });
+
+    this.root.querySelector("#cc-weather-geo")?.addEventListener("click", async () => {
+      if (this.weatherLocating) return;
+      sfx.unlock();
+      sfx.click();
+      this.weatherLocating = true;
+      this.weatherNote = "";
+      this.renderWeatherControl(store.getState());
+
+      const res = await fetchLocalWeather();
+      this.weatherLocating = false;
+
+      if (res.ok) {
+        store.setWeather(res.weather);
+        this.syncWeatherAudio(res.weather.kind);
+        this.weatherNote = "";
+        sfx.pop();
+      } else {
+        this.weatherNote = "location blocked — pick one below";
+        sfx.bad();
+      }
+      this.renderWeatherControl(store.getState());
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>("[data-set-weather]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.unlock();
+        const kind = btn.dataset.setWeather as WeatherKind;
+        if (!kind) return;
+        this.weatherNote = "";
+        store.setWeather({ kind, source: "manual" });
+        this.syncWeatherAudio(kind);
+        sfx.click();
+      });
+    });
+
+    this.root.querySelector("#cc-weather-random")?.addEventListener("click", () => {
+      sfx.unlock();
+      this.weatherNote = "";
+      store.randomizeWeather();
+      this.syncWeatherAudio(store.getState().weather.kind);
+      sfx.click();
+    });
+
+    this.handleDocumentClick = (e: MouseEvent) => {
+      if (!this.weatherPopoverOpen) return;
+      const wrap = this.root.querySelector("#cc-weather-wrap");
+      if (wrap && e.target instanceof Node && !wrap.contains(e.target)) {
+        this.weatherPopoverOpen = false;
+        this.renderWeatherControl(store.getState());
+      }
+    };
+    document.addEventListener("click", this.handleDocumentClick);
 
     // Modal triggers
     this.root.querySelectorAll<HTMLButtonElement>("[data-open-modal]").forEach((btn) => {
@@ -673,8 +835,15 @@ export class CritterCoveUI {
     });
 
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && this.activeModal) {
-        this.closeModal();
+      if (e.key === "Escape") {
+        if (this.weatherPopoverOpen) {
+          this.weatherPopoverOpen = false;
+          this.renderWeatherControl(store.getState());
+          return;
+        }
+        if (this.activeModal) {
+          this.closeModal();
+        }
       }
     });
   }
@@ -722,10 +891,51 @@ export class CritterCoveUI {
       decBtn.classList.toggle("is-active", this.decorateMode && state.currentRoom === "den");
     }
 
+    this.renderWeatherControl(state);
     this.renderCritterPanel(active);
     this.renderSquadPanel(state, active);
     this.renderProfileFooter(state);
     this.renderDecorateBar(state);
+  }
+
+  private renderWeatherControl(state: GameState): void {
+    const w = state.weather;
+    applyWeatherTheme(w.kind);
+
+    const pill = this.root.querySelector<HTMLButtonElement>("#cc-weather-btn");
+    const pop = this.root.querySelector<HTMLElement>("#cc-weather-popover");
+    const geoBtn = this.root.querySelector<HTMLButtonElement>("#cc-weather-geo");
+    const noteEl = this.root.querySelector<HTMLElement>("#cc-weather-note");
+
+    if (pill) {
+      const label = getWeatherShortLabel(w.kind);
+      const tempHtml =
+        w.source === "geo" && typeof w.tempC === "number"
+          ? `<span class="cc-weather-temp">${w.tempC}°C</span>`
+          : "";
+      pill.innerHTML = `${iconSvg(getWeatherIconName(w.kind))}<span>${escapeHtml(label)}</span>${tempHtml}`;
+      pill.classList.toggle("is-open", this.weatherPopoverOpen);
+      pill.setAttribute("aria-expanded", String(this.weatherPopoverOpen));
+    }
+
+    if (pop) {
+      pop.classList.toggle("is-hidden", !this.weatherPopoverOpen);
+      pop.querySelectorAll<HTMLButtonElement>("[data-set-weather]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.setWeather === w.kind);
+      });
+    }
+
+    if (geoBtn) {
+      geoBtn.disabled = this.weatherLocating;
+      geoBtn.innerHTML = `${iconSvg("locate")}<span>${
+        this.weatherLocating ? "locating..." : "Use my location"
+      }</span>`;
+    }
+
+    if (noteEl) {
+      noteEl.textContent = this.weatherNote;
+      noteEl.classList.toggle("is-hidden", !this.weatherNote);
+    }
   }
 
   private renderCritterPanel(critter: Critter | null): void {
@@ -749,7 +959,6 @@ export class CritterCoveUI {
     }
 
     const sp = SPECIES[critter.species] ?? SPECIES.pebblin;
-    const brush = PAINT_BRUSHES[critter.paintBrush] ?? PAINT_BRUSHES.classic;
     const xpNeeded = critter.level * 100;
     const xpPct = Math.min(100, Math.round((critter.xp / xpNeeded) * 100));
     const moodText = getCritterMoodStatus(critter);
@@ -761,12 +970,13 @@ export class CritterCoveUI {
       <div class="cc-polaroid-wrap">
         <div class="cc-polaroid">
           <div class="cc-polaroid-photo">
-            <img
-              class="cc-polaroid-img"
-              src="${escapeHtml(sp.sprite)}"
-              alt="${escapeHtml(critter.name)}"
-              style="filter: ${escapeHtml(brush.cssFilter)};"
-            />
+            <canvas
+              class="cc-polaroid-canvas"
+              id="cc-polaroid-canvas"
+              width="160"
+              height="160"
+              aria-label="${escapeHtml(critter.name)}"
+            ></canvas>
             <span class="cc-polaroid-mood">${escapeHtml(moodText)}</span>
           </div>
           <div class="cc-polaroid-caption">
@@ -800,6 +1010,17 @@ export class CritterCoveUI {
         <button type="button" class="cc-care-btn" id="cc-act-nap">Nap</button>
       </div>
     `;
+
+    const polaroidCanvas = el.querySelector<HTMLCanvasElement>("#cc-polaroid-canvas");
+    if (polaroidCanvas) {
+      renderCritterPreview(polaroidCanvas, {
+        species: critter.species,
+        paintBrush: critter.paintBrush,
+        hat: critter.equippedHat,
+        eyewear: critter.equippedEyewear,
+        neck: critter.equippedNeck,
+      });
+    }
 
     el.querySelector("#cc-act-pet")?.addEventListener("click", () => {
       const res = store.petActiveCritter();
@@ -972,6 +1193,7 @@ export class CritterCoveUI {
     if (kind === "shop") {
       const targetShop = options?.shopId ?? this.activeShopId;
       this.activeShopId = targetShop;
+      this.tryOnItemId = null;
       const cfg = SHOP_CONFIG[targetShop];
       this.shopTab =
         options?.shopTab && cfg.tabs.some((t) => t.id === options.shopTab)
@@ -991,7 +1213,10 @@ export class CritterCoveUI {
     const backdrop = this.root.querySelector("#cc-modal-backdrop");
     const box = this.root.querySelector("#cc-modal-box");
     backdrop?.classList.remove("is-hidden");
-    box?.classList.toggle("is-wide", kind === "adopt" || kind === "sketch" || kind === "shop");
+    box?.classList.toggle(
+      "is-wide",
+      kind === "adopt" || kind === "sketch" || kind === "shop" || kind === "bag"
+    );
 
     this.renderModalContent();
   }
@@ -1002,6 +1227,7 @@ export class CritterCoveUI {
     }
     this.teardownModalResources();
     this.activeModal = null;
+    this.tryOnItemId = null;
     this.root.querySelector("#cc-modal-backdrop")?.classList.add("is-hidden");
   }
 
@@ -1592,10 +1818,96 @@ export class CritterCoveUI {
       `;
     }
 
+    const showMirror = this.bagTab === "wearables" || this.bagTab === "brushes";
+
+    let finalBodyHtml = contentHtml;
+    if (showMirror) {
+      const hatName = active?.equippedHat
+        ? ITEMS_BY_ID[active.equippedHat]?.name ?? active.equippedHat
+        : "none";
+      const eyeName = active?.equippedEyewear
+        ? ITEMS_BY_ID[active.equippedEyewear]?.name ?? active.equippedEyewear
+        : "none";
+      const neckName = active?.equippedNeck
+        ? ITEMS_BY_ID[active.equippedNeck]?.name ?? active.equippedNeck
+        : "none";
+      const finishName = active
+        ? PAINT_BRUSHES[active.paintBrush]?.name ?? active.paintBrush
+        : "Classic";
+      const hasAnyWearable = Boolean(
+        active && (active.equippedHat || active.equippedEyewear || active.equippedNeck)
+      );
+
+      finalBodyHtml = `
+        <div class="cc-dressup-layout">
+          <div class="cc-mirror-col">
+            <div class="cc-mirror-card">
+              <div class="cc-mirror-stage">
+                <canvas
+                  class="cc-mirror-canvas"
+                  id="cc-dressup-canvas"
+                  width="190"
+                  height="190"
+                  aria-label="Live dress-up mirror"
+                ></canvas>
+              </div>
+              <div class="cc-mirror-caption">
+                <span class="cc-mirror-name">${escapeHtml(active?.name ?? "No creature")}</span>
+                ${
+                  hasAnyWearable
+                    ? `<button type="button" class="cc-mirror-reset" id="cc-reset-outfit-btn">Reset outfit</button>`
+                    : ""
+                }
+              </div>
+              <div class="cc-slot-chips">
+                <div class="cc-slot-chip" title="${escapeHtml(hatName)}">
+                  <span class="cc-slot-chip-lbl">Head</span>
+                  <span class="cc-slot-chip-val">${escapeHtml(hatName)}</span>
+                </div>
+                <div class="cc-slot-chip" title="${escapeHtml(eyeName)}">
+                  <span class="cc-slot-chip-lbl">Face</span>
+                  <span class="cc-slot-chip-val">${escapeHtml(eyeName)}</span>
+                </div>
+                <div class="cc-slot-chip" title="${escapeHtml(neckName)}">
+                  <span class="cc-slot-chip-lbl">Neck</span>
+                  <span class="cc-slot-chip-val">${escapeHtml(neckName)}</span>
+                </div>
+                <div class="cc-slot-chip" title="${escapeHtml(finishName)}">
+                  <span class="cc-slot-chip-lbl">Finish</span>
+                  <span class="cc-slot-chip-val">${escapeHtml(finishName)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cc-dressup-items">${contentHtml}</div>
+        </div>
+      `;
+    }
+
     body.innerHTML = `
       <div class="cc-tabs">${tabsHtml}</div>
-      ${contentHtml}
+      ${finalBodyHtml}
     `;
+
+    if (showMirror && active) {
+      const mirrorCanvas = body.querySelector<HTMLCanvasElement>("#cc-dressup-canvas");
+      if (mirrorCanvas) {
+        renderCritterPreview(mirrorCanvas, {
+          species: active.species,
+          paintBrush: active.paintBrush,
+          hat: active.equippedHat,
+          eyewear: active.equippedEyewear,
+          neck: active.equippedNeck,
+        });
+      }
+    }
+
+    body.querySelector("#cc-reset-outfit-btn")?.addEventListener("click", () => {
+      store.equipWearable("hat", null);
+      store.equipWearable("eyewear", null);
+      store.equipWearable("neck", null);
+      sfx.click();
+    });
 
     body.querySelectorAll<HTMLButtonElement>("[data-bag-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1675,8 +1987,11 @@ export class CritterCoveUI {
 
   private renderShopModal(body: HTMLElement): void {
     const state = store.getState();
+    const active = store.getActiveCritter();
     const cfg = SHOP_CONFIG[this.activeShopId];
+    const isThrift = this.activeShopId === "thrift";
     const quote = cfg.quotes[this.shopQuoteIdx % cfg.quotes.length];
+    const tryItem = isThrift && this.tryOnItemId ? ITEMS_BY_ID[this.tryOnItemId] ?? null : null;
 
     const tabsHtml = cfg.tabs
       .map(
@@ -1694,6 +2009,8 @@ export class CritterCoveUI {
       .map((it) => {
         const isWearable =
           it.category === "hat" || it.category === "eyewear" || it.category === "neck";
+        const isTryable = isThrift && (isWearable || it.category === "brush");
+        const isPreviewing = isTryable && this.tryOnItemId === it.id;
         const alreadyOwned =
           (isWearable && state.ownedWearables.includes(it.id)) ||
           (it.category === "brush" &&
@@ -1703,7 +2020,9 @@ export class CritterCoveUI {
         const canAfford = state.gp >= it.price;
 
         return `
-          <div class="cc-item-card">
+          <div class="cc-item-card ${isPreviewing ? "is-previewing" : ""}" ${
+            isTryable ? `data-preview-card="${escapeHtml(it.id)}"` : ""
+          }>
             <div>
               <div class="cc-item-head">
                 <div>
@@ -1722,21 +2041,30 @@ export class CritterCoveUI {
                   : ""
               }
             </div>
-            <button
-              type="button"
-              class="cc-btn ${alreadyOwned ? "" : "is-primary"}"
-              data-buy-item="${escapeHtml(it.id)}"
-              ${alreadyOwned || !canAfford ? "disabled" : ""}
-            >
-              ${alreadyOwned ? "Owned" : canAfford ? `Buy · ${it.price} GP` : `Need ${it.price - state.gp} GP`}
-            </button>
+            <div class="cc-item-actions">
+              ${
+                isTryable
+                  ? `<button type="button" class="cc-btn cc-try-btn ${isPreviewing ? "is-teal" : ""}" data-try-item="${escapeHtml(it.id)}">
+                      ${isPreviewing ? "Trying" : "Try"}
+                    </button>`
+                  : ""
+              }
+              <button
+                type="button"
+                class="cc-btn ${alreadyOwned ? "" : "is-primary"}"
+                data-buy-item="${escapeHtml(it.id)}"
+                ${alreadyOwned || !canAfford ? "disabled" : ""}
+              >
+                ${alreadyOwned ? "Owned" : canAfford ? `Buy · ${it.price} GP` : `Need ${it.price - state.gp} GP`}
+              </button>
+            </div>
           </div>
         `;
       })
       .join("");
 
-    body.innerHTML = `
-      <div class="cc-shop-banner ${this.activeShopId === "thrift" ? "is-thrift" : ""}">
+    const bannerHtml = `
+      <div class="cc-shop-banner ${isThrift ? "is-thrift" : ""}">
         <img class="cc-shop-pic" src="${escapeHtml(cfg.avatar)}" alt="${escapeHtml(cfg.clerk)}" />
         <div style="flex:1;min-width:0;">
           <div class="cc-shop-clerk">${escapeHtml(cfg.clerk)}</div>
@@ -1744,10 +2072,73 @@ export class CritterCoveUI {
         </div>
         <div class="cc-gp-badge">${iconSvg("coin")} ${state.gp} GP</div>
       </div>
+    `;
 
+    const topHtml = isThrift
+      ? `
+        <div class="cc-thrift-top">
+          ${bannerHtml}
+          <div class="cc-tryon-card">
+            <div class="cc-mirror-stage">
+              <canvas
+                class="cc-mirror-canvas is-tryon"
+                id="cc-tryon-canvas"
+                width="170"
+                height="170"
+                aria-label="Live try-on mirror"
+              ></canvas>
+            </div>
+            <div class="cc-tryon-caption" title="${
+              tryItem ? escapeHtml(`Trying on: ${tryItem.name}`) : "Current look"
+            }">
+              ${
+                tryItem
+                  ? `Trying on: ${escapeHtml(tryItem.name)}`
+                  : `${escapeHtml(active?.name ?? "Creature")} · current`
+              }
+            </div>
+            ${
+              tryItem
+                ? `<button type="button" class="cc-tryon-clear" id="cc-clear-tryon-btn">Clear preview</button>`
+                : ""
+            }
+          </div>
+        </div>
+      `
+      : bannerHtml;
+
+    body.innerHTML = `
+      ${topHtml}
       <div class="cc-tabs">${tabsHtml}</div>
       <div class="cc-item-grid">${cardsHtml}</div>
     `;
+
+    if (isThrift && active) {
+      const tryCanvas = body.querySelector<HTMLCanvasElement>("#cc-tryon-canvas");
+      if (tryCanvas) {
+        let previewHat = active.equippedHat;
+        let previewEyewear = active.equippedEyewear;
+        let previewNeck = active.equippedNeck;
+        let previewBrush: PaintBrushId = active.paintBrush;
+
+        if (tryItem) {
+          if (tryItem.category === "hat") previewHat = tryItem.id;
+          else if (tryItem.category === "eyewear") previewEyewear = tryItem.id;
+          else if (tryItem.category === "neck") previewNeck = tryItem.id;
+          else if (tryItem.category === "brush" && tryItem.brushId) {
+            previewBrush = tryItem.brushId;
+          }
+        }
+
+        renderCritterPreview(tryCanvas, {
+          species: active.species,
+          paintBrush: previewBrush,
+          hat: previewHat,
+          eyewear: previewEyewear,
+          neck: previewNeck,
+        });
+      }
+    }
 
     body.querySelectorAll<HTMLButtonElement>("[data-shop-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1755,6 +2146,33 @@ export class CritterCoveUI {
         this.shopTab = btn.dataset.shopTab as ItemCategory;
         this.renderShopModal(body);
       });
+    });
+
+    body.querySelectorAll<HTMLButtonElement>("[data-try-item]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.tryItem ?? null;
+        this.tryOnItemId = this.tryOnItemId === id ? null : id;
+        sfx.pop();
+        this.renderShopModal(body);
+      });
+    });
+
+    body.querySelectorAll<HTMLElement>("[data-preview-card]").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if ((e.target as HTMLElement | null)?.closest("button")) return;
+        const id = card.dataset.previewCard ?? null;
+        if (!id) return;
+        this.tryOnItemId = this.tryOnItemId === id ? null : id;
+        sfx.click();
+        this.renderShopModal(body);
+      });
+    });
+
+    body.querySelector("#cc-clear-tryon-btn")?.addEventListener("click", () => {
+      sfx.click();
+      this.tryOnItemId = null;
+      this.renderShopModal(body);
     });
 
     body.querySelectorAll<HTMLButtonElement>("[data-buy-item]").forEach((btn) => {
@@ -2051,6 +2469,10 @@ export class CritterCoveUI {
     this.world?.stop();
     this.unsubscribeStore?.();
     this.unsubscribeToast?.();
+    if (this.handleDocumentClick) {
+      document.removeEventListener("click", this.handleDocumentClick);
+      this.handleDocumentClick = null;
+    }
     if (this.needsInterval !== null) {
       window.clearInterval(this.needsInterval);
     }

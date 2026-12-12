@@ -17,8 +17,11 @@ import type {
   RoomId,
   SpeciesId,
   ToastMessage,
+  WeatherKind,
+  WeatherState,
   ZineSketch,
 } from "./types";
+import { applyWeatherTheme, randomWeather } from "./weather";
 
 const STORAGE_KEY = "creatures_save_v3";
 const SAVE_VERSION = 3;
@@ -65,8 +68,50 @@ function isValidBrush(value: unknown): value is PaintBrushId {
   return typeof value === "string" && value in PAINT_BRUSHES;
 }
 
+const WEATHER_KINDS: readonly WeatherKind[] = [
+  "rain",
+  "clear",
+  "overcast",
+  "snow",
+  "storm",
+];
+
 function isValidRoom(value: unknown): value is RoomId {
   return typeof value === "string" && value in ROOMS;
+}
+
+function isValidWeatherKind(value: unknown): value is WeatherKind {
+  return (
+    typeof value === "string" &&
+    (WEATHER_KINDS as readonly string[]).includes(value)
+  );
+}
+
+function isValidWeatherSource(
+  value: unknown
+): value is WeatherState["source"] {
+  return value === "random" || value === "manual" || value === "geo";
+}
+
+function hydrateWeather(raw: unknown): WeatherState {
+  if (!raw || typeof raw !== "object") {
+    return { kind: randomWeather(), source: "random" };
+  }
+  const w = raw as Partial<WeatherState>;
+  if (!isValidWeatherKind(w.kind)) {
+    return { kind: randomWeather(), source: "random" };
+  }
+  const result: WeatherState = {
+    kind: w.kind,
+    source: isValidWeatherSource(w.source) ? w.source : "random",
+  };
+  if (typeof w.tempC === "number" && Number.isFinite(w.tempC)) {
+    result.tempC = w.tempC;
+  }
+  if (typeof w.label === "string" && w.label.trim()) {
+    result.label = w.label.trim().slice(0, 32);
+  }
+  return result;
 }
 
 function createDefaultProfile(): PlayerProfile {
@@ -128,6 +173,7 @@ function createDefaultState(): GameState {
     bgmEnabled: true,
     rainEnabled: true,
     currentTrack: 0,
+    weather: { kind: randomWeather(), source: "random" },
     stats: createDefaultStats(),
   };
 }
@@ -234,6 +280,7 @@ export class GameStore {
 
   constructor() {
     this.state = this.loadState();
+    applyWeatherTheme(this.state.weather.kind);
   }
 
   private loadState(): GameState {
@@ -395,6 +442,7 @@ export class GameStore {
         rainEnabled:
           parsed.rainEnabled !== undefined ? Boolean(parsed.rainEnabled) : true,
         currentTrack,
+        weather: hydrateWeather(parsed.weather),
         stats: mergedStats,
       };
     } catch {
@@ -1168,8 +1216,36 @@ export class GameStore {
     return safeIndex;
   }
 
+  setWeather(weather: WeatherState): void {
+    if (!isValidWeatherKind(weather.kind)) return;
+    this.state.weather = {
+      kind: weather.kind,
+      source: isValidWeatherSource(weather.source) ? weather.source : "manual",
+      ...(typeof weather.tempC === "number" && Number.isFinite(weather.tempC)
+        ? { tempC: weather.tempC }
+        : {}),
+      ...(typeof weather.label === "string" && weather.label.trim()
+        ? { label: weather.label.trim().slice(0, 32) }
+        : {}),
+    };
+    applyWeatherTheme(this.state.weather.kind);
+    this.emit();
+  }
+
+  randomizeWeather(): void {
+    const current = this.state.weather.kind;
+    const candidates = WEATHER_KINDS.filter((k) => k !== current);
+    const kind =
+      candidates[Math.floor(Math.random() * candidates.length)] ??
+      randomWeather();
+    this.state.weather = { kind, source: "random" };
+    applyWeatherTheme(kind);
+    this.emit();
+  }
+
   resetSave(): void {
     this.state = createDefaultState();
+    applyWeatherTheme(this.state.weather.kind);
     if (canUseStorage()) {
       try {
         window.localStorage.removeItem(STORAGE_KEY);

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
   <defs>
-    <clipPath id="scrawl-sweater-clip">
-      <path d="M 114 172 C 102 184, 96 210, 96 232 C 96 244, 112 246, 120 238 L 122 252 C 142 258, 182 258, 204 252 L 206 236 C 216 244, 228 240, 226 226 C 224 204, 218 182, 204 172 C 186 164, 134 164, 114 172 Z" />
+    <clipPath id="scrawl-body-clip">
+      <path d="M 122 168 C 110 184, 106 212, 112 236 C 118 250, 136 256, 162 256 C 188 256, 206 250, 212 236 C 218 212, 214 184, 202 168 C 186 162, 138 162, 122 168 Z" />
     </clipPath>
     <clipPath id="scrawl-tail-clip">
       <path d="M 116 226 C 84 228, 52 208, 46 178 C 42 158, 56 140, 74 146 C 68 158, 72 174, 82 184 C 94 196, 112 198, 124 196 Z" />
@@ -45,41 +45,41 @@
     <line x1="195" y1="274" x2="195" y2="269" stroke="#1a1620" stroke-width="3.2" stroke-linecap="round" />
   </g>
 
-  <!-- PEEKING POSSUM PAWS UNDER SLEEVES -->
-  <g id="scrawl-paws">
-    <ellipse cx="106" cy="242" rx="9" ry="7" fill="#ede6d6" stroke="#1a1620" stroke-width="5.5" />
-    <ellipse cx="216" cy="238" rx="9" ry="7" fill="#ede6d6" stroke="#1a1620" stroke-width="5.5" />
+  <!-- NATURAL FLUFFY CHARCOAL-BLACK & NEWSPRINT-CREAM CROW-POSSUM BODY -->
+  <g id="scrawl-body">
+    <path d="M 122 168 C 110 184, 106 212, 112 236 C 118 250, 136 256, 162 256 C 188 256, 206 250, 212 236 C 218 212, 214 184, 202 168 C 186 162, 138 162, 122 168 Z"
+          fill="#2f2b36" />
+    <g clip-path="url(#scrawl-body-clip)">
+      <!-- Fluffy newsprint-cream crow-possum belly & chest fur -->
+      <path d="M 136 172 C 128 192, 128 228, 144 246 C 156 256, 178 256, 190 244 C 204 228, 202 192, 194 172 C 184 178, 174 176, 166 184 C 158 176, 146 178, 136 172 Z"
+            fill="#ede6d6" />
+      <!-- Subtle feather-fur tufts along belly edge -->
+      <path d="M 136 202 L 144 206 L 138 214" fill="none" stroke="#d4cab6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 192 200 L 184 204 L 190 212" fill="none" stroke="#d4cab6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- Soft cel-shading shadow on left flank & under chin -->
+      <path d="M 104 162 L 140 162 C 134 198, 138 234, 158 258 L 104 258 Z" fill="#1a1620" opacity="0.22" />
+      <ellipse cx="164" cy="174" rx="40" ry="11" fill="#1a1620" opacity="0.2" />
+    </g>
+    <!-- Crisp thick ink body outline -->
+    <path d="M 122 168 C 110 184, 106 212, 112 236 C 118 250, 136 256, 162 256 C 188 256, 206 250, 212 236 C 218 212, 214 184, 202 168 C 186 162, 138 162, 122 168 Z"
+          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Scruffy feather-fur chest ruff tuft -->
+    <path d="M 130 174 C 134 184, 144 186, 152 180 C 158 190, 170 190, 176 180 C 184 186, 194 184, 198 174"
+          fill="#ede6d6" stroke="#1a1620" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
   </g>
 
-  <!-- OVERSIZED FADED BURGUNDY & CHARCOAL STRIPED KNIT SWEATER -->
-  <g id="scrawl-sweater">
-    <path d="M 114 172 C 102 184, 96 210, 96 232 C 96 244, 112 246, 120 238 L 122 252 C 142 258, 182 258, 204 252 L 206 236 C 216 244, 228 240, 226 226 C 224 204, 218 182, 204 172 C 186 164, 134 164, 114 172 Z"
-          fill="#7c3242" />
-    <g clip-path="url(#scrawl-sweater-clip)">
-      <!-- Charcoal horizontal stripes -->
-      <rect x="90" y="182" width="144" height="14" fill="#3a3542" />
-      <rect x="90" y="210" width="144" height="14" fill="#3a3542" />
-      <rect x="90" y="238" width="144" height="16" fill="#3a3542" />
-      <!-- Ribbed bottom hem -->
-      <rect x="116" y="246" width="96" height="14" fill="#5e2432" />
-      <!-- Cel-shading shadow on left side and under collar -->
-      <path d="M 92 164 L 132 164 C 126 196, 128 232, 146 258 L 92 258 Z" fill="#1a1620" opacity="0.24" />
-      <ellipse cx="162" cy="176" rx="46" ry="12" fill="#1a1620" opacity="0.22" />
-      <!-- Subtle knit rib vertical stitches on hem -->
-      <line x1="136" y1="248" x2="136" y2="257" stroke="#3d1721" stroke-width="2.5" />
-      <line x1="152" y1="249" x2="152" y2="258" stroke="#3d1721" stroke-width="2.5" />
-      <line x1="168" y1="249" x2="168" y2="258" stroke="#3d1721" stroke-width="2.5" />
-      <line x1="184" y1="248" x2="184" y2="257" stroke="#3d1721" stroke-width="2.5" />
-    </g>
-    <!-- Sweater outline & sleeve crease lines -->
-    <path d="M 114 172 C 102 184, 96 210, 96 232 C 96 244, 112 246, 120 238 L 122 252 C 142 258, 182 258, 204 252 L 206 236 C 216 244, 228 240, 226 226 C 224 204, 218 182, 204 172 C 186 164, 134 164, 114 172 Z"
-          fill="none" stroke="#1a1620" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M 122 204 L 120 238" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
-    <path d="M 202 202 L 206 236" fill="none" stroke="#1a1620" stroke-width="5.5" stroke-linecap="round" />
+  <!-- TUCKED CROW-POSSUM FOREARMS & CREAM PAWS -->
+  <g id="scrawl-paws">
+    <!-- Left arm & paw -->
+    <path d="M 118 194 C 106 206, 108 224, 122 226 C 130 227, 136 220, 134 210"
+          fill="#2f2b36" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse cx="126" cy="222" rx="7.5" ry="6" fill="#ede6d6" stroke="#1a1620" stroke-width="4.5" />
 
-    <!-- Chunky ribbed collar -->
-    <path d="M 124 168 C 140 180, 184 180, 198 168 C 202 176, 198 186, 190 188 C 172 194, 148 194, 132 188 C 122 185, 120 176, 124 168 Z"
-          fill="#632635" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Right arm & paw -->
+    <path d="M 206 194 C 218 206, 216 224, 202 226 C 194 227, 188 220, 190 210"
+          fill="#2f2b36" stroke="#1a1620" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse cx="198" cy="222" rx="7.5" ry="6" fill="#ede6d6" stroke="#1a1620" stroke-width="4.5" />
   </g>
 
   <!-- ROUND POSSUM EARS (behind head) -->
