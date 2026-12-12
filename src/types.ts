@@ -8,9 +8,24 @@ export type SpeciesId =
   | "static"
   | "vesper";
 
-export type RoomId = "plaza" | "cove" | "den" | "arcade";
+export type RoomId =
+  | "den"
+  | "plaza"
+  | "shop"
+  | "thrift"
+  | "cove"
+  | "arcade"
+  | "overlook";
 
-export type ItemCategory = "food" | "hat" | "eyewear" | "neck" | "brush" | "furniture";
+export type ShopId = "vinyl" | "thrift";
+
+export type ItemCategory =
+  | "food"
+  | "hat"
+  | "eyewear"
+  | "neck"
+  | "brush"
+  | "furniture";
 
 export type PaintBrushId =
   | "classic"
@@ -38,9 +53,12 @@ export interface ShopItem {
   id: string;
   name: string;
   category: ItemCategory;
+  shop: ShopId;
   price: number;
-  icon: string; // semantic icon key or short glyph
+  icon: string;
   description: string;
+  /** Optional SVG sprite path for furniture props */
+  sprite?: string;
   /** Food stat effects */
   hunger?: number;
   happiness?: number;
@@ -110,6 +128,8 @@ export interface LocalCharacterDef {
   eyewear: string | null;
   neck: string | null;
   paintBrush: PaintBrushId;
+  /** If set, talking to this NPC also offers to open their shop */
+  shopId?: ShopId;
   lines: string[];
 }
 
@@ -122,13 +142,14 @@ export interface Hotspot {
   icon: string;
   action:
     | { type: "room"; target: RoomId }
-    | { type: "shop" }
+    | { type: "shop"; shopId: ShopId }
     | { type: "minigame"; game: MinigameId }
     | { type: "jelly" }
     | { type: "dig" }
     | { type: "nap" }
     | { type: "decorate" }
-    | { type: "sketch" };
+    | { type: "sketch" }
+    | { type: "wish" };
 }
 
 export interface RoomDef {

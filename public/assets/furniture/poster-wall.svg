@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 125" width="180" height="125">
+  <defs>
+    <linearGradient id="vinyl-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#443e50"/>
+      <stop offset="45%" stop-color="#2b2733"/>
+      <stop offset="100%" stop-color="#1d1822"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. Left-Back Indie Gig Poster (Muted Burgundy, tilted -5 deg) -->
+  <g transform="translate(36 58) rotate(-5)">
+    <!-- Wall drop shadow -->
+    <rect x="-24" y="-42" width="54" height="74" rx="2" fill="rgba(20,14,26,0.28)" transform="translate(4 4)"/>
+    <!-- Poster paper -->
+    <rect x="-24" y="-42" width="54" height="74" rx="2" fill="#8e3347" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- Inner cream frame -->
+    <rect x="-18" y="-36" width="42" height="62" rx="1" fill="none" stroke="#efe6d5" stroke-width="1.8" opacity="0.85"/>
+    <!-- Hand-inked crescent moon & starburst motif -->
+    <path d="M 2 -25 C -8 -25, -13 -15, -8 -6 C -4 1, 6 2, 11 -3 C 4 -3, 0 -8, 0 -14 C 0 -19, 3 -23, 8 -24 C 6 -25, 4 -25, 2 -25 Z" fill="#efe6d5" stroke="#1d1822" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 12 -22 L 13.5 -18 L 17.5 -16.5 L 13.5 -15 L 12 -11 L 10.5 -15 L 6.5 -16.5 L 10.5 -18 Z" fill="#c79443"/>
+    <!-- Indie gig title bars -->
+    <line x1="-13" y1="8" x2="18" y2="8" stroke="#efe6d5" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="-10" y1="15" x2="15" y2="15" stroke="#c79443" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="-12" y1="21" x2="8" y2="21" stroke="#efe6d5" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+  </g>
+
+  <!-- 2. Bottom-Left Small Ochre Zine Flyer (tilted -2 deg) -->
+  <g transform="translate(55 92) rotate(-2)">
+    <rect x="-24" y="-18" width="46" height="36" rx="1.5" fill="rgba(20,14,26,0.28)" transform="translate(3 4)"/>
+    <rect x="-24" y="-18" width="46" height="36" rx="1.5" fill="#c79443" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+    <!-- Cassette doodle -->
+    <rect x="-15" y="-11" width="28" height="17" rx="2" fill="#efe6d5" stroke="#1d1822" stroke-width="2"/>
+    <circle cx="-7" cy="-2.5" r="3" fill="#2b2733"/>
+    <circle cx="5" cy="-2.5" r="3" fill="#2b2733"/>
+    <line x1="-4" y1="-2.5" x2="2" y2="-2.5" stroke="#8e3347" stroke-width="1.6"/>
+    <line x1="-14" y1="12" x2="12" y2="12" stroke="#1d1822" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- 3. Center-Top 12" Vinyl Sleeve + Peeking Record (tilted +3 deg) -->
+  <g transform="translate(94 46) rotate(3)">
+    <!-- Peeking Vinyl Disc -->
+    <circle cx="24" cy="0" r="24" fill="rgba(20,14,26,0.28)" transform="translate(3 4)"/>
+    <circle cx="24" cy="0" r="24" fill="url(#vinyl-sheen)" stroke="#1d1822" stroke-width="3.6"/>
+    <circle cx="24" cy="0" r="18" fill="none" stroke="#534c61" stroke-width="1.1" opacity="0.65"/>
+    <circle cx="24" cy="0" r="13" fill="none" stroke="#534c61" stroke-width="1.1" opacity="0.5"/>
+    <circle cx="24" cy="0" r="7.5" fill="#8e3347" stroke="#1d1822" stroke-width="1.8"/>
+    <circle cx="24" cy="0" r="2" fill="#efe6d5"/>
+
+    <!-- Sleeve wall shadow -->
+    <rect x="-27" y="-27" width="54" height="54" rx="2" fill="rgba(20,14,26,0.28)" transform="translate(3 4)"/>
+    <!-- Sleeve body (dusty teal) -->
+    <rect x="-27" y="-27" width="54" height="54" rx="2" fill="#407a85" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- Indie album art: ochre sun + stylized mountains/waves -->
+    <circle cx="6" cy="-9" r="10" fill="#c79443" stroke="#1d1822" stroke-width="2"/>
+    <path d="M -25 10 L -10 -4 L 4 9 L 15 0 L 25 11 L 25 25 L -25 25 Z" fill="#2b2733" stroke="#1d1822" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M -25 16 Q -10 11, 2 17 T 25 16 L 25 25 L -25 25 Z" fill="#5c8260"/>
+    <!-- Subtle sleeve spine crease -->
+    <line x1="-22" y1="-25" x2="-22" y2="25" stroke="#28525b" stroke-width="1.8" opacity="0.65"/>
+  </g>
+
+  <!-- 4. Right Indie Gig Poster (Aged Cream & Sage, tilted +6 deg) -->
+  <g transform="translate(145 64) rotate(6)">
+    <rect x="-22" y="-38" width="46" height="68" rx="2" fill="rgba(20,14,26,0.28)" transform="translate(3 4)"/>
+    <rect x="-22" y="-38" width="46" height="68" rx="2" fill="#efe6d5" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- Sage header block -->
+    <rect x="-17" y="-33" width="36" height="11" rx="1" fill="#5c8260" stroke="#1d1822" stroke-width="1.8"/>
+    <line x1="-12" y1="-27.5" x2="14" y2="-27.5" stroke="#efe6d5" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Botanical leaf & indie lines -->
+    <path d="M 1 11 C 1 -4, -10 -12, -11 -16 C -2 -16, 4 -10, 4 -2 C 7 -10, 13 -15, 16 -14 C 15 -6, 8 1, 2 11 Z" fill="#5c8260" stroke="#1d1822" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="-14" y1="17" x2="16" y2="17" stroke="#2b2733" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="-10" y1="23" x2="12" y2="23" stroke="#8e3347" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- 5. Front-Right Overlapping Polaroid Photo (tilted -7 deg) -->
+  <g transform="translate(114 91) rotate(-7)">
+    <rect x="-20" y="-23" width="40" height="46" rx="1.8" fill="rgba(20,14,26,0.3)" transform="translate(3 4)"/>
+    <rect x="-20" y="-23" width="40" height="46" rx="1.8" fill="#efe6d5" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+    <!-- Polaroid photo window -->
+    <rect x="-15" y="-18" width="30" height="27" fill="#407a85" stroke="#1d1822" stroke-width="2.2"/>
+    <!-- Cozy dusk hillside & glowing moon inside Polaroid -->
+    <circle cx="7" cy="-10" r="4" fill="#f0d38c"/>
+    <path d="M -14 9 Q -4 -2, 6 4 T 15 2 L 15 9 Z" fill="#5c8260"/>
+    <path d="M -14 9 Q 0 3, 15 7 L 15 9 Z" fill="#2b2733" opacity="0.65"/>
+    <!-- Hand-scribbled caption on bottom Polaroid border -->
+    <path d="M -11 16 Q -4 14.5, 2 16.5 T 11 15.5" fill="none" stroke="#2b2733" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+  </g>
+
+  <!-- 6. Translucent Cream Masking-Tape Strips -->
+  <!-- Top-left corner of burgundy poster -->
+  <g transform="translate(15 19) rotate(-32)">
+    <path d="M -11 -4 L 11 -4 L 10 0 L 12 4 L -10 4 L -12 0 Z" fill="rgba(239,230,213,0.82)" stroke="#1d1822" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+  <!-- Top center of vinyl sleeve -->
+  <g transform="translate(95 18) rotate(5)">
+    <path d="M -12 -4 L 12 -4 L 11 0 L 13 4 L -11 4 L -13 0 Z" fill="rgba(239,230,213,0.82)" stroke="#1d1822" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+  <!-- Top-right corner of cream poster -->
+  <g transform="translate(166 32) rotate(36)">
+    <path d="M -10 -4 L 10 -4 L 9 0 L 11 4 L -9 4 L -11 0 Z" fill="rgba(239,230,213,0.82)" stroke="#1d1822" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+  <!-- Top of Polaroid -->
+  <g transform="translate(111 67) rotate(-14)">
+    <path d="M -10 -3.5 L 10 -3.5 L 9.5 0 L 10.5 3.5 L -9.5 3.5 L -10.5 0 Z" fill="rgba(239,230,213,0.85)" stroke="#1d1822" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <!-- Bottom-left tape on ochre flyer -->
+  <g transform="translate(33 107) rotate(28)">
+    <path d="M -9 -3.5 L 9 -3.5 L 8.5 0 L 9.5 3.5 L -8.5 3.5 L -9.5 0 Z" fill="rgba(239,230,213,0.8)" stroke="#1d1822" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+</svg>

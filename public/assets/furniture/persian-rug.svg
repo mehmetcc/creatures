@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120">
+  <defs>
+    <linearGradient id="rugField" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9e3c52" />
+      <stop offset="55%" stop-color="#8e3347" />
+      <stop offset="100%" stop-color="#702436" />
+    </linearGradient>
+    <linearGradient id="rugSheen" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#efe6d5" stop-opacity="0.16" />
+      <stop offset="50%" stop-color="#efe6d5" stop-opacity="0.03" />
+      <stop offset="100%" stop-color="#1d1822" stop-opacity="0.16" />
+    </linearGradient>
+    <clipPath id="rugClip">
+      <path d="M 46 28 Q 120 25 194 28 L 218 90 Q 120 96 22 90 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Soft wood-floor contact shadow -->
+  <ellipse cx="120" cy="70" rx="108" ry="38" fill="rgba(20,14,26,0.28)" />
+  <path d="M 44 33 Q 120 30 196 33 L 222 94 Q 120 101 18 94 Z" fill="rgba(20,14,26,0.24)" />
+
+  <!-- Left cream tassel fringes -->
+  <g stroke="#1d1822" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 45 31 L 31 32" stroke="#efe6d5" stroke-width="4.2" />
+    <path d="M 45 31 L 31 32" stroke="#1d1822" stroke-width="1.6" />
+    <path d="M 42 40 L 27 42" stroke="#efe6d5" stroke-width="4.2" />
+    <path d="M 42 40 L 27 42" stroke="#1d1822" stroke-width="1.6" />
+    <path d="M 38 49 L 23 51" stroke="#efe6d5" stroke-width="4.2" />
+    <path d="M 38 49 L 23 51" stroke="#1d1822" stroke-width="1.6" />
+    <path d="M 35 58 L 19 61" stroke="#efe6d5" stroke-width="4.4" />
+    <path d="M 35 58 L 19 61" stroke="#1d1822" stroke-width="1.6" />
+    <path d="M 31 67 L 15 70" stroke="#efe6d5" stroke-width="4.4" />
+    <path d="M 31 67 L 15 70" stroke="#1d1822" stroke-width="1.6" />
+    <path d="M 27 77 L 11 80" stroke="#efe6d5" stroke-width="4.5" />
+    <path d="M 27 77 L 11 80" stroke="#1d1822" stroke-width="1.6" />
+    <path d="M 24 86 L 8 90" stroke="#efe6d5" stroke-width="4.5" />
+    <path d="M 24 86 L 8 90" stroke="#1d1822" stroke-width="1.6" />
+  </g>
+  <!-- Left tassel outer ink framing -->
+  <g fill="#efe6d5" stroke="#1d1822" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 45 29 L 30 30 Q 28 32 30 34 L 44 34 Z" />
+    <path d="M 42 38 L 26 40 Q 24 42 26 44 L 40 43 Z" />
+    <path d="M 38 47 L 22 49 Q 20 51 22 53 L 36 52 Z" />
+    <path d="M 35 56 L 18 59 Q 16 61 18 63 L 33 61 Z" />
+    <path d="M 31 65 L 14 68 Q 12 70 14 73 L 29 70 Z" />
+    <path d="M 27 75 L 10 78 Q 8 80 10 83 L 25 80 Z" />
+    <path d="M 24 84 L 7 88 Q 5 90 8 92 L 23 89 Z" />
+  </g>
+
+  <!-- Right cream tassel fringes -->
+  <g fill="#efe6d5" stroke="#1d1822" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 195 29 L 210 30 Q 212 32 210 34 L 196 34 Z" />
+    <path d="M 198 38 L 214 40 Q 216 42 214 44 L 200 43 Z" />
+    <path d="M 202 47 L 218 49 Q 220 51 218 53 L 204 52 Z" />
+    <path d="M 205 56 L 222 59 Q 224 61 222 63 L 207 61 Z" />
+    <path d="M 209 65 L 226 68 Q 228 70 226 73 L 211 70 Z" />
+    <path d="M 213 75 L 230 78 Q 232 80 230 83 L 215 80 Z" />
+    <path d="M 216 84 L 233 88 Q 235 90 232 92 L 217 89 Z" />
+  </g>
+
+  <!-- Rug base silhouette -->
+  <path d="M 46 28 Q 120 25 194 28 L 218 90 Q 120 96 22 90 Z" fill="url(#rugField)" />
+
+  <!-- Clipped interior woven patterns -->
+  <g clip-path="url(#rugClip)">
+    <!-- Outer muted-ochre border band -->
+    <path d="M 52 33 Q 120 30 188 33 L 209 85 Q 120 90 31 85 Z"
+          fill="none" stroke="#c79443" stroke-width="7.5" stroke-linejoin="round" />
+    <path d="M 52 33 Q 120 30 188 33 L 209 85 Q 120 90 31 85 Z"
+          fill="none" stroke="#1d1822" stroke-width="1.6" stroke-linejoin="round" opacity="0.55" />
+
+    <!-- Dusty teal accent border line -->
+    <path d="M 58 38 Q 120 36 182 38 L 200 80 Q 120 84 40 80 Z"
+          fill="none" stroke="#407a85" stroke-width="3.2" stroke-linejoin="round" />
+
+    <!-- Cream hairline frame -->
+    <path d="M 62 41 Q 120 39 178 41 L 194 77 Q 120 81 46 77 Z"
+          fill="none" stroke="#efe6d5" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85" />
+
+    <!-- Woven border diamond ticks (top & bottom) -->
+    <g fill="#efe6d5" opacity="0.85">
+      <polygon points="75,32 79,30 83,32 79,34" />
+      <polygon points="96,31 100,29 104,31 100,33" />
+      <polygon points="116,31 120,29 124,31 120,33" />
+      <polygon points="136,31 140,29 144,31 140,33" />
+      <polygon points="157,32 161,30 165,32 161,34" />
+
+      <polygon points="60,86 65,83.5 70,86 65,88.5" />
+      <polygon points="88,87 93,84.5 98,87 93,89.5" />
+      <polygon points="115,87.5 120,85 125,87.5 120,90" />
+      <polygon points="142,87 147,84.5 152,87 147,89.5" />
+      <polygon points="170,86 175,83.5 180,86 175,88.5" />
+    </g>
+
+    <!-- Corner stepped ochre motifs -->
+    <g fill="#c79443" stroke="#1d1822" stroke-width="1.2" opacity="0.9">
+      <polygon points="62,43 76,43 68,51 58,50" />
+      <polygon points="178,43 164,43 172,51 182,50" />
+      <polygon points="48,75 65,75 59,66 49,67" />
+      <polygon points="192,75 175,75 181,66 191,67" />
+    </g>
+
+    <!-- Flanking small teal diamonds -->
+    <g fill="#407a85" stroke="#efe6d5" stroke-width="1.2">
+      <polygon points="77,58 88,52 98,58 88,64" />
+      <polygon points="163,58 152,52 142,58 152,64" />
+    </g>
+    <g fill="#c79443">
+      <circle cx="88" cy="58" r="2.2" />
+      <circle cx="152" cy="58" r="2.2" />
+    </g>
+
+    <!-- Central diamond medallion -->
+    <polygon points="120,42 156,58 120,76 84,58" fill="#c79443" stroke="#1d1822" stroke-width="2" stroke-linejoin="round" />
+    <polygon points="120,46 148,58 120,72 92,58" fill="#407a85" stroke="#efe6d5" stroke-width="1.6" stroke-linejoin="round" />
+    <polygon points="120,51 137,58 120,66 103,58" fill="#8e3347" stroke="#c79443" stroke-width="1.6" stroke-linejoin="round" />
+    <polygon points="120,54.5 128,58 120,62 112,58" fill="#efe6d5" />
+
+    <!-- Subtle horizontal woven texture lines -->
+    <g stroke="#1d1822" stroke-width="0.9" opacity="0.12">
+      <line x1="40" y1="45" x2="200" y2="45" />
+      <line x1="35" y1="53" x2="205" y2="53" />
+      <line x1="30" y1="62" x2="210" y2="62" />
+      <line x1="25" y1="71" x2="215" y2="71" />
+      <line x1="22" y1="80" x2="218" y2="80" />
+    </g>
+
+    <!-- Soft cel-shaded light & depth overlay -->
+    <path d="M 46 28 Q 120 25 194 28 L 218 90 Q 120 96 22 90 Z" fill="url(#rugSheen)" />
+    <!-- Subtle bottom-front thickness lip -->
+    <path d="M 22 87 Q 120 93 218 87 L 218 92 Q 120 98 22 92 Z" fill="#521725" opacity="0.65" />
+  </g>
+
+  <!-- Thick hand-inked outer outline -->
+  <path d="M 46 28 Q 120 25 194 28 L 218 90 Q 120 96 22 90 Z"
+        fill="none" stroke="#1d1822" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

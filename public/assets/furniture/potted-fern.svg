@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 145" width="120" height="145">
+  <defs>
+    <linearGradient id="fern-pot-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ce7b5b"/>
+      <stop offset="38%" stop-color="#b56042"/>
+      <stop offset="82%" stop-color="#964930"/>
+      <stop offset="100%" stop-color="#7c3a25"/>
+    </linearGradient>
+    <linearGradient id="fern-rim-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d88969"/>
+      <stop offset="50%" stop-color="#be694a"/>
+      <stop offset="100%" stop-color="#8b422c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground Contact Shadow -->
+  <ellipse cx="60" cy="134" rx="38" ry="7.5" fill="rgba(20,14,26,0.28)"/>
+
+  <!-- Tiny Wooden Plant Stand (Back Legs) -->
+  <g id="plant-stand-back">
+    <path d="M 41 101 L 47 101 L 45 128 C 45 130, 40 130, 40 128 Z" fill="#5a3a25" stroke="#1d1822" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M 73 101 L 79 101 L 80 128 C 80 130, 75 130, 75 128 Z" fill="#5a3a25" stroke="#1d1822" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Back Fern Fronds (Darker Sage for depth) -->
+  <g id="fern-back-fronds">
+    <!-- Tall back-left frond -->
+    <path d="M 55 72 C 42 56, 26 42, 16 26 C 24 27, 30 31, 33 35 C 31 28, 35 24, 41 29 C 40 21, 46 21, 50 28 C 52 24, 57 32, 57 44 C 58 55, 58 65, 55 72 Z" fill="#3f5f43" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+    <!-- Tall back-right frond -->
+    <path d="M 65 72 C 77 54, 92 40, 102 25 C 94 26, 88 30, 85 34 C 87 27, 82 23, 77 29 C 77 21, 71 21, 68 29 C 65 25, 62 34, 62 46 C 62 56, 63 66, 65 72 Z" fill="#3f5f43" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+    <!-- Center-tall arching frond -->
+    <path d="M 60 69 C 56 49, 53 31, 58 12 C 63 18, 65 25, 64 31 C 69 27, 72 33, 67 41 C 72 40, 73 48, 67 54 C 66 61, 63 66, 60 69 Z" fill="#4b6f4f" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Weathered Terracotta Pot -->
+  <g id="terracotta-pot">
+    <!-- Pot Body -->
+    <path d="M 33 78 L 87 78 L 80 119 C 78 123, 42 123, 40 119 Z" fill="url(#fern-pot-grad)" stroke="#1d1822" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Weathered patina / aged cream scuff marks -->
+    <path d="M 41 96 C 45 94, 51 96, 53 100 C 49 103, 43 102, 41 96 Z" fill="#efe6d5" opacity="0.28"/>
+    <path d="M 66 106 C 71 103, 76 105, 76 110 C 72 113, 66 111, 66 106 Z" fill="#efe6d5" opacity="0.22"/>
+    <!-- Tiny storybook hairline crack -->
+    <path d="M 73 83 L 71 89 L 74 93" fill="none" stroke="#1d1822" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+
+    <!-- Soil Ellipse inside Rim -->
+    <ellipse cx="60" cy="70" rx="28" ry="7.5" fill="#3b2920" stroke="#1d1822" stroke-width="3.5"/>
+
+    <!-- Thick Rolled Terracotta Rim -->
+    <path d="M 29 70 C 29 66, 91 66, 91 70 L 89 80 C 89 84.5, 31 84.5, 31 80 Z" fill="url(#fern-rim-grad)" stroke="#1d1822" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Rim highlight -->
+    <path d="M 35 74 C 45 76.5, 65 76.5, 78 74.5" fill="none" stroke="#e49e80" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- Tiny Wooden Plant Stand (Front Cradle & Front Legs) -->
+  <g id="plant-stand-front">
+    <!-- Horizontal cradle bar -->
+    <rect x="33" y="109" width="54" height="8" rx="2.5" fill="#7d5438" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+    <line x1="38" y1="112" x2="81" y2="112" stroke="#a3734f" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Front-left walnut leg -->
+    <path d="M 33 103 L 41 103 L 39 134 C 39 136, 33 136, 32 134 Z" fill="#7d5438" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- Front-right walnut leg -->
+    <path d="M 79 103 L 87 103 L 88 134 C 87 136, 81 136, 81 134 Z" fill="#6b462e" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Lush Foreground Muted-Sage Fern Fronds -->
+  <g id="fern-front-fronds">
+    <!-- Sweeping Left Frond -->
+    <path d="M 55 71 C 41 64, 21 60, 8 52 C 15 47, 23 48, 28 51 C 23 43, 30 39, 38 45 C 36 37, 44 37, 49 46 C 53 53, 56 62, 55 71 Z" fill="#5c8260" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+    <path d="M 53 69 C 39 60, 26 55, 13 52" fill="none" stroke="#37543b" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Sweeping Right Frond -->
+    <path d="M 65 71 C 80 63, 98 59, 111 49 C 103 45, 96 47, 91 50 C 95 42, 88 38, 81 45 C 83 37, 75 37, 70 46 C 67 53, 64 62, 65 71 Z" fill="#5c8260" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+    <path d="M 67 69 C 80 60, 93 55, 105 50" fill="none" stroke="#37543b" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Bright Sage Inner Arching Fronds -->
+    <path d="M 58 72 C 48 56, 36 45, 31 32 C 39 34, 44 38, 46 43 C 47 36, 53 36, 56 45 C 58 53, 60 63, 58 72 Z" fill="#78a07a" stroke="#1d1822" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M 62 72 C 72 56, 83 45, 88 32 C 80 34, 75 38, 73 43 C 72 36, 66 36, 63 45 C 61 53, 60 63, 62 72 Z" fill="#78a07a" stroke="#1d1822" stroke-width="3.4" stroke-linejoin="round"/>
+
+    <!-- Center cozy sprout tuft -->
+    <path d="M 54 71 C 54 58, 60 49, 64 44 C 68 51, 68 62, 65 71 Z" fill="#8bb28a" stroke="#1d1822" stroke-width="3.2" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Trailing Ivy Vines cascading over Pot Rim -->
+  <g id="trailing-ivy">
+    <!-- Left vine stem -->
+    <path d="M 42 72 C 36 82, 33 93, 37 104" fill="none" stroke="#1d1822" stroke-width="3" stroke-linecap="round"/>
+    <!-- Left ivy leaves -->
+    <path d="M 38 77 C 29 75, 24 81, 29 87 C 34 88, 39 83, 38 77 Z" fill="#78a07a" stroke="#1d1822" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 35 90 C 26 91, 24 99, 31 102 C 36 101, 38 95, 35 90 Z" fill="#5c8260" stroke="#1d1822" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 39 101 C 34 106, 36 113, 42 112 C 45 109, 44 103, 39 101 Z" fill="#78a07a" stroke="#1d1822" stroke-width="2.8" stroke-linejoin="round"/>
+
+    <!-- Center-right trailing ivy vine -->
+    <path d="M 68 72 C 74 82, 76 92, 71 103" fill="none" stroke="#1d1822" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 67 78 C 75 76, 81 82, 75 88 C 70 89, 66 84, 67 78 Z" fill="#78a07a" stroke="#1d1822" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 73 91 C 81 92, 83 99, 76 103 C 71 102, 70 96, 73 91 Z" fill="#5c8260" stroke="#1d1822" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Small front center leaf draping over rim -->
+    <path d="M 55 74 C 50 80, 53 89, 60 88 C 65 86, 65 78, 59 74 Z" fill="#8bb28a" stroke="#1d1822" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+</svg>

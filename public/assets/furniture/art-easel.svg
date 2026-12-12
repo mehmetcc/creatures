@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 165" width="130" height="165">
+  <defs>
+    <linearGradient id="easelWood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8c6040" />
+      <stop offset="60%" stop-color="#7d5438" />
+      <stop offset="100%" stop-color="#5a3b26" />
+    </linearGradient>
+    <linearGradient id="canvasPaper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5ede0" />
+      <stop offset="75%" stop-color="#efe6d5" />
+      <stop offset="100%" stop-color="#dcd0bc" />
+    </linearGradient>
+  </defs>
+
+  <!-- Ground contact shadow -->
+  <ellipse cx="66" cy="148" rx="44" ry="10" fill="rgba(20,14,26,0.28)" />
+
+  <!-- Rear easel support leg -->
+  <path d="M 67 24 L 106 142 L 99 144 L 62 28 Z" fill="#5a3b26" stroke="#1d1822" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Lower rear horizontal brace -->
+  <path d="M 38 118 L 89 116 L 89 124 L 37 126 Z" fill="#5a3b26" stroke="#1d1822" stroke-width="3.4" stroke-linejoin="round" />
+
+  <!-- Front A-frame wooden legs -->
+  <g stroke="#1d1822" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left front leg -->
+    <path d="M 59 16 L 67 16 L 34 150 L 26 148 Z" fill="url(#easelWood)" />
+    <!-- Right front leg -->
+    <path d="M 60 16 L 68 16 L 94 152 L 86 153 Z" fill="url(#easelWood)" />
+    <!-- Top wooden apex block & brass peg -->
+    <rect x="57" y="13" width="13" height="14" rx="3" fill="#7d5438" />
+    <circle cx="63.5" cy="20" r="2.3" fill="#c79443" stroke-width="1.8" />
+  </g>
+
+  <!-- Cream sketchbook canvas -->
+  <g stroke="#1d1822" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Canvas side thickness -->
+    <polygon points="94,35 100,38 97,104 91,102" fill="#c7b8a1" stroke-width="3.4" />
+    <!-- Main canvas surface -->
+    <polygon points="31,34 94,35 91,102 28,101" fill="url(#canvasPaper)" stroke-width="3.8" />
+
+    <!-- Top wooden clamp holding canvas -->
+    <rect x="56" y="29" width="14" height="9" rx="2.5" fill="#7d5438" stroke-width="3.2" />
+
+    <!-- Charcoal crescent-moon & star doodle -->
+    <g fill="none" stroke="#2b2733" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Crescent moon -->
+      <path d="M 61 52 A 15 15 0 1 0 68 79 A 11.5 11.5 0 1 1 61 52 Z"
+            fill="#2b2733" fill-opacity="0.14" stroke-width="2.6" />
+      <!-- Sketchy inner shading hatches inside moon -->
+      <path d="M 48 63 L 52 61 M 49 69 L 54 67 M 52 74 L 58 72" stroke-width="1.5" opacity="0.65" />
+
+      <!-- 4-point twinkling star (upper right) -->
+      <path d="M 75 50 L 76.8 55 L 82 56.5 L 76.8 58.2 L 75 63 L 73.2 58.2 L 68 56.5 L 73.2 55 Z"
+            fill="#2b2733" fill-opacity="0.18" stroke-width="2" />
+      <!-- Smaller stars & dots -->
+      <path d="M 79 72 L 80 75 L 83 76 L 80 77 L 79 80 L 78 77 L 75 76 L 78 75 Z" stroke-width="1.6" />
+      <circle cx="43" cy="50" r="1.4" fill="#2b2733" stroke="none" />
+      <circle cx="71" cy="45" r="1.2" fill="#2b2733" stroke="none" />
+      <circle cx="44" cy="83" r="1.3" fill="#2b2733" stroke="none" />
+      <!-- Soft charcoal cloud swirl under moon -->
+      <path d="M 38 86 Q 46 81 55 85 Q 64 81 74 86 Q 80 84 84 87" stroke-width="2" opacity="0.55" />
+    </g>
+  </g>
+
+  <!-- Protruding wooden paint ledge -->
+  <g stroke="#1d1822" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="20,99 102,101 100,111 18,109" fill="#7d5438" stroke-width="3.6" />
+    <!-- Top bevel highlight on ledge -->
+    <path d="M 22 102 L 99 104" stroke="#9e6d4a" stroke-width="2" />
+    <!-- Paint smudges on ledge -->
+    <ellipse cx="33" cy="105" rx="4.5" ry="2.2" fill="#8e3347" stroke="none" />
+    <ellipse cx="44" cy="106" rx="4" ry="2" fill="#407a85" stroke="none" />
+    <ellipse cx="55" cy="105.5" rx="4.2" ry="2.1" fill="#c79443" stroke="none" />
+    <ellipse cx="65" cy="106.5" rx="3.2" ry="1.6" fill="#efe6d5" stroke="none" />
+  </g>
+
+  <!-- Tiny jar of pencils resting on the right side of the ledge -->
+  <g stroke="#1d1822" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Pencils & brush sticking out -->
+    <path d="M 82 88 L 76 70" stroke="#c79443" stroke-width="3.6" />
+    <path d="M 82 88 L 76 70" stroke="#1d1822" stroke-width="1.3" />
+    <path d="M 86 87 L 87 67" stroke="#8e3347" stroke-width="3.8" />
+    <path d="M 86 87 L 87 67" stroke="#1d1822" stroke-width="1.3" />
+    <path d="M 90 88 L 97 72" stroke="#407a85" stroke-width="3.6" />
+    <path d="M 90 88 L 97 72" stroke="#1d1822" stroke-width="1.3" />
+    <!-- Brush tip -->
+    <path d="M 87 67 Q 85 62 88 60 Q 90 63 88 67 Z" fill="#efe6d5" stroke-width="1.8" />
+
+    <!-- Ceramic/glass jar -->
+    <path d="M 78 85 L 94 85 L 92 103 Q 86 105 80 103 Z" fill="#d9e2e2" stroke-width="3.2" />
+    <ellipse cx="86" cy="85" rx="8" ry="2.5" fill="#bfd0d1" stroke-width="2.6" />
+    <!-- Subtle ceramic highlight -->
+    <path d="M 82 89 L 83 100" stroke="#ffffff" stroke-width="2" opacity="0.7" />
+  </g>
+</svg>

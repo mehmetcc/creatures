@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 125" width="130" height="125">
+  <defs>
+    <radialGradient id="pilotRed" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6b81" stop-opacity="1" />
+      <stop offset="50%" stop-color="#d92645" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#d92645" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="tweedFront" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#cfa04f" />
+      <stop offset="100%" stop-color="#b58336" />
+    </linearGradient>
+    <linearGradient id="tweedTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#deb56a" />
+      <stop offset="100%" stop-color="#c79443" />
+    </linearGradient>
+    <clipPath id="grilleClip">
+      <polygon points="27,48 80,56 80,99 27,90" />
+    </clipPath>
+  </defs>
+
+  <!-- Ground contact shadow -->
+  <ellipse cx="66" cy="107" rx="54" ry="13" fill="rgba(20,14,26,0.28)" />
+
+  <!-- Coiled black guitar cable on the floor -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 101 102 C 118 99, 124 109, 111 114 C 98 119, 85 114, 96 106 C 107 98, 121 106, 114 114"
+          stroke="#1d1822" stroke-width="5.6" />
+    <path d="M 101 102 C 118 99, 124 109, 111 114 C 98 119, 85 114, 96 106 C 107 98, 121 106, 114 114"
+          stroke="#3b3647" stroke-width="2" />
+    <!-- Cable rising up to the top input jack -->
+    <path d="M 101 102 C 116 96, 120 75, 113 54 C 109 42, 102 36, 97 34"
+          stroke="#1d1822" stroke-width="5" />
+    <path d="M 101 102 C 116 96, 120 75, 113 54 C 109 42, 102 36, 97 34"
+          stroke="#3b3647" stroke-width="1.8" />
+  </g>
+
+  <!-- Rubber amp feet -->
+  <g fill="#2b2733" stroke="#1d1822" stroke-width="3">
+    <ellipse cx="29" cy="100" rx="5" ry="3" />
+    <ellipse cx="79" cy="109" rx="5.5" ry="3.2" />
+    <ellipse cx="105" cy="96" rx="5" ry="2.8" />
+  </g>
+
+  <!-- Chunky tweed amplifier cabinet (3/4 perspective) -->
+  <g stroke="#1d1822" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Shaded right tweed side -->
+    <polygon points="86,44 112,34 112,92 86,107" fill="#9c6f2a" stroke-width="3.8" />
+    <!-- Front tweed face -->
+    <polygon points="20,35 86,44 86,107 20,96" fill="url(#tweedFront)" stroke-width="3.8" />
+    <!-- Top tweed deck -->
+    <polygon points="20,35 50,25 112,34 86,44" fill="url(#tweedTop)" stroke-width="3.8" />
+
+    <!-- Subtle tweed woven diagonal hatch texture on side -->
+    <g stroke="#7a531d" stroke-width="1.3" opacity="0.45">
+      <line x1="90" y1="54" x2="108" y2="46" />
+      <line x1="90" y1="68" x2="108" y2="60" />
+      <line x1="90" y1="82" x2="108" y2="74" />
+      <line x1="90" y1="96" x2="108" y2="88" />
+    </g>
+
+    <!-- Recessed dark charcoal speaker grille with cream piping -->
+    <polygon points="26,47 81,55 81,100 26,91" fill="#efe6d5" stroke-width="2.6" />
+    <polygon points="27,48 80,56 80,99 27,90" fill="#2b2733" stroke-width="2.8" />
+
+    <!-- Speaker cone silhouette & woven grille mesh -->
+    <g clip-path="url(#grilleClip)">
+      <ellipse cx="53.5" cy="74" rx="18" ry="17" fill="#1e1a26" />
+      <ellipse cx="53.5" cy="74" rx="7" ry="6.5" fill="#272330" />
+      <!-- Woven grille cross-mesh -->
+      <g stroke="#443e52" stroke-width="1.2" opacity="0.65">
+        <line x1="25" y1="55" x2="82" y2="63" />
+        <line x1="25" y1="63" x2="82" y2="71" />
+        <line x1="25" y1="71" x2="82" y2="79" />
+        <line x1="25" y1="79" x2="82" y2="87" />
+        <line x1="25" y1="87" x2="82" y2="95" />
+        <line x1="35" y1="47" x2="35" y2="96" />
+        <line x1="47" y1="49" x2="47" y2="98" />
+        <line x1="59" y1="51" x2="59" y2="100" />
+        <line x1="71" y1="53" x2="71" y2="102" />
+      </g>
+    </g>
+    <!-- Re-stroke grille frame cleanly -->
+    <polygon points="27,48 80,56 80,99 27,90" fill="none" stroke="#1d1822" stroke-width="3" />
+
+    <!-- Vintage cream/brass brand badge on grille -->
+    <polygon points="44,53 63,56 63,62 44,59" fill="#efe6d5" stroke="#1d1822" stroke-width="2" />
+    <line x1="48" y1="57" x2="59" y2="58.8" stroke="#8e3347" stroke-width="2" />
+
+    <!-- Top recessed charcoal control panel -->
+    <polygon points="31,34 52,27 101,34 81,41" fill="#2b2733" stroke-width="2.8" />
+
+    <!-- Silver control knobs on top panel -->
+    <g fill="#d8d4ce" stroke="#1d1822" stroke-width="2">
+      <ellipse cx="45" cy="34.5" rx="3.4" ry="2.2" />
+      <ellipse cx="56" cy="36" rx="3.4" ry="2.2" />
+      <ellipse cx="67" cy="37.5" rx="3.4" ry="2.2" />
+      <ellipse cx="78" cy="39" rx="3.4" ry="2.2" />
+    </g>
+    <!-- Chrome 1/4" guitar plug inserted into top jack -->
+    <rect x="92" y="31" width="6" height="4" rx="1.2" fill="#d8d4ce" stroke="#1d1822" stroke-width="2" />
+
+    <!-- Leather carry handle on top -->
+    <path d="M 48 29 Q 68 18 88 29" fill="none" stroke="#1d1822" stroke-width="7.4" />
+    <path d="M 48 29 Q 68 18 88 29" fill="none" stroke="#5a3b26" stroke-width="3.6" />
+    <circle cx="48" cy="29" r="2.6" fill="#c79443" stroke-width="1.8" />
+    <circle cx="88" cy="29" r="2.6" fill="#c79443" stroke-width="1.8" />
+
+    <!-- Brass corner brackets -->
+    <g fill="#d8a94e" stroke="#1d1822" stroke-width="2.4">
+      <path d="M 19 35 L 28 36 L 26 44 L 19 43 Z" />
+      <path d="M 78 43 L 87 44 L 87 53 L 79 52 Z" />
+      <path d="M 19 88 L 27 89 L 27 97 L 19 96 Z" />
+      <path d="M 78 98 L 87 99 L 87 107 L 78 106 Z" />
+      <path d="M 105 86 L 113 83 L 113 92 L 105 95 Z" />
+    </g>
+  </g>
+
+  <!-- Glowing crimson pilot light jewel -->
+  <circle cx="36" cy="33" r="6.5" fill="url(#pilotRed)" />
+  <circle cx="36" cy="33" r="2.4" fill="#ff5470" stroke="#1d1822" stroke-width="1.4" />
+  <circle cx="35.3" cy="32.3" r="0.8" fill="#ffe6eb" />
+</svg>

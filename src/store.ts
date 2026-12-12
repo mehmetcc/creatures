@@ -20,10 +20,21 @@ import type {
   ZineSketch,
 } from "./types";
 
-const STORAGE_KEY = "crittercove_03_save_v2";
-const SAVE_VERSION = 2;
+const STORAGE_KEY = "creatures_save_v3";
+const SAVE_VERSION = 3;
 const MAX_CRITTERS = 6;
 const MAX_SKETCHES = 12;
+
+const WISH_FORTUNES: string[] = [
+  "A song you forgot the name of will find you on the radio tonight.",
+  "Someone in this town still has your borrowed cassette. They like side B.",
+  "Keep the sketchbook open. The messy page is the honest one.",
+  "Rain's clearing by dawn. Coffee's still better in the dark.",
+  "The next thrift jacket you try on has a lucky coin in the lining.",
+  "Your best work is still taped to the inside of your head. Put it on paper.",
+  "A porch light stays on for you somewhere past Record Row.",
+  "Not everyone leaves. Some people just sit quietly on the pier.",
+];
 
 type StateListener = (state: GameState) => void;
 type ToastListener = (toast: ToastMessage) => void;
@@ -97,9 +108,9 @@ function createDefaultState(): GameState {
     inventory: {
       "iced-black-coffee": 2,
       "midnight-cherry-pie": 1,
+      "potted-fern": 1,
+      "book-stack": 1,
       "lava-lamp": 1,
-      "art-easel": 1,
-      "poster-wall": 1,
     },
     ownedWearables: ["striped-scarf", "indie-beanie"],
     ownedBrushes: ["classic", "sketch"],
@@ -219,6 +230,7 @@ export class GameStore {
   private toastListeners = new Set<ToastListener>();
   private lastPetAt = 0;
   private lastDigAt = 0;
+  private lastWishAt = 0;
 
   constructor() {
     this.state = this.loadState();
@@ -352,7 +364,7 @@ export class GameStore {
         activeCritterId,
         currentRoom: isValidRoom(parsed.currentRoom)
           ? parsed.currentRoom
-          : "plaza",
+          : "den",
         inventory,
         ownedWearables,
         ownedBrushes: Array.from(ownedBrushesSet),
@@ -510,7 +522,7 @@ export class GameStore {
     if (this.state.critters.length >= MAX_CRITTERS) {
       this.pushToast({
         title: "Attic Roster Full",
-        body: `You can adopt up to ${MAX_CRITTERS} critters in CritterCove '03.`,
+        body: `You can adopt up to ${MAX_CRITTERS} creatures.`,
         icon: "🕯️",
         kind: "warn",
       });
@@ -583,7 +595,7 @@ export class GameStore {
   buyItem(itemId: string): { ok: boolean; message: string } {
     const item = ITEMS_BY_ID[itemId];
     if (!item) {
-      return { ok: false, message: "Item not found in Barnaby's catalog." };
+      return { ok: false, message: "Item not found in shop catalog." };
     }
 
     if (
@@ -785,7 +797,7 @@ export class GameStore {
     if (!this.state.ownedBrushes.includes(brushId)) {
       return {
         ok: false,
-        message: "Buy this Paint Brush at Barnaby's Vinyl & Zine first.",
+        message: "Pick up this Paint Brush at Velvet & Ink Thrift first.",
       };
     }
 
@@ -1014,6 +1026,47 @@ export class GameStore {
     });
 
     return { ok: true, gpFound, message: msg };
+  }
+
+  makeWish(): { gp: number; message: string } {
+    const now = Date.now();
+    const cooldownMs = 10_000;
+    if (now - this.lastWishAt < cooldownMs) {
+      const waitSec = Math.ceil((cooldownMs - (now - this.lastWishAt)) / 1000);
+      const msg = `Let the town lights settle for ${waitSec}s before wishing again.`;
+      this.pushToast({
+        title: "Water Tower",
+        body: msg,
+        icon: "✦",
+        kind: "info",
+      });
+      return { gp: 0, message: msg };
+    }
+    this.lastWishAt = now;
+
+    const fortune =
+      WISH_FORTUNES[Math.floor(Math.random() * WISH_FORTUNES.length)];
+    const gp = 6 + Math.floor(Math.random() * 10); // 6..15 GP
+
+    this.state.gp += gp;
+    const critter = this.getActiveCritter();
+    if (critter) {
+      critter.happiness = clamp(critter.happiness + 6, 0, 100);
+      this.grantXp(critter, 8);
+    }
+
+    this.checkStamps();
+    this.emit();
+
+    const message = `${fortune} (+${gp} GP)`;
+    this.pushToast({
+      title: "Wish on Town Lights",
+      body: message,
+      icon: "✦",
+      kind: "reward",
+    });
+
+    return { gp, message };
   }
 
   recordStep(): void {

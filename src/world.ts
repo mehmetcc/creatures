@@ -7,6 +7,7 @@ import type {
   PlacedFurniture,
   RoomDef,
   RoomId,
+  ShopId,
   SpeciesId,
 } from "./types";
 import { ITEMS_BY_ID, LOCAL_CHARACTERS, PAINT_BRUSHES, ROOMS, SPECIES } from "./data";
@@ -14,7 +15,7 @@ import { store } from "./store";
 import { sfx } from "./audio";
 
 export interface WorldCallbacks {
-  onOpenShop: () => void;
+  onOpenShop: (shopId: ShopId) => void;
   onOpenMinigame: (game: MinigameId) => void;
   onToggleDecorate: () => void;
   onOpenSketchpad: () => void;
@@ -36,6 +37,72 @@ const POLAROID_CENTER_X = 205;
 const POLAROID_CENTER_Y = 120;
 const POLAROID_W = 96;
 const POLAROID_H = 86;
+
+interface FurnitureSpriteSpec {
+  src: string;
+  width: number;
+  height: number;
+  isRug?: boolean;
+}
+
+const FURNITURE_SPECS: Record<string, FurnitureSpriteSpec> = {
+  "persian-rug": {
+    src: "/creatures/assets/furniture/persian-rug.svg",
+    width: 190,
+    height: 95,
+    isRug: true,
+  },
+  "canopy-bed": {
+    src: "/creatures/assets/furniture/canopy-bed.svg",
+    width: 148,
+    height: 110,
+  },
+  turntable: {
+    src: "/creatures/assets/furniture/turntable.svg",
+    width: 96,
+    height: 90,
+  },
+  "art-easel": {
+    src: "/creatures/assets/furniture/art-easel.svg",
+    width: 82,
+    height: 104,
+  },
+  "guitar-amp": {
+    src: "/creatures/assets/furniture/guitar-amp.svg",
+    width: 82,
+    height: 78,
+  },
+  "crt-tv": {
+    src: "/creatures/assets/furniture/crt-tv.svg",
+    width: 92,
+    height: 88,
+  },
+  "lava-lamp": {
+    src: "/creatures/assets/furniture/lava-lamp.svg",
+    width: 68,
+    height: 96,
+  },
+  "poster-wall": {
+    src: "/creatures/assets/furniture/poster-wall.svg",
+    width: 128,
+    height: 88,
+  },
+  "potted-fern": {
+    src: "/creatures/assets/furniture/potted-fern.svg",
+    width: 78,
+    height: 94,
+  },
+  "book-stack": {
+    src: "/creatures/assets/furniture/book-stack.svg",
+    width: 76,
+    height: 72,
+  },
+};
+
+function getFurnitureSpec(itemId: string): FurnitureSpriteSpec | null {
+  if (itemId === "cozy-rug") return FURNITURE_SPECS["persian-rug"];
+  return FURNITURE_SPECS[itemId] ?? null;
+}
 
 const HUNGRY_THOUGHTS: readonly string[] = [
   "stomach feels like an empty cassette...",
@@ -536,12 +603,20 @@ export class WorldEngine {
   }
 
   private preloadAssets(): void {
-    (Object.keys(ROOMS) as RoomId[]).forEach((id) => {
-      this.loadImage(ROOMS[id].bgImage);
-    });
-    (Object.keys(SPECIES) as SpeciesId[]).forEach((id) => {
-      this.loadImage(SPECIES[id].sprite);
-    });
+    for (const room of Object.values(ROOMS)) {
+      this.loadImage(room.bgImage);
+    }
+    for (const sp of Object.values(SPECIES)) {
+      this.loadImage(sp.sprite);
+    }
+    for (const spec of Object.values(FURNITURE_SPECS)) {
+      this.loadImage(spec.src);
+    }
+    for (const item of Object.values(ITEMS_BY_ID)) {
+      if (item.sprite) {
+        this.loadImage(item.sprite);
+      }
+    }
   }
 
   private loadImage(src: string): HTMLImageElement {
@@ -733,9 +808,12 @@ export class WorldEngine {
           isBokeh: false,
         });
       }
-    } else if (roomId === "den") {
-      // Warm fairy-light bokeh + soft floating attic dust motes
-      const bokehColors = ["#fbbf24", "#fde68a", "#fb7185", "#f59e0b"];
+    } else if (roomId === "den" || roomId === "shop" || roomId === "thrift") {
+      // Warm fairy-light / amber lamp bokeh + soft floating indoor dust motes
+      const bokehColors =
+        roomId === "thrift"
+          ? ["#e879f9", "#fbbf24", "#fb7185", "#c084fc"]
+          : ["#fbbf24", "#fde68a", "#fb7185", "#f59e0b"];
       for (let i = 0; i < 10; i++) {
         this.motes.push({
           x: randRange(40, CANVAS_W - 40),
@@ -757,6 +835,33 @@ export class WorldEngine {
           size: randRange(1.5, 3.2),
           phase: randRange(0, Math.PI * 2),
           color: "#f4eedf",
+          isBokeh: false,
+        });
+      }
+    } else if (roomId === "overlook") {
+      // Starlight cliffside bokeh + drifting twilight fireflies
+      const starColors = ["#fde68a", "#99f6e4", "#c4b5fd", "#f4eedf"];
+      for (let i = 0; i < 9; i++) {
+        this.motes.push({
+          x: randRange(40, CANVAS_W - 40),
+          y: randRange(20, 210),
+          vx: randRange(-2.5, 2.5),
+          vy: randRange(-2, 2),
+          size: randRange(6, 13),
+          phase: randRange(0, Math.PI * 2),
+          color: pickRandom(starColors),
+          isBokeh: true,
+        });
+      }
+      for (let i = 0; i < 18; i++) {
+        this.motes.push({
+          x: randRange(20, CANVAS_W - 20),
+          y: randRange(24, CANVAS_H - 40),
+          vx: randRange(-8, 8),
+          vy: randRange(-6, 4),
+          size: randRange(1.5, 3.0),
+          phase: randRange(0, Math.PI * 2),
+          color: pickRandom(starColors),
           isBokeh: false,
         });
       }
@@ -843,7 +948,7 @@ export class WorldEngine {
     for (let i = room.hotspots.length - 1; i >= 0; i--) {
       const hs = room.hotspots[i];
       const dist = Math.hypot(x - hs.x, y - hs.y);
-      if (dist <= hs.radius + 10) {
+      if (dist <= Math.max(hs.radius, 22) + 6) {
         return hs;
       }
     }
@@ -882,27 +987,22 @@ export class WorldEngine {
     height: number;
     bottomPad: number;
   } {
-    switch (item.itemId) {
-      case "persian-rug":
-      case "cozy-rug":
-        return { halfW: 66, height: 24, bottomPad: 24 };
-      case "turntable":
-        return { halfW: 34, height: 56, bottomPad: 10 };
-      case "poster-wall":
-        return { halfW: 48, height: 68, bottomPad: 8 };
-      case "lava-lamp":
-        return { halfW: 20, height: 68, bottomPad: 8 };
-      case "guitar-amp":
-        return { halfW: 32, height: 54, bottomPad: 10 };
-      case "canopy-bed":
-        return { halfW: 54, height: 78, bottomPad: 14 };
-      case "crt-tv":
-        return { halfW: 34, height: 64, bottomPad: 10 };
-      case "art-easel":
-        return { halfW: 30, height: 78, bottomPad: 10 };
-      default:
-        return { halfW: 28, height: 52, bottomPad: 10 };
+    const spec = getFurnitureSpec(item.itemId);
+    if (spec) {
+      if (spec.isRug) {
+        return {
+          halfW: Math.round(spec.width * 0.46),
+          height: Math.round(spec.height * 0.5),
+          bottomPad: Math.round(spec.height * 0.45),
+        };
+      }
+      return {
+        halfW: Math.round(spec.width * 0.44),
+        height: Math.round(spec.height * 0.92),
+        bottomPad: 10,
+      };
     }
+    return { halfW: 32, height: 64, bottomPad: 10 };
   }
 
   private handlePointerMove(e: PointerEvent): void {
@@ -1145,6 +1245,20 @@ export class WorldEngine {
         this.say("hypnotized by the glowing wax blobs...");
         break;
       }
+      case "potted-fern": {
+        sfx.pop();
+        store.petActiveCritter();
+        this.spawnBurst(furn.x, furn.y - 36, "#4ade80", "🌿");
+        this.say("misted the fern leaves with cold rainwater~");
+        break;
+      }
+      case "book-stack": {
+        sfx.click();
+        store.petActiveCritter();
+        this.spawnBurst(furn.x, furn.y - 32, "#f4eedf", "✦");
+        this.say("found a dog-eared poem tucked between pages 42 and 43...");
+        break;
+      }
       default: {
         sfx.click();
         this.spawnBurst(furn.x, furn.y - 16, "#f4eedf", "✦");
@@ -1223,6 +1337,10 @@ export class WorldEngine {
       this.spawnBurst(target.x, target.y - 54, "#2dd4bf", "✦");
       sfx.pop();
       store.recordLocalTalk();
+      if (target.localDef.shopId) {
+        sfx.door();
+        this.callbacks.onOpenShop(target.localDef.shopId);
+      }
     } else if (target.kind === "squad") {
       target.jumpVel = -220;
       target.speech = {
@@ -1250,7 +1368,7 @@ export class WorldEngine {
         break;
       case "shop":
         sfx.door();
-        this.callbacks.onOpenShop();
+        this.callbacks.onOpenShop(action.shopId);
         break;
       case "minigame":
         sfx.click();
@@ -1288,6 +1406,27 @@ export class WorldEngine {
         this.spawnBurst(this.player.x, this.player.y - 45, "#a78bfa", "🌙");
         sfx.pet();
         break;
+      case "wish": {
+        const res = store.makeWish();
+        this.triggerCritterJump();
+        this.player.emote = { icon: "✦", timer: EMOTE_DURATION, maxTimer: EMOTE_DURATION };
+        this.spawnBurst(hs.x, hs.y - 16, "#fbbf24", "✦");
+        this.spawnBurst(this.player.x, this.player.y - 48, "#fde68a", "✦");
+        sfx.emote();
+        const fortune =
+          typeof res === "string"
+            ? res
+            : res && typeof res === "object" && "message" in res && typeof res.message === "string"
+              ? res.message
+              : "you wished on a quiet satellite drifting over the cove...";
+        this.player.speech = {
+          text: fortune.slice(0, 110),
+          timer: SPEECH_DURATION + 1.2,
+          maxTimer: SPEECH_DURATION + 1.2,
+          isThought: false,
+        };
+        break;
+      }
     }
   }
 
@@ -1701,11 +1840,11 @@ export class WorldEngine {
       // Subtle 2003 twilight tint wash for cohesive moody atmosphere
       ctx.save();
       ctx.fillStyle =
-        room.id === "den"
+        room.id === "den" || room.id === "shop" || room.id === "thrift"
           ? "rgba(24, 16, 28, 0.08)"
           : room.id === "arcade"
             ? "rgba(18, 12, 32, 0.14)"
-            : "rgba(16, 20, 38, 0.14)";
+            : "rgba(16, 20, 38, 0.12)";
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
       ctx.restore();
       return;
@@ -1858,12 +1997,16 @@ export class WorldEngine {
   private renderHotspots(ctx: CanvasRenderingContext2D, room: RoomDef): void {
     for (const hs of room.hotspots) {
       const hovered = this.hoveredHotspot?.id === hs.id;
-      const bob = Math.sin(this.elapsedTime * 2.6 + hs.x * 0.03) * 2.2;
+      const bob = Math.sin(this.elapsedTime * 2.4 + hs.x * 0.03) * 2.0;
       const isTeal =
         hs.action.type === "minigame" ||
         hs.action.type === "shop" ||
         hs.action.type === "sketch";
-      const accent = isTeal ? "#2dd4bf" : "#e11d48";
+      const isGold = hs.action.type === "wish" || hs.action.type === "jelly";
+      const accent = isGold ? "#fbbf24" : isTeal ? "#2dd4bf" : "#e11d48";
+      const pinX = hs.x;
+      const pinY = hs.y + bob;
+      const pinRadius = hovered ? 15.5 : 14;
 
       ctx.save();
 
@@ -1873,45 +2016,87 @@ export class WorldEngine {
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
-        ctx.ellipse(hs.x, hs.y + 18, 26, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(hs.x, hs.y + 20, 22, 8.5, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
       }
 
-      // Crisp dark-ink pill badge
-      const label = hs.label.toUpperCase();
-      ctx.font = "700 10.5px ui-monospace, 'Courier New', monospace";
-      const textW = ctx.measureText(label).width;
-      const pillW = textW + 28;
-      const pillH = 24;
-      const px = clamp(hs.x - pillW / 2, 8, CANVAS_W - pillW - 8);
-      const py = hs.y - 12 + bob;
+      // Warm ambient glow behind circular pin
+      const pulse = 0.65 + 0.35 * Math.sin(this.elapsedTime * 3.0 + hs.x * 0.04);
+      const glowRadius = hovered ? 28 : 22;
+      const glow = ctx.createRadialGradient(pinX, pinY, 3, pinX, pinY, glowRadius);
+      glow.addColorStop(
+        0,
+        hovered
+          ? "rgba(251, 191, 36, 0.42)"
+          : `rgba(251, 191, 36, ${(0.22 * pulse).toFixed(3)})`
+      );
+      glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(pinX, pinY, glowRadius, 0, Math.PI * 2);
+      ctx.fill();
 
       // Offset ink drop shadow
       ctx.fillStyle = "rgba(8, 6, 12, 0.55)";
-      roundedRectPath(ctx, px + 2, py + 2.5, pillW, pillH, 12);
+      ctx.beginPath();
+      ctx.arc(pinX + 1.8, pinY + 2.2, pinRadius, 0, Math.PI * 2);
       ctx.fill();
 
-      // Dark-ink fill + cream/accent border
-      ctx.fillStyle = hovered ? "#221c2a" : "rgba(24, 21, 29, 0.9)";
-      ctx.strokeStyle = hovered ? accent : "rgba(244, 238, 223, 0.72)";
-      ctx.lineWidth = hovered ? 1.8 : 1.3;
-      roundedRectPath(ctx, px, py, pillW, pillH, 12);
+      // Hand-inked circular pin
+      ctx.fillStyle = hovered ? "#221c2a" : "rgba(24, 21, 29, 0.88)";
+      ctx.strokeStyle = hovered ? accent : "rgba(244, 238, 223, 0.78)";
+      ctx.lineWidth = hovered ? 2 : 1.5;
+      ctx.beginPath();
+      ctx.arc(pinX, pinY, pinRadius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Crimson / Teal accent dot
-      const dotPulse = hovered ? 4.2 + Math.sin(this.elapsedTime * 7) * 0.8 : 3.3;
-      ctx.fillStyle = accent;
+      // Subtle inner warm ring
+      ctx.strokeStyle = hovered ? "rgba(244, 238, 223, 0.28)" : "rgba(251, 191, 36, 0.22)";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(px + 12, py + pillH / 2, dotPulse, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(pinX, pinY, pinRadius - 3, 0, Math.PI * 2);
+      ctx.stroke();
 
-      // Cream label text
+      // Crisp symbol centered in pin
       ctx.fillStyle = "#f4eedf";
-      ctx.textAlign = "left";
+      ctx.font = "600 13px sans-serif";
+      ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(label, px + 20, py + pillH / 2 + 0.5);
+      ctx.fillText(hs.icon || "✦", pinX, pinY + 0.5);
+
+      // Expand text label pill ONLY when hovered
+      if (hovered) {
+        const label = hs.label.toUpperCase();
+        ctx.font = "700 10.5px ui-monospace, 'Courier New', monospace";
+        const textW = ctx.measureText(label).width;
+        const pillW = textW + 24;
+        const pillH = 22;
+        const px = clamp(pinX - pillW / 2, 8, CANVAS_W - pillW - 8);
+        const py = clamp(pinY - pinRadius - pillH - 6, 8, CANVAS_H - pillH - 8);
+
+        ctx.fillStyle = "rgba(8, 6, 12, 0.6)";
+        roundedRectPath(ctx, px + 2, py + 2, pillW, pillH, 11);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(24, 21, 29, 0.94)";
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.5;
+        roundedRectPath(ctx, px, py, pillW, pillH, 11);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(px + 9.5, py + pillH / 2, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f4eedf";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, px + 17, py + pillH / 2 + 0.5);
+      }
 
       ctx.restore();
     }
@@ -2789,7 +2974,7 @@ export class WorldEngine {
   }
 
   // ---------------------------------------------------------------------------
-  // Attic Studio Furniture Illustrations
+  // Attic Studio Furniture Sprites (Hand-Inked SVGs + Subtle Animated Accents)
   // ---------------------------------------------------------------------------
 
   private renderFurniture(
@@ -2799,6 +2984,14 @@ export class WorldEngine {
     y: number,
     isDragging: boolean
   ): void {
+    const spec = getFurnitureSpec(itemId);
+    const item = ITEMS_BY_ID[itemId];
+    const spriteSrc = spec?.src ?? item?.sprite ?? `/creatures/assets/furniture/${itemId}.svg`;
+    const sprite = this.getReadyImage(spriteSrc);
+    const drawW = spec?.width ?? 80;
+    const drawH = spec?.height ?? 80;
+    const isRug = Boolean(spec?.isRug || this.isFloorRug(itemId));
+
     ctx.save();
     ctx.translate(x, y);
     if (isDragging) {
@@ -2806,42 +2999,29 @@ export class WorldEngine {
       ctx.scale(1.05, 1.05);
     }
 
-    switch (itemId) {
-      case "persian-rug":
-      case "cozy-rug":
-        this.drawPersianRug(ctx);
-        break;
-      case "turntable":
-        this.drawTurntable(ctx);
-        break;
-      case "poster-wall":
-        this.drawPosterWall(ctx);
-        break;
-      case "lava-lamp":
-        this.drawLavaLamp(ctx);
-        break;
-      case "guitar-amp":
-        this.drawGuitarAmp(ctx);
-        break;
-      case "canopy-bed":
-        this.drawCanopyBed(ctx);
-        break;
-      case "crt-tv":
-        this.drawCrtTv(ctx);
-        break;
-      case "art-easel":
-        this.drawArtEasel(ctx);
-        break;
-      default: {
-        // Fallback moody crate for unknown items
-        const item = ITEMS_BY_ID[itemId];
-        ctx.fillStyle = item?.color ?? "#3f384a";
-        ctx.strokeStyle = "#18151d";
-        ctx.lineWidth = 2;
-        roundedRectPath(ctx, -20, -34, 40, 34, 4);
-        ctx.fill();
-        ctx.stroke();
-        break;
+    // Subtle pulsing amber glow behind glowing props (lava-lamp, guitar-amp, crt-tv)
+    if (itemId === "lava-lamp" || itemId === "guitar-amp" || itemId === "crt-tv") {
+      this.drawFurnitureAmbientGlow(ctx, itemId, drawH);
+    }
+
+    if (sprite) {
+      if (isRug) {
+        // Floor rugs centered smoothly on the ground anchor
+        ctx.drawImage(sprite, -drawW / 2, -drawH * 0.52, drawW, drawH);
+      } else {
+        // Standing props anchored cleanly at bottom-center (x, y)
+        ctx.drawImage(sprite, -drawW / 2, -drawH + 6, drawW, drawH);
+      }
+    } else {
+      // Minimal graceful fallback while SVG is loading
+      this.drawFurnitureLoadingFallback(ctx, item?.color ?? "#3f384a", drawW, drawH, isRug);
+    }
+
+    // Gentle floating musical note above turntable when BGM is playing
+    if (itemId === "turntable") {
+      const state = store.getState();
+      if (state.bgmEnabled && !state.muted) {
+        this.drawTurntableMusicNote(ctx, drawH);
       }
     }
 
@@ -2851,7 +3031,7 @@ export class WorldEngine {
       ctx.lineWidth = 1.4;
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
-      ctx.ellipse(0, 2, 26, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 2, Math.min(46, drawW * 0.34), isRug ? 16 : 10, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -2859,467 +3039,75 @@ export class WorldEngine {
     ctx.restore();
   }
 
-  private drawPersianRug(ctx: CanvasRenderingContext2D): void {
-    // Fringe tassels on left and right
-    ctx.strokeStyle = "#e7dfd0";
-    ctx.lineWidth = 1.4;
-    for (let fy = -16; fy <= 16; fy += 4) {
-      ctx.beginPath();
-      ctx.moveTo(-64, fy);
-      ctx.lineTo(-70, fy);
-      ctx.moveTo(64, fy);
-      ctx.lineTo(70, fy);
-      ctx.stroke();
-    }
+  private drawFurnitureAmbientGlow(
+    ctx: CanvasRenderingContext2D,
+    itemId: string,
+    drawH: number
+  ): void {
+    const pulse = 0.72 + 0.28 * Math.sin(this.elapsedTime * 2.6 + (itemId === "crt-tv" ? 1.2 : 0));
+    const glowY =
+      itemId === "lava-lamp"
+        ? -drawH * 0.54
+        : itemId === "guitar-amp"
+          ? -drawH * 0.68
+          : -drawH * 0.5;
+    const radius = itemId === "lava-lamp" ? 44 : 38;
+    const innerAlpha = (itemId === "lava-lamp" ? 0.28 : 0.2) * pulse;
 
-    // Outer crimson woven body
-    ctx.fillStyle = "#7f1d1d";
-    ctx.strokeStyle = "#18151d";
-    ctx.lineWidth = 2;
-    roundedRectPath(ctx, -64, -22, 128, 44, 4);
-    ctx.fill();
-    ctx.stroke();
+    const grad = ctx.createRadialGradient(0, glowY, 4, 0, glowY, radius);
+    grad.addColorStop(0, `rgba(251, 191, 36, ${innerAlpha.toFixed(3)})`);
+    grad.addColorStop(0.55, `rgba(245, 158, 11, ${(innerAlpha * 0.45).toFixed(3)})`);
+    grad.addColorStop(1, "rgba(245, 158, 11, 0)");
 
-    // Ochre-gold inner border
-    ctx.strokeStyle = "#d97706";
-    ctx.lineWidth = 2.2;
-    ctx.strokeRect(-57, -16, 114, 32);
-
-    // Deep indigo center field
-    ctx.fillStyle = "#1e1b4b";
-    ctx.fillRect(-48, -11, 96, 22);
-
-    // Geometric diamond medallion
-    ctx.fillStyle = "#b91c1c";
-    ctx.strokeStyle = "#f4eedf";
-    ctx.lineWidth = 1.2;
+    ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(0, -10);
-    ctx.lineTo(20, 0);
-    ctx.lineTo(0, 10);
-    ctx.lineTo(-20, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = "#fbbf24";
-    ctx.beginPath();
-    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+    ctx.arc(0, glowY, radius, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  private drawTurntable(ctx: CanvasRenderingContext2D): void {
-    // Shadow
-    ctx.fillStyle = "rgba(10, 8, 16, 0.32)";
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 32, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Record crate stand
-    ctx.fillStyle = "#452c1e";
-    ctx.strokeStyle = "#18151d";
-    ctx.lineWidth = 2;
-    roundedRectPath(ctx, -28, -28, 56, 30, 3);
-    ctx.fill();
-    ctx.stroke();
-
-    // Vinyl spines tucked inside crate
-    const spines = ["#e11d48", "#f4eedf", "#2dd4bf", "#f59e0b", "#6366f1", "#f4eedf"];
-    spines.forEach((col, i) => {
-      ctx.fillStyle = col;
-      ctx.fillRect(-22 + i * 7.5, -24, 5, 22);
-    });
-
-    // Walnut turntable deck
-    ctx.fillStyle = "#78350f";
-    roundedRectPath(ctx, -30, -48, 60, 22, 3);
-    ctx.fill();
-    ctx.stroke();
-
-    // Spinning vinyl record!
-    ctx.save();
-    ctx.translate(-5, -39);
-    ctx.scale(1, 0.56);
-    ctx.rotate(this.elapsedTime * 2.8);
-    ctx.fillStyle = "#111015";
-    ctx.beginPath();
-    ctx.arc(0, 0, 17, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(244, 238, 223, 0.25)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(0, 0, 12, 0.3, 1.8);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, 9, 3.4, 4.9);
-    ctx.stroke();
-    // Crimson center label
-    ctx.fillStyle = "#e11d48";
-    ctx.beginPath();
-    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f4eedf";
-    ctx.beginPath();
-    ctx.arc(0, 0, 1.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Tonearm
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(21, -44);
-    ctx.lineTo(14, -36);
-    ctx.lineTo(6, -37);
-    ctx.stroke();
-
-    // Tiny floating music note wisp
-    const notePhase = (this.elapsedTime * 0.6) % 1;
-    ctx.save();
-    ctx.globalAlpha = Math.sin(notePhase * Math.PI) * 0.85;
-    ctx.fillStyle = "#f4eedf";
-    ctx.font = "700 12px serif";
-    ctx.fillText("♪", -6 + Math.sin(notePhase * 5) * 6, -54 - notePhase * 22);
-    ctx.restore();
-  }
-
-  private drawPosterWall(ctx: CanvasRenderingContext2D): void {
-    // 3 overlapping punk/indie gig flyers
-    const flyers = [
-      { x: -24, y: -40, w: 28, h: 36, rot: -0.09, bg: "#f4eedf", accent: "#e11d48", label: "GIG" },
-      { x: 4, y: -48, w: 30, h: 38, rot: 0.06, bg: "#18151d", accent: "#2dd4bf", label: "ZINE" },
-      { x: 24, y: -32, w: 26, h: 32, rot: -0.05, bg: "#be123c", accent: "#f4eedf", label: "'03" },
-    ];
-
-    for (const f of flyers) {
+  private drawTurntableMusicNote(ctx: CanvasRenderingContext2D, drawH: number): void {
+    for (let i = 0; i < 2; i++) {
+      const phase = (this.elapsedTime * 0.48 + i * 0.5) % 1;
+      const alpha = Math.sin(phase * Math.PI) * 0.82;
+      const nx = (i === 0 ? -10 : 12) + Math.sin(phase * 5.2 + i) * 6;
+      const ny = -drawH - 2 - phase * 24;
       ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.rotate(f.rot);
-      ctx.fillStyle = "rgba(8, 6, 12, 0.35)";
-      ctx.fillRect(-f.w / 2 + 2, -f.h / 2 + 2, f.w, f.h);
-
-      ctx.fillStyle = f.bg;
-      ctx.strokeStyle = "#18151d";
-      ctx.lineWidth = 1.6;
-      ctx.fillRect(-f.w / 2, -f.h / 2, f.w, f.h);
-      ctx.strokeRect(-f.w / 2, -f.h / 2, f.w, f.h);
-
-      // Graphic star/lightning accent
-      ctx.fillStyle = f.accent;
-      ctx.fillRect(-f.w / 2 + 4, -f.h / 2 + 5, f.w - 8, 8);
-      ctx.font = "900 8px ui-monospace, monospace";
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      ctx.fillStyle = i === 0 ? "#fde68a" : "#f4eedf";
+      ctx.font = "700 13px Georgia, serif";
       ctx.textAlign = "center";
-      ctx.fillText(f.label, 0, 7);
-
-      // Masking tape at top
-      ctx.fillStyle = "rgba(235, 220, 178, 0.75)";
-      ctx.fillRect(-7, -f.h / 2 - 3, 14, 5);
+      ctx.fillText(i === 0 ? "♪" : "♫", nx, ny);
       ctx.restore();
     }
   }
 
-  private drawLavaLamp(ctx: CanvasRenderingContext2D): void {
-    // Warm ambient glow halo
-    const glow = ctx.createRadialGradient(0, -38, 4, 0, -38, 42);
-    glow.addColorStop(0, "rgba(244, 63, 94, 0.32)");
-    glow.addColorStop(1, "rgba(244, 63, 94, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, -38, 42, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Base
-    ctx.fillStyle = "#27272a";
-    ctx.strokeStyle = "#18151d";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-14, 2);
-    ctx.lineTo(-9, -15);
-    ctx.lineTo(9, -15);
-    ctx.lineTo(14, 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Glass tube
+  private drawFurnitureLoadingFallback(
+    ctx: CanvasRenderingContext2D,
+    color: string,
+    drawW: number,
+    drawH: number,
+    isRug: boolean
+  ): void {
     ctx.save();
+    ctx.fillStyle = "rgba(10, 8, 16, 0.28)";
     ctx.beginPath();
-    ctx.moveTo(-9, -15);
-    ctx.lineTo(-13, -38);
-    ctx.lineTo(-7, -56);
-    ctx.lineTo(7, -56);
-    ctx.lineTo(13, -38);
-    ctx.lineTo(9, -15);
-    ctx.closePath();
-    ctx.fillStyle = "#3b0764";
+    ctx.ellipse(0, 2, drawW * 0.36, isRug ? drawH * 0.28 : 9, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.clip();
 
-    // Animated glowing lava blobs
-    const b1 = -26 + Math.sin(this.elapsedTime * 1.4) * 14;
-    const b2 = -42 + Math.cos(this.elapsedTime * 1.1) * 11;
-    const b3 = -34 + Math.sin(this.elapsedTime * 1.9 + 1.4) * 9;
-    ctx.fillStyle = "#f43f5e";
-    ctx.beginPath();
-    ctx.arc(-2, b1, 7, 0, Math.PI * 2);
-    ctx.arc(3, b2, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#fb923c";
-    ctx.beginPath();
-    ctx.arc(-1, b3, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Glass outline & cap
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = color;
     ctx.strokeStyle = "#18151d";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-9, -15);
-    ctx.lineTo(-13, -38);
-    ctx.lineTo(-7, -56);
-    ctx.lineTo(7, -56);
-    ctx.lineTo(13, -38);
-    ctx.lineTo(9, -15);
-    ctx.closePath();
-    ctx.stroke();
-
-    ctx.fillStyle = "#27272a";
-    ctx.beginPath();
-    ctx.moveTo(-7, -56);
-    ctx.lineTo(-4, -66);
-    ctx.lineTo(4, -66);
-    ctx.lineTo(7, -56);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  private drawGuitarAmp(ctx: CanvasRenderingContext2D): void {
-    // Shadow
-    ctx.fillStyle = "rgba(10, 8, 16, 0.34)";
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 30, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Pulsing soundwave rings!
-    const pulse = (this.elapsedTime * 0.9) % 1;
-    ctx.save();
-    ctx.strokeStyle = `rgba(45, 212, 191, ${((1 - pulse) * 0.45).toFixed(3)})`;
     ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(0, -22, 14 + pulse * 26, -Math.PI * 0.8, Math.PI * 0.8);
+    if (isRug) {
+      roundedRectPath(ctx, -drawW * 0.42, -drawH * 0.36, drawW * 0.84, drawH * 0.72, 6);
+    } else {
+      const fw = Math.min(54, drawW * 0.62);
+      const fh = Math.min(54, drawH * 0.6);
+      roundedRectPath(ctx, -fw / 2, -fh, fw, fh, 6);
+    }
+    ctx.fill();
     ctx.stroke();
     ctx.restore();
-
-    // Scuffed black amp cabinet
-    ctx.fillStyle = "#18151d";
-    ctx.strokeStyle = "#09070d";
-    ctx.lineWidth = 2;
-    roundedRectPath(ctx, -26, -48, 52, 50, 4);
-    ctx.fill();
-    ctx.stroke();
-
-    // Woven speaker grille
-    ctx.fillStyle = "#2b2633";
-    ctx.fillRect(-21, -34, 42, 31);
-    ctx.strokeStyle = "rgba(244, 238, 223, 0.16)";
-    ctx.lineWidth = 1;
-    for (let gx = -18; gx <= 18; gx += 6) {
-      ctx.beginPath();
-      ctx.moveTo(gx, -34);
-      ctx.lineTo(gx, -3);
-      ctx.stroke();
-    }
-
-    // Brass control panel + glowing red power LED
-    ctx.fillStyle = "#b48a3e";
-    ctx.fillRect(-21, -44, 42, 7);
-    ctx.fillStyle = "#18151d";
-    for (let kx = -14; kx <= 8; kx += 7) {
-      ctx.beginPath();
-      ctx.arc(kx, -40.5, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // Red power LED
-    ctx.fillStyle = "#f43f5e";
-    ctx.beginPath();
-    ctx.arc(16, -40.5, 2.3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  private drawCanopyBed(ctx: CanvasRenderingContext2D): void {
-    // Shadow
-    ctx.fillStyle = "rgba(10, 8, 16, 0.34)";
-    ctx.beginPath();
-    ctx.ellipse(0, 6, 52, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Wrought-iron canopy posts
-    ctx.strokeStyle = "#18151d";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-46, 4);
-    ctx.lineTo(-46, -72);
-    ctx.lineTo(46, -72);
-    ctx.lineTo(46, 4);
-    ctx.stroke();
-
-    // Draped sheer indigo canopy fabric
-    ctx.fillStyle = "rgba(49, 46, 129, 0.42)";
-    ctx.beginPath();
-    ctx.moveTo(-46, -72);
-    ctx.quadraticCurveTo(0, -58, 46, -72);
-    ctx.lineTo(46, -28);
-    ctx.quadraticCurveTo(36, -45, 34, -64);
-    ctx.quadraticCurveTo(0, -54, -34, -64);
-    ctx.quadraticCurveTo(-36, -45, -46, -28);
-    ctx.closePath();
-    ctx.fill();
-
-    // Twinkling warm fairy lights across top bar
-    for (let i = 0; i < 7; i++) {
-      const lx = -38 + i * 12.6;
-      const ly = -70 + Math.sin((i / 6) * Math.PI) * 5;
-      const tw = 0.55 + 0.45 * Math.sin(this.elapsedTime * 3.5 + i * 1.2);
-      ctx.fillStyle = `rgba(253, 224, 71, ${tw.toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Mattress & burgundy quilt
-    ctx.fillStyle = "#f4eedf";
-    ctx.strokeStyle = "#18151d";
-    ctx.lineWidth = 1.8;
-    roundedRectPath(ctx, -44, -22, 88, 24, 5);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = "#881337";
-    roundedRectPath(ctx, -20, -22, 64, 24, 5);
-    ctx.fill();
-    ctx.stroke();
-
-    // Stacked pillows
-    ctx.fillStyle = "#e7dfd0";
-    roundedRectPath(ctx, -40, -31, 22, 12, 5);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#312e81";
-    roundedRectPath(ctx, -28, -28, 16, 10, 4);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  private drawCrtTv(ctx: CanvasRenderingContext2D): void {
-    // Shadow
-    ctx.fillStyle = "rgba(10, 8, 16, 0.34)";
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 30, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Rabbit-ear antennas
-    ctx.strokeStyle = "#94a3b8";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-4, -50);
-    ctx.lineTo(-18, -66);
-    ctx.moveTo(4, -50);
-    ctx.lineTo(18, -64);
-    ctx.stroke();
-
-    // VCR deck base
-    ctx.fillStyle = "#18151d";
-    ctx.strokeStyle = "#09070d";
-    ctx.lineWidth = 1.8;
-    roundedRectPath(ctx, -26, -12, 52, 14, 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#2dd4bf";
-    ctx.fillRect(10, -7, 8, 3);
-
-    // Chunky CRT body
-    ctx.fillStyle = "#3f3f46";
-    roundedRectPath(ctx, -28, -52, 56, 42, 6);
-    ctx.fill();
-    ctx.stroke();
-
-    // Glowing CRT screen
-    ctx.fillStyle = "#1e1b4b";
-    roundedRectPath(ctx, -22, -46, 36, 30, 4);
-    ctx.fill();
-
-    // Subtle animated static scanlines
-    ctx.save();
-    ctx.beginPath();
-    roundedRectPath(ctx, -22, -46, 36, 30, 4);
-    ctx.clip();
-    const scanY = -46 + ((this.elapsedTime * 28) % 30);
-    ctx.fillStyle = "rgba(125, 211, 252, 0.25)";
-    ctx.fillRect(-22, scanY, 36, 4);
-    ctx.fillStyle = "rgba(244, 238, 223, 0.12)";
-    for (let sy = -44; sy < -16; sy += 4) {
-      ctx.fillRect(-22, sy, 36, 1);
-    }
-    ctx.restore();
-
-    // Dials on right side
-    ctx.fillStyle = "#18151d";
-    ctx.beginPath();
-    ctx.arc(20, -38, 3.2, 0, Math.PI * 2);
-    ctx.arc(20, -28, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  private drawArtEasel(ctx: CanvasRenderingContext2D): void {
-    // Shadow
-    ctx.fillStyle = "rgba(10, 8, 16, 0.3)";
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 24, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Wooden A-frame legs
-    ctx.strokeStyle = "#78350f";
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(0, -74);
-    ctx.lineTo(-20, 4);
-    ctx.moveTo(0, -74);
-    ctx.lineTo(20, 4);
-    ctx.moveTo(0, -74);
-    ctx.lineTo(0, -2);
-    ctx.stroke();
-
-    // Canvas ledge
-    ctx.fillStyle = "#92400e";
-    ctx.strokeStyle = "#18151d";
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(-22, -26, 44, 5);
-    ctx.strokeRect(-22, -26, 44, 5);
-
-    // Stretched canvas with moody abstract painting
-    ctx.fillStyle = "#f4eedf";
-    ctx.fillRect(-19, -64, 38, 38);
-    ctx.strokeRect(-19, -64, 38, 38);
-
-    // Abstract crimson/charcoal brush strokes
-    ctx.fillStyle = "#18151d";
-    ctx.beginPath();
-    ctx.arc(-5, -48, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#e11d48";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-14, -36);
-    ctx.quadraticCurveTo(0, -56, 13, -34);
-    ctx.stroke();
-    ctx.strokeStyle = "#2dd4bf";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-10, -56);
-    ctx.lineTo(12, -46);
-    ctx.stroke();
   }
 
   // ---------------------------------------------------------------------------

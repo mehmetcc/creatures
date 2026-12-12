@@ -5,11 +5,11 @@ import type {
   MinigameId,
   PaintBrushId,
   RoomId,
+  ShopId,
   SpeciesId,
   ToastMessage,
 } from "./types";
 import {
-  COVE_TICKER_NEWS,
   EMOTES,
   ITEMS_BY_ID,
   MIX_TRACKS,
@@ -39,11 +39,15 @@ type ModalKind =
   | "arcade"
   | null;
 
-type ShopFilter = "all" | ItemCategory;
+interface OpenModalOptions {
+  shopId?: ShopId;
+  shopTab?: ItemCategory;
+}
+
 type BagTab = "wearables" | "brushes" | "food" | "furniture";
 type WearableSlot = "hat" | "eyewear" | "neck";
 
-const INDIE_RANDOM_NAMES = [
+const RANDOM_NAMES = [
   "Salem",
   "Juno",
   "Bowie",
@@ -78,12 +82,50 @@ const SKETCH_SWATCHES = [
 ];
 
 const BARNABY_QUOTES = [
-  "if it's on a major label, I don't stock it. try the crate by the radiator.",
-  "freshly pressed vinyl, lukewarm black coffee, and paint brushes that smell like 2003.",
-  "yes, the striped scarf adds +10 brooding. no, I don't offer refunds on angst.",
-  "need Gold Pebbles? play the back-wall cabinets at TRIC or dig driftwood at Midnight Pier.",
-  "every critter has a favorite late-night snack. figure it out and they'll level faster.",
+  "no major labels. crates by the radiator.",
+  "lukewarm coffee, fresh pressings, attic gear.",
+  "need GP? play the cabinets at TRIC or dig at the pier.",
 ];
+
+const SABLE_QUOTES = [
+  "thrift rack's in the back. no refunds on angst.",
+  "fresh paint brushes just dried. pick a coat.",
+  "everything's slightly haunted. wear it anyway.",
+];
+
+const SHOP_CONFIG: Record<
+  ShopId,
+  {
+    title: string;
+    clerk: string;
+    avatar: string;
+    quotes: string[];
+    tabs: { id: ItemCategory; label: string }[];
+  }
+> = {
+  vinyl: {
+    title: "Barnaby's Vinyl & Snacks",
+    clerk: "Barnaby",
+    avatar: "/creatures/assets/barnaby.png",
+    quotes: BARNABY_QUOTES,
+    tabs: [
+      { id: "food", label: "Snacks" },
+      { id: "furniture", label: "Studio" },
+    ],
+  },
+  thrift: {
+    title: "Velvet & Ink Thrift",
+    clerk: "Sable",
+    avatar: "/creatures/assets/mothling.svg",
+    quotes: SABLE_QUOTES,
+    tabs: [
+      { id: "hat", label: "Head" },
+      { id: "eyewear", label: "Face" },
+      { id: "neck", label: "Neck/Back" },
+      { id: "brush", label: "Paint Brushes" },
+    ],
+  },
+};
 
 const MAP_PINS: {
   room: RoomId;
@@ -92,10 +134,13 @@ const MAP_PINS: {
   left: string;
   top: string;
 }[] = [
-  { room: "plaza", label: "Rainy Record Row", icon: "vinyl", left: "50%", top: "49%" },
-  { room: "cove", label: "Midnight Pier", icon: "moon", left: "71%", top: "75%" },
-  { room: "den", label: "The Attic Studio", icon: "sketchbook", left: "22%", top: "47%" },
-  { room: "arcade", label: "TRIC Club", icon: "arcade", left: "70%", top: "24%" },
+  { room: "den", label: "Attic Studio", icon: "sketchbook", left: "21%", top: "46%" },
+  { room: "plaza", label: "Record Row", icon: "vinyl", left: "49%", top: "49%" },
+  { room: "shop", label: "Barnaby's Vinyl", icon: "shop", left: "40%", top: "36%" },
+  { room: "thrift", label: "Velvet & Ink", icon: "brush", left: "33%", top: "55%" },
+  { room: "cove", label: "Midnight Pier", icon: "moon", left: "72%", top: "76%" },
+  { room: "arcade", label: "TRIC Club", icon: "arcade", left: "71%", top: "24%" },
+  { room: "overlook", label: "Water Tower", icon: "star", left: "44%", top: "18%" },
 ];
 
 const MINIGAME_META: {
@@ -107,19 +152,19 @@ const MINIGAME_META: {
   {
     id: "berry-catch",
     label: "Vinyl Rescue",
-    subtitle: "Catch falling rare 7-inch pressings & avoid static junk.",
+    subtitle: "Catch falling 7-inch pressings, dodge static.",
     icon: "vinyl",
   },
   {
     id: "bubble-pop",
     label: "Static Burst",
-    subtitle: "Pop floating CRT static orbs before the signal drops.",
+    subtitle: "Pop floating CRT orbs before the signal drops.",
     icon: "star",
   },
   {
     id: "snowball-splat",
     label: "Wheatpaste Splat",
-    subtitle: "Slap gig flyers onto moving alley posters for big GP.",
+    subtitle: "Slap gig flyers onto moving alley posters.",
     icon: "brush",
   },
 ];
@@ -143,7 +188,6 @@ type IconName =
   | "star"
   | "profile"
   | "skull"
-  | "cloud"
   | "play"
   | "stop"
   | "prev"
@@ -152,7 +196,6 @@ type IconName =
   | "trash"
   | "pin"
   | "coin"
-  | "door"
   | "eye";
 
 const ICON_PATHS: Record<IconName, string> = {
@@ -192,8 +235,6 @@ const ICON_PATHS: Record<IconName, string> = {
     '<circle cx="7.5" cy="4.8" r="2.7"/><path d="M2.4 13.2a5.1 5.1 0 0 1 10.2 0"/>',
   skull:
     '<path d="M3 7.2a4.5 4.5 0 1 1 9 0c0 1.6-.8 2.8-1.8 3.4V12.5H4.8v-1.9C3.8 10 3 8.8 3 7.2z"/><circle cx="5.7" cy="7.2" r="0.9"/><circle cx="9.3" cy="7.2" r="0.9"/><path d="M6.4 12.5v-1.5M8.6 12.5v-1.5"/>',
-  cloud:
-    '<path d="M3.8 11.2a2.8 2.8 0 0 1 .3-5.6 3.7 3.7 0 0 1 7-.4 2.5 2.5 0 0 1 .4 6z"/>',
   play: '<polygon points="4,2.5 12.2,7.5 4,12.5"/>',
   stop: '<rect x="3.2" y="3.2" width="8.6" height="8.6"/>',
   prev: '<polygon points="11.5,2.8 5,7.5 11.5,12.2"/><line x1="3.4" y1="2.8" x2="3.4" y2="12.2"/>',
@@ -204,8 +245,6 @@ const ICON_PATHS: Record<IconName, string> = {
   pin: '<path d="M5 2.2h5l-.6 3.6 1.8 1.8v1.2H3.8V7.6l1.8-1.8zM7.5 8.8v4.2"/>',
   coin:
     '<circle cx="7.5" cy="7.5" r="5.8"/><path d="M7.5 4.2v6.6M5.8 6c0-.8.8-1.3 1.7-1.3s1.7.5 1.7 1.3c0 1.4-3.4 1.2-3.4 2.7 0 .8.8 1.3 1.7 1.3s1.7-.5 1.7-1.3"/>',
-  door:
-    '<rect x="3.2" y="1.8" width="8.6" height="11.4"/><circle cx="9.6" cy="7.5" r="0.8"/>',
   eye:
     '<path d="M1.5 7.5s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4z"/><circle cx="7.5" cy="7.5" r="1.8"/>',
 };
@@ -224,10 +263,10 @@ function escapeHtml(text: string): string {
 }
 
 function getCritterMoodStatus(c: Critter): string {
-  if (c.hunger < 30) return "starving";
-  if (c.energy < 30) return "exhausted";
-  if (c.happiness < 45) return "melancholic";
-  if (c.energy >= 88 && c.happiness >= 75) return "caffeinated";
+  if (c.hunger < 30) return "hungry";
+  if (c.energy < 30) return "sleepy";
+  if (c.happiness < 45) return "brooding";
+  if (c.energy >= 88 && c.happiness >= 75) return "wired";
   return "vibing";
 }
 
@@ -281,23 +320,6 @@ function getStampSvgName(stampId: string): IconName {
   }
 }
 
-function getCategoryLabel(cat: ItemCategory): string {
-  switch (cat) {
-    case "food":
-      return "Snack";
-    case "hat":
-      return "Head";
-    case "eyewear":
-      return "Face";
-    case "neck":
-      return "Neck / Back";
-    case "brush":
-      return "Paint Brush";
-    case "furniture":
-      return "Studio";
-  }
-}
-
 export class CritterCoveUI {
   private root: HTMLElement;
   private world: WorldEngine | null = null;
@@ -305,12 +327,13 @@ export class CritterCoveUI {
   private sketchpad: ZineSketchpad | null = null;
 
   private activeModal: ModalKind = null;
-  private shopFilter: ShopFilter = "all";
+  private activeShopId: ShopId = "vinyl";
+  private shopTab: ItemCategory = "food";
   private bagTab: BagTab = "wearables";
   private activeMinigame: MinigameId = "berry-catch";
-  private barnabyQuoteIdx = 0;
+  private shopQuoteIdx = 0;
 
-  // Adoption form state
+  // Adoption state
   private adoptSpecies: SpeciesId = "pebblin";
   private adoptName = "";
   private adoptBadgeColor = BADGE_COLORS[0];
@@ -361,13 +384,11 @@ export class CritterCoveUI {
       this.showToast(toast);
     });
 
-    // Tick critter needs every 25s
     store.tickNeeds();
     this.needsInterval = window.setInterval(() => {
       store.tickNeeds();
     }, 25000);
 
-    // Auto-open Adoption Center on first visit
     if (store.getState().critters.length === 0) {
       this.openModal("adopt");
     }
@@ -384,102 +405,75 @@ export class CritterCoveUI {
     }
   }
 
+  public openShop(shopId: ShopId): void {
+    this.openModal("shop", { shopId });
+  }
+
   // =========================================================================
   // SHELL RENDER
   // =========================================================================
 
   private renderShell(): void {
-    const tickerHtml = COVE_TICKER_NEWS.map(
-      (line) => `<span>${escapeHtml(line)}</span><span class="cc-ticker-sep">//</span>`
-    ).join("");
-
     const safePhrasesHtml = SAFE_CHAT_PHRASES.map(
       (p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`
     ).join("");
 
-    const emotesHtml = EMOTES.map(
-      (em) => `
+    const emotesHtml = EMOTES.slice(0, 6)
+      .map(
+        (em) => `
         <button type="button" class="cc-emote-btn" data-emote-icon="${escapeHtml(em.icon)}" title="${escapeHtml(em.label)}">
           ${iconSvg(getEmoteSvgName(em.id))}
-          <span>${escapeHtml(em.label)}</span>
         </button>
       `
-    ).join("");
+      )
+      .join("");
 
     this.root.innerHTML = `
       <div class="cc-shell">
         <header class="cc-header">
-          <div class="cc-header-top">
-            <div class="cc-brand">
-              <div class="cc-brand-stamp">${iconSvg("vinyl")}</div>
-              <div class="cc-brand-text">
-                <h1 class="cc-logo">CRITTERCOVE <span class="cc-logo-yr">'03</span></h1>
-                <div class="cc-tagline">vinyl, rain &amp; weird little guys • single-player sanctuary</div>
-              </div>
-            </div>
-
-            <div class="cc-winamp" id="cc-winamp">
-              <div class="cc-winamp-lcd">
-                <div class="cc-winamp-meta">
-                  <span id="cc-wa-artist">THE PIER SIGNALS</span>
-                  <span class="cc-winamp-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-                </div>
-                <div class="cc-winamp-track" id="cc-wa-track">01. Rain on the Windshield</div>
-              </div>
-              <div class="cc-winamp-controls">
-                <button type="button" class="cc-wa-btn" id="cc-wa-prev" title="Previous Track">${iconSvg("prev")}</button>
-                <button type="button" class="cc-wa-btn" id="cc-wa-play" title="Toggle Mixtape BGM">${iconSvg("play")}<span>PLAY</span></button>
-                <button type="button" class="cc-wa-btn" id="cc-wa-next" title="Next Track">${iconSvg("next")}</button>
-                <button type="button" class="cc-wa-btn is-teal" id="cc-wa-rain" title="Toggle Rain Ambience">${iconSvg("rain")}<span>RAIN</span></button>
-                <button type="button" class="cc-wa-btn" id="cc-wa-mute" title="Mute All Audio">${iconSvg("volume")}</button>
-              </div>
-            </div>
-
-            <div class="cc-header-right">
-              <div class="cc-gp-badge" title="Gold Pebbles">
-                ${iconSvg("coin")}
-                <span id="cc-gp-val">0</span>
-                <span>GP</span>
-              </div>
-              <button type="button" class="cc-hdr-btn" id="cc-open-profile">
-                ${iconSvg("profile")}
-                <span>Profile</span>
-              </button>
-              <a class="cc-home-link" href="/">← mehmetcc</a>
-            </div>
+          <div class="cc-brand">
+            <a class="cc-home-link" href="/" title="Back to site">←</a>
+            <h1 class="cc-logo">creatures</h1>
           </div>
 
-          <div class="cc-checker-strip" aria-hidden="true"></div>
-
-          <div class="cc-ticker">
-            <div class="cc-ticker-label">ZINE WIRE</div>
-            <div class="cc-ticker-track-wrap">
-              <div class="cc-ticker-track">${tickerHtml}${tickerHtml}</div>
+          <div class="cc-winamp" id="cc-winamp">
+            <button type="button" class="cc-wa-btn" id="cc-wa-prev" title="Previous track">${iconSvg("prev")}</button>
+            <div class="cc-winamp-lcd">
+              <div class="cc-winamp-track" id="cc-wa-track">01. Rain on the Windshield</div>
+              <span class="cc-winamp-eq" aria-hidden="true"><span></span><span></span><span></span></span>
             </div>
+            <button type="button" class="cc-wa-btn" id="cc-wa-next" title="Next track">${iconSvg("next")}</button>
+            <button type="button" class="cc-wa-btn" id="cc-wa-play" title="Play / Stop">${iconSvg("play")}</button>
+            <button type="button" class="cc-wa-btn is-teal" id="cc-wa-rain" title="Rain ambience">${iconSvg("rain")}<span>Rain</span></button>
+            <button type="button" class="cc-wa-btn" id="cc-wa-mute" title="Mute">${iconSvg("volume")}</button>
+          </div>
+
+          <div class="cc-header-right">
+            <div class="cc-gp-badge" title="Gold Pebbles">
+              ${iconSvg("coin")}
+              <span id="cc-gp-val">0</span>
+              <span>GP</span>
+            </div>
+            <button type="button" class="cc-hdr-btn" data-open-modal="map">${iconSvg("map")}<span>Map</span></button>
+            <button type="button" class="cc-hdr-btn" data-open-modal="bag">${iconSvg("bag")}<span>Bag</span></button>
+            <button type="button" class="cc-hdr-btn" data-open-modal="sketch">${iconSvg("sketchbook")}<span>Sketch</span></button>
+            <button type="button" class="cc-hdr-btn" data-open-modal="profile">${iconSvg("profile")}<span>Profile</span></button>
           </div>
         </header>
 
         <div class="cc-workspace">
           <aside class="cc-sidebar">
-            <section class="cc-lj-card" id="cc-lj-panel"></section>
-            <section class="cc-card" id="cc-critter-panel"></section>
-            <section class="cc-card" id="cc-squad-panel"></section>
-            <section class="cc-card" id="cc-rooms-panel"></section>
+            <div id="cc-critter-panel"></div>
+            <div class="cc-squad-strip" id="cc-squad-panel"></div>
+            <button type="button" class="cc-profile-foot" id="cc-profile-foot" title="Edit profile"></button>
           </aside>
 
           <main class="cc-stage-col">
-            <div class="cc-stage-topbar">
-              <div class="cc-room-heading">
-                <h2 class="cc-room-title" id="cc-room-title">Rainy Record Row</h2>
-                <div class="cc-room-sub" id="cc-room-sub">wet cobblestones, glowing record sleeves &amp; flyers</div>
-              </div>
-              <div class="cc-toolbar-btns">
-                <button type="button" class="cc-tool-btn" data-open-modal="map">${iconSvg("map")}<span>Map</span></button>
-                <button type="button" class="cc-tool-btn" data-open-modal="shop">${iconSvg("shop")}<span>Vinyl Shop</span></button>
-                <button type="button" class="cc-tool-btn" data-open-modal="bag">${iconSvg("bag")}<span>Wardrobe &amp; Brushes</span></button>
-                <button type="button" class="cc-tool-btn is-accent" data-open-modal="sketch">${iconSvg("sketchbook")}<span>Sketchpad</span></button>
-                <button type="button" class="cc-tool-btn" data-open-modal="stamps">${iconSvg("stamp")}<span>Stamps</span></button>
-                <button type="button" class="cc-tool-btn" data-open-modal="arcade">${iconSvg("arcade")}<span>TRIC Arcade</span></button>
+            <div class="cc-stage-bar">
+              <h2 class="cc-room-title" id="cc-room-title">Attic Studio</h2>
+              <div class="cc-stage-actions">
+                <button type="button" class="cc-stage-btn is-hidden" id="cc-stage-decorate">${iconSvg("pin")}<span>Decorate</span></button>
+                <button type="button" class="cc-stage-btn" data-open-modal="stamps">${iconSvg("stamp")}<span>Stamps</span></button>
               </div>
             </div>
 
@@ -489,32 +483,23 @@ export class CritterCoveUI {
 
             <div class="cc-decorate-bar is-hidden" id="cc-decorate-bar"></div>
 
-            <div class="cc-monologue-bar">
-              <div class="cc-mono-row">
-                <select class="cc-safe-select" id="cc-safe-phrase" aria-label="Quick inner monologue">
-                  <option value="">— quick thought —</option>
-                  ${safePhrasesHtml}
-                </select>
-                <form class="cc-thought-form" id="cc-thought-form">
-                  <input
-                    type="text"
-                    class="cc-thought-input"
-                    id="cc-thought-input"
-                    maxlength="90"
-                    placeholder="write a thought bubble into the rain..."
-                    autocomplete="off"
-                  />
-                  <button type="submit" class="cc-send-btn">Speak</button>
-                </form>
-                <button type="button" class="cc-jump-btn" id="cc-jump-btn" title="Hop / Dramatic Sigh">
-                  ${iconSvg("cloud")}
-                  <span>Jump / Sigh</span>
-                </button>
-              </div>
-              <div class="cc-emote-strip">
-                <span class="cc-emote-label">Moods:</span>
-                ${emotesHtml}
-              </div>
+            <div class="cc-thought-bar">
+              <select class="cc-safe-select" id="cc-safe-phrase" aria-label="Quick thought" title="Quick thought">
+                <option value="">...</option>
+                ${safePhrasesHtml}
+              </select>
+              <form class="cc-thought-form" id="cc-thought-form">
+                <input
+                  type="text"
+                  class="cc-thought-input"
+                  id="cc-thought-input"
+                  maxlength="90"
+                  placeholder="say something..."
+                  autocomplete="off"
+                />
+              </form>
+              <div class="cc-emote-strip">${emotesHtml}</div>
+              <button type="button" class="cc-jump-btn" id="cc-jump-btn">Jump</button>
             </div>
           </main>
         </div>
@@ -524,7 +509,7 @@ export class CritterCoveUI {
         <div class="cc-modal" id="cc-modal-box">
           <div class="cc-modal-head">
             <h3 class="cc-modal-title" id="cc-modal-title"></h3>
-            <button type="button" class="cc-modal-close" id="cc-modal-close" aria-label="Close modal">✕</button>
+            <button type="button" class="cc-modal-close" id="cc-modal-close" aria-label="Close">✕</button>
           </div>
           <div class="cc-modal-body" id="cc-modal-body"></div>
         </div>
@@ -543,7 +528,7 @@ export class CritterCoveUI {
     if (!canvas) return;
 
     const callbacks = {
-      onOpenShop: () => this.openModal("shop"),
+      onOpenShop: (shopId: ShopId = "vinyl") => this.openModal("shop", { shopId }),
       onOpenMinigame: (game: MinigameId) => {
         this.activeMinigame = game;
         this.openModal("arcade");
@@ -569,7 +554,6 @@ export class CritterCoveUI {
   // =========================================================================
 
   private bindGlobalEvents(): void {
-    // Unlock WebAudio on first user gesture
     const unlockOnce = () => {
       sfx.unlock();
       window.removeEventListener("pointerdown", unlockOnce);
@@ -601,11 +585,8 @@ export class CritterCoveUI {
       sfx.unlock();
       const enabled = store.toggleBgm();
       sfx.setBgmEnabled(enabled);
-      if (enabled) {
-        sfx.startBgm();
-      } else {
-        sfx.stopBgm();
-      }
+      if (enabled) sfx.startBgm();
+      else sfx.stopBgm();
       sfx.click();
     });
 
@@ -623,13 +604,7 @@ export class CritterCoveUI {
       if (!muted) sfx.click();
     });
 
-    // Header Profile button
-    this.root.querySelector("#cc-open-profile")?.addEventListener("click", () => {
-      sfx.click();
-      this.openModal("profile");
-    });
-
-    // Stage toolbar modal buttons
+    // Modal triggers
     this.root.querySelectorAll<HTMLButtonElement>("[data-open-modal]").forEach((btn) => {
       btn.addEventListener("click", () => {
         sfx.click();
@@ -638,7 +613,19 @@ export class CritterCoveUI {
       });
     });
 
-    // Safe thought dropdown
+    // Profile footer trigger
+    this.root.querySelector("#cc-profile-foot")?.addEventListener("click", () => {
+      sfx.click();
+      this.openModal("profile");
+    });
+
+    // Stage Decorate toggle (only visible in Attic Studio)
+    this.root.querySelector("#cc-stage-decorate")?.addEventListener("click", () => {
+      sfx.click();
+      this.toggleDecorateMode();
+    });
+
+    // Quick thought dropdown
     const safeSel = this.root.querySelector<HTMLSelectElement>("#cc-safe-phrase");
     safeSel?.addEventListener("change", () => {
       const val = safeSel.value;
@@ -648,7 +635,7 @@ export class CritterCoveUI {
       }
     });
 
-    // Free-text thought form
+    // Free-text thought input
     const thoughtForm = this.root.querySelector<HTMLFormElement>("#cc-thought-form");
     const thoughtInput = this.root.querySelector<HTMLInputElement>("#cc-thought-input");
     thoughtForm?.addEventListener("submit", (e) => {
@@ -660,7 +647,7 @@ export class CritterCoveUI {
       thoughtInput.value = "";
     });
 
-    // Jump / Sigh button
+    // Jump button
     this.root.querySelector("#cc-jump-btn")?.addEventListener("click", () => {
       sfx.pop();
       this.world?.triggerCritterJump();
@@ -674,7 +661,7 @@ export class CritterCoveUI {
       });
     });
 
-    // Modal close button & backdrop click
+    // Modal close
     this.root.querySelector("#cc-modal-close")?.addEventListener("click", () => {
       sfx.click();
       this.closeModal();
@@ -682,9 +669,7 @@ export class CritterCoveUI {
 
     const backdrop = this.root.querySelector("#cc-modal-backdrop");
     backdrop?.addEventListener("click", (e) => {
-      if (e.target === backdrop) {
-        this.closeModal();
-      }
+      if (e.target === backdrop) this.closeModal();
     });
 
     window.addEventListener("keydown", (e) => {
@@ -695,96 +680,52 @@ export class CritterCoveUI {
   }
 
   // =========================================================================
-  // DYNAMIC SIDEBAR / HEADER / DECORATOR RENDERING
+  // DYNAMIC PANELS
   // =========================================================================
 
   private renderDynamicPanels(): void {
     const state = store.getState();
     const active = store.getActiveCritter();
-    const room = ROOMS[state.currentRoom] ?? ROOMS.plaza;
+    const room = ROOMS[state.currentRoom] ?? ROOMS.den;
     const track = MIX_TRACKS[state.currentTrack] ?? MIX_TRACKS[0];
 
     // GP
     const gpEl = this.root.querySelector("#cc-gp-val");
     if (gpEl) gpEl.textContent = String(state.gp);
 
-    // Winamp state
+    // Winamp
     const winamp = this.root.querySelector("#cc-winamp");
-    const waArtist = this.root.querySelector("#cc-wa-artist");
     const waTrack = this.root.querySelector("#cc-wa-track");
     const waPlay = this.root.querySelector("#cc-wa-play");
     const waRain = this.root.querySelector("#cc-wa-rain");
     const waMute = this.root.querySelector("#cc-wa-mute");
 
-    const isPlaying = state.bgmEnabled && !state.muted;
-    winamp?.classList.toggle("is-playing", isPlaying);
-    if (waArtist) waArtist.textContent = track.artist.toUpperCase();
+    winamp?.classList.toggle("is-playing", state.bgmEnabled && !state.muted);
     if (waTrack) waTrack.textContent = track.title;
     if (waPlay) {
       waPlay.classList.toggle("is-active", state.bgmEnabled);
-      waPlay.innerHTML = state.bgmEnabled
-        ? `${iconSvg("stop")}<span>STOP</span>`
-        : `${iconSvg("play")}<span>PLAY</span>`;
+      waPlay.innerHTML = state.bgmEnabled ? iconSvg("stop") : iconSvg("play");
     }
-    if (waRain) {
-      waRain.classList.toggle("is-active", state.rainEnabled);
-    }
+    waRain?.classList.toggle("is-active", state.rainEnabled);
     if (waMute) {
       waMute.classList.toggle("is-active", state.muted);
       waMute.innerHTML = state.muted ? iconSvg("volumeOff") : iconSvg("volume");
     }
 
-    // Room heading
+    // Minimal stage bar
     const roomTitle = this.root.querySelector("#cc-room-title");
-    const roomSub = this.root.querySelector("#cc-room-sub");
     if (roomTitle) roomTitle.textContent = room.name;
-    if (roomSub) roomSub.textContent = room.subtitle;
 
-    // 1. LiveJournal Mini-Card
-    this.renderLiveJournalPanel(state, track.title);
+    const decBtn = this.root.querySelector("#cc-stage-decorate");
+    if (decBtn) {
+      decBtn.classList.toggle("is-hidden", state.currentRoom !== "den");
+      decBtn.classList.toggle("is-active", this.decorateMode && state.currentRoom === "den");
+    }
 
-    // 2. Active Critter Polaroid & Stats
     this.renderCritterPanel(active);
-
-    // 3. Squad Switcher
     this.renderSquadPanel(state, active);
-
-    // 4. Room Quick-Nav
-    this.renderRoomNavPanel(state.currentRoom);
-
-    // 5. Attic Studio Decorator Bar
+    this.renderProfileFooter(state);
     this.renderDecorateBar(state);
-  }
-
-  private renderLiveJournalPanel(state: GameState, trackTitle: string): void {
-    const el = this.root.querySelector("#cc-lj-panel");
-    if (!el) return;
-    const p = state.profile;
-
-    el.innerHTML = `
-      <div class="cc-lj-head">
-        <span class="cc-lj-handle">${iconSvg("profile")} @${escapeHtml(p.handle)}</span>
-        <button type="button" class="cc-lj-edit" id="cc-lj-edit-btn">[edit profile]</button>
-      </div>
-      <div class="cc-lj-row">
-        <span class="cc-lj-key">Mood:</span>
-        <span class="cc-lj-val">${escapeHtml(p.mood)}</span>
-      </div>
-      <div class="cc-lj-row">
-        <span class="cc-lj-key">Listening:</span>
-        <span class="cc-lj-val" title="${escapeHtml(trackTitle)}">${escapeHtml(trackTitle)}</span>
-      </div>
-      <div class="cc-lj-row">
-        <span class="cc-lj-key">Spinning:</span>
-        <span class="cc-lj-val">${escapeHtml(p.favoriteBand)}</span>
-      </div>
-      <div class="cc-lj-bio">"${escapeHtml(p.bio)}"</div>
-    `;
-
-    el.querySelector("#cc-lj-edit-btn")?.addEventListener("click", () => {
-      sfx.click();
-      this.openModal("profile");
-    });
   }
 
   private renderCritterPanel(critter: Critter | null): void {
@@ -793,11 +734,10 @@ export class CritterCoveUI {
 
     if (!critter) {
       el.innerHTML = `
-        <h3 class="cc-card-title">Active Critter</h3>
         <div class="cc-empty">
-          No critter in your attic yet.
+          No creature yet.
           <div style="margin-top:8px;">
-            <button type="button" class="cc-btn is-primary" id="cc-adopt-empty-btn">Adopt Your First Critter</button>
+            <button type="button" class="cc-btn is-primary" id="cc-adopt-empty-btn">Adopt</button>
           </div>
         </div>
       `;
@@ -813,6 +753,9 @@ export class CritterCoveUI {
     const xpNeeded = critter.level * 100;
     const xpPct = Math.min(100, Math.round((critter.xp / xpNeeded) * 100));
     const moodText = getCritterMoodStatus(critter);
+    const hunger = Math.round(critter.hunger);
+    const mood = Math.round(critter.happiness);
+    const energy = Math.round(critter.energy);
 
     el.innerHTML = `
       <div class="cc-polaroid-wrap">
@@ -824,12 +767,11 @@ export class CritterCoveUI {
               alt="${escapeHtml(critter.name)}"
               style="filter: ${escapeHtml(brush.cssFilter)};"
             />
-            <span class="cc-polaroid-mood-tag">${escapeHtml(moodText)}</span>
-            <span class="cc-polaroid-lvl-tag">LVL ${critter.level}</span>
+            <span class="cc-polaroid-mood">${escapeHtml(moodText)}</span>
           </div>
           <div class="cc-polaroid-caption">
             <span class="cc-polaroid-name" style="color:${escapeHtml(critter.badgeColor || "#1c1822")};">${escapeHtml(critter.name)}</span>
-            <span class="cc-polaroid-species">${escapeHtml(sp.name)}</span>
+            <span class="cc-polaroid-meta">${escapeHtml(sp.id)} · lv.${critter.level}</span>
           </div>
           <div class="cc-xp-bar" title="XP ${critter.xp} / ${xpNeeded}">
             <div class="cc-xp-fill" style="width:${xpPct}%"></div>
@@ -837,25 +779,25 @@ export class CritterCoveUI {
         </div>
       </div>
 
-      <div class="cc-stats-box">
-        <div class="cc-meter-row">
-          <div class="cc-meter-label"><span>HUNGER</span><span>${Math.round(critter.hunger)}%</span></div>
-          <div class="cc-meter-track"><div class="cc-meter-fill is-hunger" style="width:${Math.round(critter.hunger)}%"></div></div>
+      <div class="cc-stat-bars" style="margin-top:11px;">
+        <div class="cc-stat-row" title="Hunger: ${hunger}%">
+          ${iconSvg("coffee")}
+          <div class="cc-meter-track"><div class="cc-meter-fill is-hunger" style="width:${hunger}%"></div></div>
         </div>
-        <div class="cc-meter-row">
-          <div class="cc-meter-label"><span>MOOD</span><span>${Math.round(critter.happiness)}%</span></div>
-          <div class="cc-meter-track"><div class="cc-meter-fill is-mood" style="width:${Math.round(critter.happiness)}%"></div></div>
+        <div class="cc-stat-row" title="Mood: ${mood}%">
+          ${iconSvg("heart")}
+          <div class="cc-meter-track"><div class="cc-meter-fill is-mood" style="width:${mood}%"></div></div>
         </div>
-        <div class="cc-meter-row">
-          <div class="cc-meter-label"><span>ENERGY</span><span>${Math.round(critter.energy)}%</span></div>
-          <div class="cc-meter-track"><div class="cc-meter-fill is-energy" style="width:${Math.round(critter.energy)}%"></div></div>
+        <div class="cc-stat-row" title="Energy: ${energy}%">
+          ${iconSvg("moon")}
+          <div class="cc-meter-track"><div class="cc-meter-fill is-energy" style="width:${energy}%"></div></div>
         </div>
+      </div>
 
-        <div class="cc-quick-actions">
-          <button type="button" class="cc-action-btn" id="cc-act-pet">${iconSvg("heart")}<span>Pet</span></button>
-          <button type="button" class="cc-action-btn" id="cc-act-feed">${iconSvg("coffee")}<span>Feed</span></button>
-          <button type="button" class="cc-action-btn" id="cc-act-nap">${iconSvg("moon")}<span>Nap</span></button>
-        </div>
+      <div class="cc-care-row" style="margin-top:10px;">
+        <button type="button" class="cc-care-btn" id="cc-act-pet">Pet</button>
+        <button type="button" class="cc-care-btn" id="cc-act-feed">Feed</button>
+        <button type="button" class="cc-care-btn" id="cc-act-nap">Nap</button>
       </div>
     `;
 
@@ -888,9 +830,7 @@ export class CritterCoveUI {
 
     el.querySelector("#cc-act-nap")?.addEventListener("click", () => {
       const res = store.napActiveCritter();
-      if (res.ok) {
-        sfx.pet();
-      }
+      if (res.ok) sfx.pet();
     });
   }
 
@@ -898,7 +838,7 @@ export class CritterCoveUI {
     const el = this.root.querySelector("#cc-squad-panel");
     if (!el) return;
 
-    const slotsHtml = state.critters
+    const dotsHtml = state.critters
       .map((c) => {
         const sp = SPECIES[c.species] ?? SPECIES.pebblin;
         const brush = PAINT_BRUSHES[c.paintBrush] ?? PAINT_BRUSHES.classic;
@@ -906,32 +846,22 @@ export class CritterCoveUI {
         return `
           <button
             type="button"
-            class="cc-squad-slot ${isCurrent ? "is-active" : ""}"
+            class="cc-squad-dot ${isCurrent ? "is-active" : ""}"
             data-switch-critter="${escapeHtml(c.id)}"
             title="${escapeHtml(c.name)} (${escapeHtml(sp.name)})"
           >
             <img src="${escapeHtml(sp.sprite)}" alt="${escapeHtml(c.name)}" style="filter:${escapeHtml(brush.cssFilter)};" />
-            <span class="cc-squad-name">${escapeHtml(c.name)}</span>
           </button>
         `;
       })
       .join("");
 
-    const adoptSlotHtml =
+    const addBtnHtml =
       state.critters.length < 6
-        ? `<button type="button" class="cc-squad-slot cc-squad-add" id="cc-squad-adopt-btn">+ Adopt</button>`
+        ? `<button type="button" class="cc-squad-dot cc-squad-add" id="cc-squad-adopt-btn" title="Adopt creature">+</button>`
         : "";
 
-    el.innerHTML = `
-      <h3 class="cc-card-title">
-        <span>Attic Squad</span>
-        <span>${state.critters.length} / 6</span>
-      </h3>
-      <div class="cc-squad-grid">
-        ${slotsHtml}
-        ${adoptSlotHtml}
-      </div>
-    `;
+    el.innerHTML = `${dotsHtml}${addBtnHtml}`;
 
     el.querySelectorAll<HTMLButtonElement>("[data-switch-critter]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -950,47 +880,14 @@ export class CritterCoveUI {
     });
   }
 
-  private renderRoomNavPanel(currentRoom: RoomId): void {
-    const el = this.root.querySelector("#cc-rooms-panel");
+  private renderProfileFooter(state: GameState): void {
+    const el = this.root.querySelector("#cc-profile-foot");
     if (!el) return;
-
-    const roomsOrder: { id: RoomId; icon: IconName; tag: string }[] = [
-      { id: "plaza", icon: "vinyl", tag: "ROW" },
-      { id: "cove", icon: "moon", tag: "PIER" },
-      { id: "den", icon: "sketchbook", tag: "ATTIC" },
-      { id: "arcade", icon: "arcade", tag: "TRIC" },
-    ];
-
-    const listHtml = roomsOrder
-      .map((r) => {
-        const def = ROOMS[r.id];
-        return `
-          <button
-            type="button"
-            class="cc-room-btn ${currentRoom === r.id ? "is-current" : ""}"
-            data-nav-room="${r.id}"
-          >
-            <span class="cc-room-btn-left">${iconSvg(r.icon)}<span>${escapeHtml(def.name)}</span></span>
-            <span class="cc-room-tag">${r.tag}</span>
-          </button>
-        `;
-      })
-      .join("");
-
+    const p = state.profile;
     el.innerHTML = `
-      <h3 class="cc-card-title">Local Spots</h3>
-      <div class="cc-room-nav">${listHtml}</div>
+      <span class="cc-profile-foot-text"><strong>@${escapeHtml(p.handle)}</strong> · ${escapeHtml(p.mood)}</span>
+      ${iconSvg("pen")}
     `;
-
-    el.querySelectorAll<HTMLButtonElement>("[data-nav-room]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.navRoom as RoomId;
-        if (target && target !== store.getState().currentRoom) {
-          sfx.door();
-          this.world?.setRoom(target);
-        }
-      });
-    });
   }
 
   private renderDecorateBar(state: GameState): void {
@@ -1017,21 +914,18 @@ export class CritterCoveUI {
                   class="cc-dec-chip ${selected ? "is-selected" : ""}"
                   data-dec-item="${escapeHtml(it.id)}"
                 >
-                  <span>${escapeHtml(it.name)} (×${qty})</span>
+                  ${escapeHtml(it.name)} (×${qty})
                 </button>
               `;
             })
             .join("")
-        : `<span class="cc-decorate-hint">No boxed studio gear left — visit Barnaby's Shop or right-click placed items to pack them up.</span>`;
+        : `<span class="cc-decorate-hint">No boxed items. Pick up gear at Barnaby's or right-click placed items to pack.</span>`;
 
     bar.innerHTML = `
       <div class="cc-decorate-head">
-        <span class="cc-decorate-title">${iconSvg("pin")} Attic Studio Decorator</span>
-        <span class="cc-decorate-hint">Click floor to place • Drag to move • Right-click or Shift+Click to pack</span>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="cc-btn is-teal" id="cc-dec-sketch-btn">${iconSvg("sketchbook")} Sketchpad</button>
-          <button type="button" class="cc-btn is-primary" id="cc-dec-done-btn">Done Decorating</button>
-        </div>
+        <span class="cc-decorate-title">${iconSvg("pin")} Attic Decorator</span>
+        <span class="cc-decorate-hint">Click to place · Drag to move · Right-click to pack</span>
+        <button type="button" class="cc-btn is-primary" id="cc-dec-done-btn">Done</button>
       </div>
       <div class="cc-decorate-items">${chipsHtml}</div>
     `;
@@ -1044,11 +938,6 @@ export class CritterCoveUI {
         this.world?.setSelectedFurnitureItem(this.selectedFurnitureId);
         this.renderDecorateBar(store.getState());
       });
-    });
-
-    bar.querySelector("#cc-dec-sketch-btn")?.addEventListener("click", () => {
-      sfx.click();
-      this.openModal("sketch");
     });
 
     bar.querySelector("#cc-dec-done-btn")?.addEventListener("click", () => {
@@ -1064,14 +953,14 @@ export class CritterCoveUI {
       this.selectedFurnitureId = null;
     }
     this.world?.setDecorateMode(this.decorateMode, this.selectedFurnitureId);
-    this.renderDecorateBar(store.getState());
+    this.renderDynamicPanels();
   }
 
   // =========================================================================
   // MODAL LIFECYCLE
   // =========================================================================
 
-  private openModal(kind: ModalKind): void {
+  private openModal(kind: ModalKind, options?: OpenModalOptions): void {
     if (!kind) {
       this.closeModal();
       return;
@@ -1081,7 +970,14 @@ export class CritterCoveUI {
     this.activeModal = kind;
 
     if (kind === "shop") {
-      this.barnabyQuoteIdx = (this.barnabyQuoteIdx + 1) % BARNABY_QUOTES.length;
+      const targetShop = options?.shopId ?? this.activeShopId;
+      this.activeShopId = targetShop;
+      const cfg = SHOP_CONFIG[targetShop];
+      this.shopTab =
+        options?.shopTab && cfg.tabs.some((t) => t.id === options.shopTab)
+          ? options.shopTab
+          : cfg.tabs[0].id;
+      this.shopQuoteIdx = (this.shopQuoteIdx + 1) % cfg.quotes.length;
     } else if (kind === "profile") {
       const p = store.getState().profile;
       this.profileDraftHandle = p.handle;
@@ -1101,7 +997,6 @@ export class CritterCoveUI {
   }
 
   private closeModal(): void {
-    // Require at least one critter before dismissing initial adoption? Allow close if user already has one.
     if (this.activeModal === "adopt" && store.getState().critters.length === 0) {
       return;
     }
@@ -1135,35 +1030,37 @@ export class CritterCoveUI {
 
     switch (this.activeModal) {
       case "adopt":
-        titleEl.innerHTML = `${iconSvg("star")} Critter Adoption Shelter // Class of '03`;
+        titleEl.innerHTML = `${iconSvg("star")} Adopt a Creature`;
         this.renderAdoptModal(bodyEl);
         break;
       case "sketch":
-        titleEl.innerHTML = `${iconSvg("sketchbook")} Attic Zine Sketchpad &amp; Wall Pinboard`;
+        titleEl.innerHTML = `${iconSvg("sketchbook")} Sketchpad`;
         this.renderSketchModal(bodyEl);
         break;
       case "bag":
-        titleEl.innerHTML = `${iconSvg("bag")} Wardrobe, Paint Brushes &amp; Backpack`;
+        titleEl.innerHTML = `${iconSvg("bag")} Bag &amp; Wardrobe`;
         this.renderWardrobeModal(bodyEl);
         break;
-      case "shop":
-        titleEl.innerHTML = `${iconSvg("shop")} Barnaby's Vinyl, Thrift &amp; Zine Emporium`;
+      case "shop": {
+        const cfg = SHOP_CONFIG[this.activeShopId];
+        titleEl.innerHTML = `${iconSvg(this.activeShopId === "thrift" ? "brush" : "shop")} ${escapeHtml(cfg.title)}`;
         this.renderShopModal(bodyEl);
         break;
+      }
       case "profile":
-        titleEl.innerHTML = `${iconSvg("profile")} LiveJournal Mini-Profile Editor`;
+        titleEl.innerHTML = `${iconSvg("profile")} Profile`;
         this.renderProfileModal(bodyEl);
         break;
       case "map":
-        titleEl.innerHTML = `${iconSvg("map")} Sketchbook Island Map`;
+        titleEl.innerHTML = `${iconSvg("map")} Town Map`;
         this.renderMapModal(bodyEl);
         break;
       case "stamps":
-        titleEl.innerHTML = `${iconSvg("stamp")} Zine Stamp Book`;
+        titleEl.innerHTML = `${iconSvg("stamp")} Stamps`;
         this.renderStampsModal(bodyEl);
         break;
       case "arcade":
-        titleEl.innerHTML = `${iconSvg("arcade")} TRIC Club Back-Wall Arcade`;
+        titleEl.innerHTML = `${iconSvg("arcade")} TRIC Arcade`;
         this.renderArcadeModal(bodyEl);
         break;
       default:
@@ -1172,13 +1069,12 @@ export class CritterCoveUI {
   }
 
   // =========================================================================
-  // 1. ADOPTION CENTER MODAL (ALL 8 SPECIES)
+  // 1. ADOPTION CENTER (8 SPECIES)
   // =========================================================================
 
   private renderAdoptModal(body: HTMLElement): void {
     const selected = SPECIES[this.adoptSpecies] ?? SPECIES_LIST[0];
     const favItem = ITEMS_BY_ID[selected.favoriteFood];
-    const isFirst = store.getState().critters.length === 0;
 
     const cardsHtml = SPECIES_LIST.map(
       (sp) => `
@@ -1189,7 +1085,6 @@ export class CritterCoveUI {
         >
           <img src="${escapeHtml(sp.sprite)}" alt="${escapeHtml(sp.name)}" />
           <div class="cc-species-name">${escapeHtml(sp.name)}</div>
-          <div class="cc-species-title">${escapeHtml(sp.title)}</div>
         </button>
       `
     ).join("");
@@ -1201,37 +1096,29 @@ export class CritterCoveUI {
           class="cc-swatch ${hex === this.adoptBadgeColor ? "is-selected" : ""}"
           style="background:${hex};"
           data-pick-badge="${hex}"
-          aria-label="Nameplate tint ${hex}"
+          aria-label="Nameplate ink ${hex}"
         ></button>
       `
     ).join("");
 
     body.innerHTML = `
-      <div class="cc-adopt-intro">
-        ${
-          isFirst
-            ? "Welcome to CritterCove '03. Pick a weird little companion to haunt Rainy Record Row, draw zines in the attic, and spin side B with."
-            : "Adopt another companion for your Attic Squad (up to 6 critters total)."
-        }
-      </div>
-
       <div class="cc-species-grid">${cardsHtml}</div>
 
       <div class="cc-adopt-detail">
         <div>
-          <div style="font-family:var(--font-zine);font-size:16px;color:var(--cream);">
-            ${escapeHtml(selected.name)} — <span style="color:var(--ochre);">${escapeHtml(selected.title)}</span>
+          <div style="font-family:var(--font-zine);font-size:15px;color:var(--cream);">
+            ${escapeHtml(selected.name)} · <span style="color:var(--ochre);">${escapeHtml(selected.title)}</span>
           </div>
           <div class="cc-adopt-quote">"${escapeHtml(selected.signatureQuote)}"</div>
           <p class="cc-adopt-desc">${escapeHtml(selected.description)}</p>
           <div class="cc-adopt-meta">
-            Vibe: ${escapeHtml(selected.personality)} • Favorite: ${escapeHtml(favItem?.name ?? selected.favoriteFood)}
+            Favorite: ${escapeHtml(favItem?.name ?? selected.favoriteFood)}
           </div>
         </div>
 
         <div>
           <div class="cc-form-group">
-            <label class="cc-form-label" for="cc-adopt-name">Critter Name</label>
+            <label class="cc-form-label" for="cc-adopt-name">Name</label>
             <div class="cc-name-row">
               <input
                 type="text"
@@ -1246,12 +1133,12 @@ export class CritterCoveUI {
           </div>
 
           <div class="cc-form-group">
-            <span class="cc-form-label">Nameplate Ink Tint</span>
+            <span class="cc-form-label">Ink Tint</span>
             <div class="cc-swatches">${swatchesHtml}</div>
           </div>
 
-          <button type="button" class="cc-btn is-primary" id="cc-confirm-adopt-btn" style="width:100%;margin-top:4px;">
-            ${iconSvg("heart")} Bring ${escapeHtml(this.adoptName.trim() || selected.name)} Home
+          <button type="button" class="cc-btn is-primary" id="cc-confirm-adopt-btn" style="width:100%;">
+            Adopt ${escapeHtml(this.adoptName.trim() || selected.name)}
           </button>
         </div>
       </div>
@@ -1270,19 +1157,16 @@ export class CritterCoveUI {
     nameInput?.addEventListener("input", () => {
       this.adoptName = nameInput.value;
       if (confirmBtn) {
-        confirmBtn.innerHTML = `${iconSvg("heart")} Bring ${escapeHtml(this.adoptName.trim() || selected.name)} Home`;
+        confirmBtn.textContent = `Adopt ${this.adoptName.trim() || selected.name}`;
       }
     });
 
     body.querySelector("#cc-rand-name-btn")?.addEventListener("click", () => {
       sfx.click();
-      const pick =
-        INDIE_RANDOM_NAMES[Math.floor(Math.random() * INDIE_RANDOM_NAMES.length)];
+      const pick = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
       this.adoptName = pick;
       if (nameInput) nameInput.value = pick;
-      if (confirmBtn) {
-        confirmBtn.innerHTML = `${iconSvg("heart")} Bring ${escapeHtml(pick)} Home`;
-      }
+      if (confirmBtn) confirmBtn.textContent = `Adopt ${pick}`;
     });
 
     body.querySelectorAll<HTMLButtonElement>("[data-pick-badge]").forEach((btn) => {
@@ -1309,14 +1193,14 @@ export class CritterCoveUI {
   }
 
   // =========================================================================
-  // 2. ZINE SKETCHPAD MODAL
+  // 2. ZINE SKETCHPAD + GALLERY
   // =========================================================================
 
   private renderSketchModal(body: HTMLElement): void {
     const tools: { id: SketchTool; label: string }[] = [
       { id: "charcoal", label: "Charcoal" },
-      { id: "sharpie", label: "Red Sharpie" },
-      { id: "ink", label: "Ink Pen" },
+      { id: "sharpie", label: "Sharpie" },
+      { id: "ink", label: "Ink" },
       { id: "whiteout", label: "White-Out" },
     ];
 
@@ -1337,7 +1221,7 @@ export class CritterCoveUI {
           class="cc-swatch ${this.sketchColor === hex ? "is-selected" : ""}"
           style="background:${hex};"
           data-sketch-color="${hex}"
-          aria-label="Ink color ${hex}"
+          aria-label="Color ${hex}"
         ></button>
       `
     ).join("");
@@ -1350,39 +1234,39 @@ export class CritterCoveUI {
 
         <div class="cc-sketch-tools">
           <div class="cc-form-group" style="margin-bottom:0;">
-            <span class="cc-form-label">Drawing Tool</span>
+            <span class="cc-form-label">Tool</span>
             <div class="cc-tool-grid">${toolsHtml}</div>
           </div>
 
           <div class="cc-form-group" style="margin-bottom:0;">
-            <span class="cc-form-label">Indie Ink Swatches</span>
+            <span class="cc-form-label">Ink</span>
             <div class="cc-swatches">${swatchesHtml}</div>
           </div>
 
           <div class="cc-form-group" style="margin-bottom:0;">
-            <label class="cc-form-label" for="cc-sketch-size">Brush Size: <span id="cc-sketch-size-val">${this.sketchSize}px</span></label>
+            <label class="cc-form-label" for="cc-sketch-size">Size · <span id="cc-sketch-size-val">${this.sketchSize}px</span></label>
             <input type="range" id="cc-sketch-size" min="1" max="16" value="${this.sketchSize}" />
           </div>
 
           <div style="display:flex;gap:6px;">
             <button type="button" class="cc-btn" id="cc-sketch-undo" style="flex:1;">Undo</button>
-            <button type="button" class="cc-btn" id="cc-sketch-clear" style="flex:1;">Clear Page</button>
+            <button type="button" class="cc-btn" id="cc-sketch-clear" style="flex:1;">Clear</button>
           </div>
 
           <div class="cc-form-group" style="margin-bottom:0;">
-            <label class="cc-form-label" for="cc-sketch-title">Polaroid Title</label>
+            <label class="cc-form-label" for="cc-sketch-title">Title</label>
             <input
               type="text"
               id="cc-sketch-title"
               class="cc-input"
               maxlength="32"
               value="${escapeHtml(this.sketchTitle)}"
-              placeholder="e.g. 2am rain study"
+              placeholder="2am rain study"
             />
           </div>
 
           <button type="button" class="cc-btn is-primary" id="cc-sketch-save">
-            ${iconSvg("pin")} Save &amp; Pin to Attic Wall (+20 GP)
+            ${iconSvg("pin")} Save &amp; Pin (+20 GP)
           </button>
         </div>
       </div>
@@ -1456,7 +1340,7 @@ export class CritterCoveUI {
     body.querySelector("#cc-sketch-save")?.addEventListener("click", () => {
       if (!this.sketchpad) return;
       const dataUrl = this.sketchpad.exportDataUrl();
-      const title = this.sketchTitle.trim() || "Untitled Zine Page";
+      const title = this.sketchTitle.trim() || "Untitled";
       const saved = store.saveSketch(title, dataUrl);
       if (saved) {
         sfx.shutter();
@@ -1476,8 +1360,8 @@ export class CritterCoveUI {
 
     if (state.sketches.length === 0) {
       gallery.innerHTML = `
-        <div class="cc-card-title" style="margin-bottom:6px;">Pinned Zine Gallery (0)</div>
-        <div class="cc-empty">No saved zine pages yet. Draw something moody above and pin it to your Attic Studio wall!</div>
+        <div class="cc-section-head"><span>Gallery (0)</span></div>
+        <div class="cc-empty">No saved sketches yet.</div>
       `;
       return;
     }
@@ -1491,9 +1375,9 @@ export class CritterCoveUI {
             <div class="cc-zine-thumb-title">${escapeHtml(sk.title)}</div>
             <div class="cc-zine-thumb-actions">
               <button type="button" class="cc-zine-mini-btn ${isPinned ? "is-pin" : ""}" data-pin-sketch="${escapeHtml(sk.id)}">
-                ${isPinned ? "Pinned on Wall" : "Pin to Attic"}
+                ${isPinned ? "Pinned" : "Pin"}
               </button>
-              <button type="button" class="cc-zine-mini-btn is-del" data-del-sketch="${escapeHtml(sk.id)}" title="Delete Sketch">
+              <button type="button" class="cc-zine-mini-btn is-del" data-del-sketch="${escapeHtml(sk.id)}" title="Delete">
                 ${iconSvg("trash")}
               </button>
             </div>
@@ -1503,9 +1387,8 @@ export class CritterCoveUI {
       .join("");
 
     gallery.innerHTML = `
-      <div class="cc-card-title" style="margin-bottom:6px;">
-        <span>Pinned Zine Gallery (${state.sketches.length} / 12)</span>
-        <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);">Click to hang on your Attic Studio wall</span>
+      <div class="cc-section-head">
+        <span>Gallery (${state.sketches.length} / 12)</span>
       </div>
       <div class="cc-gallery-grid">${thumbsHtml}</div>
     `;
@@ -1529,7 +1412,7 @@ export class CritterCoveUI {
   }
 
   // =========================================================================
-  // 3. WARDROBE & PAINT BRUSH STUDIO MODAL
+  // 3. BAG, WARDROBE & PAINT BRUSHES
   // =========================================================================
 
   private renderWardrobeModal(body: HTMLElement): void {
@@ -1537,10 +1420,10 @@ export class CritterCoveUI {
     const active = store.getActiveCritter();
 
     const tabs: { id: BagTab; label: string }[] = [
-      { id: "wearables", label: "Head / Face / Neck-Back" },
+      { id: "wearables", label: "Wardrobe" },
       { id: "brushes", label: "Paint Brushes" },
       { id: "food", label: "Snacks" },
-      { id: "furniture", label: "Studio Furniture" },
+      { id: "furniture", label: "Studio" },
     ];
 
     const tabsHtml = tabs
@@ -1557,9 +1440,9 @@ export class CritterCoveUI {
 
     if (this.bagTab === "wearables") {
       const slots: { slot: WearableSlot; label: string; equipped: string | null }[] = [
-        { slot: "hat", label: "Headwear", equipped: active?.equippedHat ?? null },
-        { slot: "eyewear", label: "Face & Aura", equipped: active?.equippedEyewear ?? null },
-        { slot: "neck", label: "Neck & Back", equipped: active?.equippedNeck ?? null },
+        { slot: "hat", label: "Head", equipped: active?.equippedHat ?? null },
+        { slot: "eyewear", label: "Face", equipped: active?.equippedEyewear ?? null },
+        { slot: "neck", label: "Neck / Back", equipped: active?.equippedNeck ?? null },
       ];
 
       contentHtml = slots
@@ -1575,16 +1458,11 @@ export class CritterCoveUI {
                     return `
                       <div class="cc-item-card ${isEq ? "is-equipped" : ""}">
                         <div>
-                          <div class="cc-item-head">
-                            <div>
-                              <div class="cc-item-name">
-                                ${it.color ? `<span class="cc-item-swatch" style="background:${escapeHtml(it.color)};"></span>` : ""}
-                                ${escapeHtml(it.name)}
-                              </div>
-                              <div class="cc-item-cat">${escapeHtml(s.label)}</div>
-                            </div>
+                          <div class="cc-item-name">
+                            ${it.color ? `<span class="cc-item-swatch" style="background:${escapeHtml(it.color)};"></span>` : ""}
+                            ${escapeHtml(it.name)}
                           </div>
-                          <p class="cc-item-desc">${escapeHtml(it.description)}</p>
+                          <p class="cc-item-desc" style="margin-top:3px;">${escapeHtml(it.description)}</p>
                         </div>
                         <button
                           type="button"
@@ -1592,13 +1470,13 @@ export class CritterCoveUI {
                           data-equip-slot="${s.slot}"
                           data-equip-id="${isEq ? "" : escapeHtml(it.id)}"
                         >
-                          ${isEq ? "Unequip" : "Wear Now"}
+                          ${isEq ? "Unequip" : "Wear"}
                         </button>
                       </div>
                     `;
                   })
                   .join("")
-              : `<div class="cc-empty">No ${escapeHtml(s.label.toLowerCase())} owned yet. Check Barnaby's Vinyl &amp; Thrift!</div>`;
+              : `<div class="cc-empty">None owned yet — visit Velvet &amp; Ink.</div>`;
 
           return `
             <div>
@@ -1628,9 +1506,9 @@ export class CritterCoveUI {
               ${
                 owned
                   ? `<button type="button" class="cc-btn ${isEquipped ? "is-ochre" : "is-primary"}" data-apply-brush="${id}" ${isEquipped ? "disabled" : ""}>
-                      ${isEquipped ? "Current Finish" : "Apply Paint Brush"}
+                      ${isEquipped ? "Active" : "Apply"}
                     </button>`
-                  : `<button type="button" class="cc-btn" data-goto-shop-brush="1">Locked — Buy at Barnaby's</button>`
+                  : `<button type="button" class="cc-btn" data-goto-thrift-brush="1">Velvet &amp; Ink</button>`
               }
             </div>
           `;
@@ -1644,9 +1522,9 @@ export class CritterCoveUI {
       if (foods.length === 0) {
         contentHtml = `
           <div class="cc-empty">
-            Your backpack is out of late-night snacks.
+            No snacks in bag.
             <div style="margin-top:8px;">
-              <button type="button" class="cc-btn is-primary" data-goto-shop-food="1">Visit Barnaby's Counter</button>
+              <button type="button" class="cc-btn is-primary" data-goto-vinyl-food="1">Barnaby's Counter</button>
             </div>
           </div>
         `;
@@ -1664,12 +1542,11 @@ export class CritterCoveUI {
                   </div>
                   <p class="cc-item-desc">${escapeHtml(it.description)}</p>
                   <div class="cc-item-stats">
-                    Hunger +${it.hunger ?? 0} • Mood +${it.happiness ?? 0} • Energy +${it.energy ?? 0}
-                    ${isFav ? " • FAVORITE" : ""}
+                    Hunger +${it.hunger ?? 0} · Mood +${it.happiness ?? 0} · Energy +${it.energy ?? 0}${isFav ? " · Fav" : ""}
                   </div>
                 </div>
                 <button type="button" class="cc-btn is-primary" data-feed-item="${escapeHtml(it.id)}">
-                  ${iconSvg("coffee")} Feed ${escapeHtml(active?.name ?? "Critter")}
+                  Feed ${escapeHtml(active?.name ?? "")}
                 </button>
               </div>
             `;
@@ -1694,21 +1571,21 @@ export class CritterCoveUI {
                   <p class="cc-item-desc">${escapeHtml(it.description)}</p>
                 </div>
                 <button type="button" class="cc-btn is-teal" data-place-in-den="${escapeHtml(it.id)}">
-                  Place in Attic Studio
+                  Place in Attic
                 </button>
               </div>
             `
               )
               .join("")}</div>`
-          : `<div class="cc-empty">No boxed studio gear in storage. Placed items in your Attic: ${state.denFurniture.length}.</div>`;
+          : `<div class="cc-empty">No boxed items. Placed in Attic: ${state.denFurniture.length}.</div>`;
 
       contentHtml = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);">
-            Placed in Attic Studio: ${state.denFurniture.length} item(s)
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">
+            Placed in Attic: ${state.denFurniture.length}
           </span>
           <button type="button" class="cc-btn is-primary" id="cc-jump-decorate-btn">
-            ${iconSvg("pin")} Open Attic Studio Decorator
+            ${iconSvg("pin")} Decorate Attic
           </button>
         </div>
         ${list}
@@ -1732,35 +1609,32 @@ export class CritterCoveUI {
       btn.addEventListener("click", () => {
         const slot = btn.dataset.equipSlot as WearableSlot;
         const id = btn.dataset.equipId || null;
-        if (store.equipWearable(slot, id)) {
-          sfx.pop();
-        }
+        if (store.equipWearable(slot, id)) sfx.pop();
       });
     });
 
     body.querySelectorAll<HTMLButtonElement>("[data-apply-brush]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const brushId = btn.dataset.applyBrush as PaintBrushId;
-        const res = store.applyPaintBrush(brushId);
-        if (res.ok) {
-          sfx.stamp();
-        }
+        if (store.applyPaintBrush(brushId).ok) sfx.stamp();
       });
     });
 
-    body.querySelectorAll("[data-goto-shop-brush]").forEach((btn) => {
+    body.querySelectorAll("[data-goto-thrift-brush]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        sfx.click();
-        this.shopFilter = "brush";
-        this.openModal("shop");
+        sfx.door();
+        this.closeModal();
+        this.world?.setRoom("thrift");
+        this.openModal("shop", { shopId: "thrift", shopTab: "brush" });
       });
     });
 
-    body.querySelectorAll("[data-goto-shop-food]").forEach((btn) => {
+    body.querySelectorAll("[data-goto-vinyl-food]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        sfx.click();
-        this.shopFilter = "food";
-        this.openModal("shop");
+        sfx.door();
+        this.closeModal();
+        this.world?.setRoom("shop");
+        this.openModal("shop", { shopId: "vinyl", shopTab: "food" });
       });
     });
 
@@ -1768,8 +1642,7 @@ export class CritterCoveUI {
       btn.addEventListener("click", () => {
         const id = btn.dataset.feedItem;
         if (!id) return;
-        const res = store.feedActiveCritter(id);
-        if (res.ok) {
+        if (store.feedActiveCritter(id).ok) {
           sfx.feed();
           this.world?.triggerCritterJump();
         }
@@ -1797,35 +1670,25 @@ export class CritterCoveUI {
   }
 
   // =========================================================================
-  // 4. BARNABY'S VINYL, THRIFT & ZINE EMPORIUM MODAL
+  // 4. TWO TRAVERSABLE SHOPS (BARNABY'S VINYL & VELVET & INK THRIFT)
   // =========================================================================
 
   private renderShopModal(body: HTMLElement): void {
     const state = store.getState();
-    const filters: { id: ShopFilter; label: string }[] = [
-      { id: "all", label: "All" },
-      { id: "food", label: "Snacks" },
-      { id: "hat", label: "Head" },
-      { id: "eyewear", label: "Face" },
-      { id: "neck", label: "Neck/Back" },
-      { id: "brush", label: "Paint Brushes" },
-      { id: "furniture", label: "Studio" },
-    ];
+    const cfg = SHOP_CONFIG[this.activeShopId];
+    const quote = cfg.quotes[this.shopQuoteIdx % cfg.quotes.length];
 
-    const tabsHtml = filters
+    const tabsHtml = cfg.tabs
       .map(
-        (f) => `
-        <button type="button" class="cc-tab ${this.shopFilter === f.id ? "is-active" : ""}" data-shop-filter="${f.id}">
-          ${escapeHtml(f.label)}
+        (t) => `
+        <button type="button" class="cc-tab ${this.shopTab === t.id ? "is-active" : ""}" data-shop-tab="${t.id}">
+          ${escapeHtml(t.label)}
         </button>
       `
       )
       .join("");
 
-    const items =
-      this.shopFilter === "all"
-        ? SHOP_ITEMS
-        : SHOP_ITEMS.filter((it) => it.category === this.shopFilter);
+    const items = SHOP_ITEMS.filter((it) => it.category === this.shopTab);
 
     const cardsHtml = items
       .map((it) => {
@@ -1848,14 +1711,14 @@ export class CritterCoveUI {
                     ${it.color ? `<span class="cc-item-swatch" style="background:${escapeHtml(it.color)};"></span>` : ""}
                     ${escapeHtml(it.name)}
                   </div>
-                  <div class="cc-item-cat">${escapeHtml(getCategoryLabel(it.category))}${qtyInBag > 0 ? ` • In Bag: ${qtyInBag}` : ""}</div>
+                  ${qtyInBag > 0 ? `<div class="cc-item-cat">In bag: ${qtyInBag}</div>` : ""}
                 </div>
                 <span class="cc-item-price">${it.price} GP</span>
               </div>
-              <p class="cc-item-desc">${escapeHtml(it.description)}</p>
+              <p class="cc-item-desc" style="margin-top:4px;">${escapeHtml(it.description)}</p>
               ${
                 it.category === "food"
-                  ? `<div class="cc-item-stats">Hunger +${it.hunger ?? 0} • Mood +${it.happiness ?? 0} • Energy +${it.energy ?? 0}</div>`
+                  ? `<div class="cc-item-stats" style="margin-top:4px;">Hunger +${it.hunger ?? 0} · Mood +${it.happiness ?? 0} · Energy +${it.energy ?? 0}</div>`
                   : ""
               }
             </div>
@@ -1865,7 +1728,7 @@ export class CritterCoveUI {
               data-buy-item="${escapeHtml(it.id)}"
               ${alreadyOwned || !canAfford ? "disabled" : ""}
             >
-              ${alreadyOwned ? "Owned" : canAfford ? `Buy (${it.price} GP)` : `Need ${it.price - state.gp} GP`}
+              ${alreadyOwned ? "Owned" : canAfford ? `Buy · ${it.price} GP` : `Need ${it.price - state.gp} GP`}
             </button>
           </div>
         `;
@@ -1873,11 +1736,11 @@ export class CritterCoveUI {
       .join("");
 
     body.innerHTML = `
-      <div class="cc-barnaby-banner">
-        <img class="cc-barnaby-pic" src="/creatures/assets/barnaby.png" alt="Barnaby" />
-        <div style="flex:1;">
-          <div class="cc-barnaby-name">BARNABY // CLERK &amp; VINYL SNOB</div>
-          <div class="cc-barnaby-quote">"${escapeHtml(BARNABY_QUOTES[this.barnabyQuoteIdx])}"</div>
+      <div class="cc-shop-banner ${this.activeShopId === "thrift" ? "is-thrift" : ""}">
+        <img class="cc-shop-pic" src="${escapeHtml(cfg.avatar)}" alt="${escapeHtml(cfg.clerk)}" />
+        <div style="flex:1;min-width:0;">
+          <div class="cc-shop-clerk">${escapeHtml(cfg.clerk)}</div>
+          <div class="cc-shop-quote">"${escapeHtml(quote)}"</div>
         </div>
         <div class="cc-gp-badge">${iconSvg("coin")} ${state.gp} GP</div>
       </div>
@@ -1886,10 +1749,10 @@ export class CritterCoveUI {
       <div class="cc-item-grid">${cardsHtml}</div>
     `;
 
-    body.querySelectorAll<HTMLButtonElement>("[data-shop-filter]").forEach((btn) => {
+    body.querySelectorAll<HTMLButtonElement>("[data-shop-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         sfx.click();
-        this.shopFilter = btn.dataset.shopFilter as ShopFilter;
+        this.shopTab = btn.dataset.shopTab as ItemCategory;
         this.renderShopModal(body);
       });
     });
@@ -1899,17 +1762,14 @@ export class CritterCoveUI {
         const id = btn.dataset.buyItem;
         if (!id) return;
         const res = store.buyItem(id);
-        if (res.ok) {
-          sfx.coin();
-        } else {
-          sfx.bad();
-        }
+        if (res.ok) sfx.coin();
+        else sfx.bad();
       });
     });
   }
 
   // =========================================================================
-  // 5. LIVEJOURNAL PROFILE EDITOR MODAL
+  // 5. PROFILE EDITOR
   // =========================================================================
 
   private renderProfileModal(body: HTMLElement): void {
@@ -1924,7 +1784,7 @@ export class CritterCoveUI {
     body.innerHTML = `
       <form id="cc-profile-form">
         <div class="cc-form-group">
-          <label class="cc-form-label" for="cc-lj-handle-in">@Handle</label>
+          <label class="cc-form-label" for="cc-lj-handle-in">Handle</label>
           <input
             type="text"
             id="cc-lj-handle-in"
@@ -1936,12 +1796,12 @@ export class CritterCoveUI {
         </div>
 
         <div class="cc-form-group">
-          <span class="cc-form-label">Current Mood</span>
+          <span class="cc-form-label">Mood</span>
           <div class="cc-mood-grid">${moodChipsHtml}</div>
         </div>
 
         <div class="cc-form-group">
-          <label class="cc-form-label" for="cc-lj-band-in">Favorite Band / Record</label>
+          <label class="cc-form-label" for="cc-lj-band-in">Spinning</label>
           <input
             type="text"
             id="cc-lj-band-in"
@@ -1953,19 +1813,19 @@ export class CritterCoveUI {
         </div>
 
         <div class="cc-form-group">
-          <label class="cc-form-label" for="cc-lj-bio-in">2-Line Lyric Bio</label>
+          <label class="cc-form-label" for="cc-lj-bio-in">Note</label>
           <textarea
             id="cc-lj-bio-in"
             class="cc-textarea"
             rows="2"
             maxlength="120"
-            placeholder="people always leave. at least the vinyl stays."
+            placeholder="drawing in the dark while side B spins."
           >${escapeHtml(this.profileDraftBio)}</textarea>
         </div>
 
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
           <button type="button" class="cc-btn" id="cc-profile-cancel">Cancel</button>
-          <button type="submit" class="cc-btn is-primary">Save LiveJournal Card</button>
+          <button type="submit" class="cc-btn is-primary">Save</button>
         </div>
       </form>
     `;
@@ -2013,7 +1873,7 @@ export class CritterCoveUI {
   }
 
   // =========================================================================
-  // 6. SKETCHBOOK ISLAND MAP MODAL
+  // 6. 7-LOCATION SKETCHBOOK MAP
   // =========================================================================
 
   private renderMapModal(body: HTMLElement): void {
@@ -2034,11 +1894,8 @@ export class CritterCoveUI {
 
     body.innerHTML = `
       <div class="cc-map-frame">
-        <img class="cc-map-img" src="/creatures/assets/island-map.png" alt="CritterCove Island Map" />
+        <img class="cc-map-img" src="/creatures/assets/island-map.png" alt="Town Map" />
         ${pinsHtml}
-      </div>
-      <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-align:center;">
-        Click any inked pin to fast-travel across town.
       </div>
     `;
 
@@ -2055,7 +1912,7 @@ export class CritterCoveUI {
   }
 
   // =========================================================================
-  // 7. STAMP BOOK MODAL
+  // 7. STAMPS
   // =========================================================================
 
   private renderStampsModal(body: HTMLElement): void {
@@ -2069,7 +1926,7 @@ export class CritterCoveUI {
           <div>
             <div class="cc-stamp-name">${escapeHtml(st.name)}</div>
             <div class="cc-stamp-desc">${escapeHtml(st.description)}</div>
-            <div class="cc-stamp-reward">${isDone ? "INKED" : `REWARD: +${st.rewardGp} GP`}</div>
+            <div class="cc-stamp-reward">${isDone ? "Inked" : `+${st.rewardGp} GP`}</div>
           </div>
         </div>
       `;
@@ -2077,7 +1934,7 @@ export class CritterCoveUI {
 
     body.innerHTML = `
       <div class="cc-stamp-summary">
-        <span>COLLECTED ZINE STAMPS</span>
+        <span>Collected</span>
         <strong>${unlocked.size} / ${STAMPS.length}</strong>
       </div>
       <div class="cc-stamp-grid">${cardsHtml}</div>
@@ -2085,7 +1942,7 @@ export class CritterCoveUI {
   }
 
   // =========================================================================
-  // 8. TRIC ARCADE MODAL
+  // 8. TRIC ARCADE
   // =========================================================================
 
   private renderArcadeModal(body: HTMLElement): void {
@@ -2101,7 +1958,7 @@ export class CritterCoveUI {
           data-arcade-game="${g.id}"
         >
           <span class="cc-arcade-tab-title">${iconSvg(g.icon)} ${escapeHtml(g.label)}</span>
-          <span class="cc-arcade-tab-hs">BEST: ${scores[g.id] ?? 0}</span>
+          <span class="cc-arcade-tab-hs">Best: ${scores[g.id] ?? 0}</span>
         </button>
       `
     ).join("");
@@ -2113,19 +1970,18 @@ export class CritterCoveUI {
       </div>
       <div class="cc-arcade-footer">
         <span id="cc-arcade-desc">${escapeHtml(currentMeta.subtitle)}</span>
-        <button type="button" class="cc-btn is-primary" id="cc-arcade-restart">Restart Cabinet</button>
+        <button type="button" class="cc-btn is-primary" id="cc-arcade-restart">Restart</button>
       </div>
     `;
 
     const canvas = body.querySelector<HTMLCanvasElement>("#minigame-canvas");
     if (canvas) {
       this.minigameHost = new MinigameHost(canvas, (_result: MinigameResult) => {
-        // High score badges refresh on next tab click or restart
         const latest = store.getState().stats.highScores;
         body.querySelectorAll<HTMLButtonElement>("[data-arcade-game]").forEach((btn) => {
           const gid = btn.dataset.arcadeGame as MinigameId;
           const hs = btn.querySelector(".cc-arcade-tab-hs");
-          if (hs && gid) hs.textContent = `BEST: ${latest[gid] ?? 0}`;
+          if (hs && gid) hs.textContent = `Best: ${latest[gid] ?? 0}`;
         });
       });
       this.minigameHost.start(this.activeMinigame);
@@ -2187,7 +2043,7 @@ export class CritterCoveUI {
 
     window.setTimeout(() => {
       node.remove();
-    }, 4200);
+    }, 4000);
   }
 
   public destroy(): void {
@@ -2201,8 +2057,9 @@ export class CritterCoveUI {
   }
 }
 
-// Auto-mount on browser boot
-const mountEl = document.getElementById("crittercove-app");
+const mountEl =
+  document.getElementById("creatures-app") ??
+  document.getElementById("crittercove-app");
 if (mountEl) {
   new CritterCoveUI(mountEl);
 }

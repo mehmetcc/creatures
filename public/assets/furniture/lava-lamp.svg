@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 155" width="110" height="155">
+  <defs>
+    <radialGradient id="lava-halo" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#e5b35a" stop-opacity="0.46"/>
+      <stop offset="52%" stop-color="#ae4a60" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#8e3347" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lava-liquid" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#662231"/>
+      <stop offset="48%" stop-color="#8e3347"/>
+      <stop offset="86%" stop-color="#b85a44"/>
+      <stop offset="100%" stop-color="#c79443"/>
+    </linearGradient>
+    <linearGradient id="lava-brass" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#946828"/>
+      <stop offset="32%" stop-color="#e3ba68"/>
+      <stop offset="65%" stop-color="#c79443"/>
+      <stop offset="100%" stop-color="#7c541f"/>
+    </linearGradient>
+    <linearGradient id="stool-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9e704c"/>
+      <stop offset="60%" stop-color="#7d5438"/>
+      <stop offset="100%" stop-color="#634029"/>
+    </linearGradient>
+    <clipPath id="lava-bottle-clip">
+      <path d="M 46 28 L 64 28 C 69 44, 72 60, 68 72 L 42 72 C 38 60, 41 44, 46 28 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Soft Warm Ambient Halo -->
+  <ellipse cx="55" cy="54" rx="46" ry="44" fill="url(#lava-halo)"/>
+
+  <!-- Ground Contact Shadow -->
+  <ellipse cx="55" cy="144" rx="37" ry="7.5" fill="rgba(20,14,26,0.28)"/>
+
+  <!-- Round Wooden Bedside Stool -->
+  <g id="wooden-stool">
+    <!-- Subtle black power cord draping off back edge -->
+    <path d="M 67 91 C 79 92, 84 102, 80 114 C 77 123, 83 132, 91 135" fill="none" stroke="#1d1822" stroke-width="3.2" stroke-linecap="round"/>
+
+    <!-- Back stool leg (darker walnut for depth) -->
+    <path d="M 52 103 L 58 103 L 59 138 C 59 140, 51 140, 51 138 Z" fill="#5a3a25" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+    <!-- Lower wooden stretcher rung -->
+    <path d="M 32 126 Q 55 131 78 126" fill="none" stroke="#1d1822" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M 32 126 Q 55 131 78 126" fill="none" stroke="#6c472f" stroke-width="2.8" stroke-linecap="round"/>
+
+    <!-- Left splayed walnut leg -->
+    <path d="M 32 103 L 40 104 L 33 142 C 32 144, 26 144, 25 141 Z" fill="#7d5438" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+    <line x1="33" y1="108" x2="29" y2="137" stroke="#9e704c" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Right splayed walnut leg -->
+    <path d="M 70 104 L 78 103 L 85 141 C 84 144, 78 144, 77 142 Z" fill="#6b462e" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+    <line x1="74" y1="108" x2="79" y2="137" stroke="#8e6243" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- Stool top thickness / rim -->
+    <path d="M 21 96 L 21 103 C 21 110, 89 110, 89 103 L 89 96 Z" fill="#5e3d28" stroke="#1d1822" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Stool top elliptical surface -->
+    <ellipse cx="55" cy="96" rx="34" ry="11.5" fill="url(#stool-top)" stroke="#1d1822" stroke-width="4"/>
+    <!-- Wood grain & rim highlight -->
+    <path d="M 27 94 C 35 89, 55 88, 72 91" fill="none" stroke="#b58761" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+    <path d="M 32 99 C 43 102, 65 102, 77 98" fill="none" stroke="#5a3a25" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+    <!-- Contact shadow of lamp on stool top -->
+    <ellipse cx="55" cy="94.5" rx="16.5" ry="4.5" fill="rgba(20,14,26,0.32)"/>
+  </g>
+
+  <!-- Brushed-Brass & Warm-Plum/Amber Lava Lamp -->
+  <g id="lava-lamp">
+    <!-- Hourglass Brass Base -->
+    <path d="M 42 72 L 68 72 L 63 82 L 71 93 C 64 96.5, 46 96.5, 39 93 L 47 82 Z" fill="url(#lava-brass)" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- Brass base waist band -->
+    <path d="M 46.5 82 Q 55 84.5 63.5 82" fill="none" stroke="#1d1822" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="48" y1="85" x2="45" y2="92" stroke="#f0d38c" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Tapered Glass Bottle -->
+    <path d="M 46 28 L 64 28 C 69 44, 72 60, 68 72 L 42 72 C 38 60, 41 44, 46 28 Z" fill="url(#lava-liquid)" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+
+    <!-- Glowing Floating Wax Blobs inside Glass -->
+    <g clip-path="url(#lava-bottle-clip)">
+      <!-- Base wax pool -->
+      <path d="M 39 73 C 42 66, 51 64, 57 67 C 63 69, 68 65, 71 73 Z" fill="#e5b35a" stroke="#662231" stroke-width="1.6"/>
+      <ellipse cx="53" cy="69" rx="7" ry="2.6" fill="#f5dca0" opacity="0.7"/>
+
+      <!-- Large rising mid-lower blob -->
+      <path d="M 47 59 C 45 53, 52 48, 58 51 C 63 54, 61 62, 54 63 C 49 63.5, 48 61, 47 59 Z" fill="#e8ae54" stroke="#752938" stroke-width="1.5"/>
+      <ellipse cx="52.5" cy="54.5" rx="3.2" ry="2" transform="rotate(-20 52.5 54.5)" fill="#f7e2aa" opacity="0.8"/>
+
+      <!-- Upper-right drifting blob -->
+      <path d="M 55 41 C 54 36, 61 34, 64 38 C 66 42, 62 46, 58 45 C 55.5 44.5, 55.2 42.5, 55 41 Z" fill="#dfa04b" stroke="#662231" stroke-width="1.4"/>
+      <circle cx="58.5" cy="38.5" r="1.8" fill="#f7e2aa" opacity="0.8"/>
+
+      <!-- Small floating droplet left -->
+      <circle cx="47.5" cy="44" r="3.4" fill="#e8b85c" stroke="#662231" stroke-width="1.3"/>
+      <circle cx="46.6" cy="43" r="1.1" fill="#efe6d5" opacity="0.85"/>
+
+      <!-- Tiny rising pearl near top -->
+      <circle cx="53" cy="32.5" r="2.2" fill="#f0c874" opacity="0.9"/>
+
+      <!-- Curved Glass Specular Reflection -->
+      <path d="M 48 31 C 44.5 44, 43.5 56, 45.5 68" fill="none" stroke="#efe6d5" stroke-width="2.6" stroke-linecap="round" opacity="0.58"/>
+      <path d="M 63.5 36 C 65.5 45, 66.2 53, 65.2 61" fill="none" stroke="#f0c874" stroke-width="1.5" stroke-linecap="round" opacity="0.35"/>
+    </g>
+
+    <!-- Re-stroke glass outline cleanly over clipped blobs -->
+    <path d="M 46 28 L 64 28 C 69 44, 72 60, 68 72 L 42 72 C 38 60, 41 44, 46 28 Z" fill="none" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+
+    <!-- Brushed-Brass Top Cap -->
+    <path d="M 46 28 L 49.5 14 C 50.5 12, 59.5 12, 60.5 14 L 64 28 Z" fill="url(#lava-brass)" stroke="#1d1822" stroke-width="3.8" stroke-linejoin="round"/>
+    <line x1="51.5" y1="16" x2="49.8" y2="25.5" stroke="#f5dca0" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+    <path d="M 46 28 Q 55 30 64 28" fill="none" stroke="#1d1822" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>
