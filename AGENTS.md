@@ -3,16 +3,15 @@
 Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builder deployed to `https://mehmetcan.io/creatures/` (`mehmetcc/creatures`, Vite + TypeScript, `base: "/creatures/"`).
 
 ## Agent Workflow, Git & Deployment
-1. **Work strictly inside `/Users/newton/Desktop/creatures`**: Never modify or commit anything in `/Users/newton/Desktop/mehmetcc.github.io`.
-2. **Verify before committing**:
+1. **Verify before committing**:
    - `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`
    - `npm run build`
    - `xmllint --noout public/assets/*.svg public/assets/furniture/*.svg` (whenever SVGs are added or edited)
    - `find src -type f \( -name "*.ts" -o -name "*.css" \) | xargs wc -l | sort -nr` (ensure every source file remains `< 1,000` lines)
-3. **Commit, sign & push your work**:
+2. **Commit, sign & push your work**:
    - Stage and commit all changes on `main` with a concise, descriptive message and sign/attribute your commit (e.g., `git commit -s -m "..."` or adding a `Signed-off-by:` / `Co-authored-by:` trailer identifying the agent/session).
    - Push to `origin main` (`git push origin main`).
-4. **Verify GitHub Pages deployment**:
+3. **Verify GitHub Pages deployment**:
    - Pushing to `main` triggers `.github/workflows/deploy.yml`.
    - Run `RUN_ID=$(gh run list --repo mehmetcc/creatures --limit 1 --json databaseId --jq '.[0].databaseId') && gh run watch "$RUN_ID" --repo mehmetcc/creatures --exit-status` and confirm the build + Pages deploy finish with `'success'` (`https://mehmetcan.io/creatures/`).
 
