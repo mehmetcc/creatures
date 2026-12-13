@@ -137,6 +137,14 @@ export interface FieldNote {
   critterId?: string;
 }
 
+export interface WorldPhoto {
+  id: string;
+  dataUrl: string;
+  caption: string;
+  createdAt: number;
+  room: RoomId;
+}
+
 export interface PlayerProfile {
   handle: string;
   mood: string;
@@ -266,6 +274,7 @@ export interface GameState {
   denFurniture: PlacedFurniture[];
   sketches: ZineSketch[];
   activeSketchId: string | null;
+  worldPhotos: WorldPhoto[];
   fieldNotes: FieldNote[];
   unlockedStamps: string[];
   lastJellyDate: string | null;

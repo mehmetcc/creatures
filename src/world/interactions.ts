@@ -6,8 +6,10 @@ import type {
   RoomId,
   ShopId,
 } from "../types";
+import { pickNpcGreeting } from "../data";
 import { store } from "../store";
 import { sfx } from "../audio";
+import { getDayPhase } from "./dayPhase";
 import {
   EMOTE_DURATION,
   SPEECH_DURATION,
@@ -212,15 +214,24 @@ export function interactWithActor(ctx: InteractionContext, target: Actor): void 
 
   if (target.kind === "local" && target.localDef) {
     const lines = target.localDef.lines;
-    const line =
+    const greeting =
+      Math.random() < 0.35
+        ? pickNpcGreeting(store.getState().weather.kind, getDayPhase())
+        : null;
+    const scripted =
       lines.length > 0
         ? lines[target.dialogueIndex % lines.length]
         : "rain's been good for the records tonight.";
-    target.dialogueIndex = (target.dialogueIndex + 1) % Math.max(1, lines.length);
-    ctx.localDialogueIndices.set(
-      target.localDef.identity ?? target.localDef.id,
-      target.dialogueIndex
-    );
+    const line = greeting ?? scripted;
+
+    if (!greeting) {
+      target.dialogueIndex =
+        (target.dialogueIndex + 1) % Math.max(1, lines.length);
+      ctx.localDialogueIndices.set(
+        target.localDef.identity ?? target.localDef.id,
+        target.dialogueIndex
+      );
+    }
 
     target.speech = {
       text: line,

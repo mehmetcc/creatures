@@ -12,6 +12,7 @@ import type {
   SpeciesId,
   ToastMessage,
   WeatherState,
+  WorldPhoto,
   ZineSketch,
 } from "../types";
 import { applyWeatherTheme, randomWeather } from "../weather";
@@ -19,6 +20,7 @@ import {
   MAX_CRITTERS,
   MAX_FIELD_NOTES,
   MAX_SKETCHES,
+  MAX_WORLD_PHOTOS,
   WEATHER_KINDS,
   clamp,
   clearPersistedState,
@@ -664,6 +666,49 @@ export class GameStore {
     if (this.state.activeSketchId === id) {
       this.state.activeSketchId = this.state.sketches[0]?.id ?? null;
     }
+    this.emit();
+    return true;
+  }
+
+  addWorldPhoto(
+    dataUrl: string,
+    caption: string,
+    room: RoomId
+  ): WorldPhoto | null {
+    if (!dataUrl || !dataUrl.startsWith("data:image/")) return null;
+
+    // Kept quiet on purpose: a polaroid is a memento, not a reward beat.
+    const photo: WorldPhoto = {
+      id: makeId("photo"),
+      dataUrl,
+      caption: caption.trim().slice(0, 60) || "Attic afternoon",
+      createdAt: Date.now(),
+      room: isValidRoom(room) ? room : this.state.currentRoom,
+    };
+
+    this.state.worldPhotos.unshift(photo);
+    if (this.state.worldPhotos.length > MAX_WORLD_PHOTOS) {
+      this.state.worldPhotos = this.state.worldPhotos.slice(
+        0,
+        MAX_WORLD_PHOTOS
+      );
+    }
+
+    this.addFieldNote(
+      "zine",
+      "Taped a new polaroid to the attic wall.",
+      "camera",
+      { place: "den" }
+    );
+
+    this.emit();
+    return photo;
+  }
+
+  deleteWorldPhoto(id: string): boolean {
+    const idx = this.state.worldPhotos.findIndex((p) => p.id === id);
+    if (idx === -1) return false;
+    this.state.worldPhotos.splice(idx, 1);
     this.emit();
     return true;
   }

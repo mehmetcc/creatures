@@ -41,6 +41,36 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  /* Own stacking context so the tape strips can paint under the title text. */
+  position: relative;
+  z-index: 0;
+}
+
+/* Tape across the modal's top corners. Strips sit under the title and the
+   close button, so neither affordance is ever covered. */
+.cc-modal-head::before,
+.cc-modal-head::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  width: 52px;
+  height: 13px;
+  background: var(--tape);
+  border: 1px solid var(--tape-edge);
+  mix-blend-mode: multiply;
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.cc-modal-head::before {
+  left: 22px;
+  transform: rotate(-7deg);
+}
+
+.cc-modal-head::after {
+  right: 22px;
+  transform: rotate(6deg);
 }
 
 .cc-modal-title {
@@ -927,6 +957,176 @@
 }
 .cc-note.is-zine .cc-note-ico {
   color: var(--crimson);
+}
+
+/* ==========================================================================
+   9. WORLD PHOTOS (POLAROID ALBUM)
+   Paper surfaces carry a 3px halftone tooth; a global dot grid would moiré
+   against the 16px background dot already on `body`.
+   ========================================================================== */
+
+.cc-photo-modal {
+  width: 100%;
+  max-width: 760px;
+  max-height: 88vh;
+  background: var(--plum);
+  border: 2px solid var(--cream);
+  box-shadow: 6px 6px 0 var(--crimson-dark), 0 18px 44px rgba(0, 0, 0, 0.68);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cc-photo-frame,
+.cc-photo-card {
+  background-image: radial-gradient(rgba(28, 24, 34, 0.055) 0.6px, transparent 0.7px);
+  background-size: 3px 3px;
+}
+
+.cc-photo-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: var(--ink-deep);
+  border: 1.5px solid var(--border-bright);
+}
+
+.cc-photo-frame {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  background-color: var(--cream);
+  color: var(--cream-ink);
+  border: 2px solid var(--ink-deep);
+  box-shadow: var(--shadow-polaroid);
+  padding: 8px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: rotate(-0.7deg);
+}
+
+.cc-photo-frame img,
+.cc-photo-frame canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1.5px solid var(--ink-deep);
+  background: radial-gradient(circle at 50% 45%, #2b2537 0%, #15121b 100%);
+}
+
+.cc-photo-caption {
+  font-family: var(--font-marker);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--cream-ink);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.cc-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.cc-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px 10px;
+  padding-top: 4px;
+}
+
+.cc-photo-card {
+  position: relative;
+  background-color: var(--cream);
+  color: var(--cream-ink);
+  border: 2px solid var(--ink-deep);
+  box-shadow: var(--shadow-hard-sm);
+  padding: 6px 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transform: rotate(-0.8deg);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.cc-photo-card:nth-child(2n) {
+  transform: rotate(0.9deg);
+}
+.cc-photo-card:nth-child(3n) {
+  transform: rotate(-0.3deg);
+}
+.cc-photo-card:hover {
+  transform: rotate(0deg) translateY(-1px);
+  box-shadow: 3px 4px 0 rgba(9, 8, 12, 0.75);
+  z-index: 2;
+}
+
+.cc-photo-thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1.5px solid var(--ink-deep);
+  background: #15121b;
+}
+
+.cc-photo-card-caption {
+  font-family: var(--font-marker);
+  font-size: 11px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cc-photo-card-meta {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5b5266;
+}
+
+.cc-photo-del {
+  align-self: flex-start;
+  background: var(--crimson-dark);
+  color: var(--cream-paper);
+  border: 1px solid var(--ink-deep);
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cc-photo-del:hover {
+  background: var(--crimson);
+}
+
+.cc-photo-empty {
+  padding: 26px 14px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-style: italic;
+  color: var(--text-muted);
+  border: 1.5px dashed var(--border-bright);
+  background: var(--ink-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-photo-card {
+    transition: none;
+  }
 }
 
 /* ==========================================================================

@@ -18,6 +18,7 @@ import type {
   SpeciesId,
   WeatherKind,
   WeatherState,
+  WorldPhoto,
   ZineSketch,
 } from "../types";
 import { randomWeather } from "../weather";
@@ -27,6 +28,7 @@ export const SAVE_VERSION = 3;
 export const MAX_CRITTERS = 6;
 export const MAX_SKETCHES = 12;
 export const MAX_FIELD_NOTES = 60;
+export const MAX_WORLD_PHOTOS = 8;
 
 export const FIELD_NOTE_KINDS: readonly FieldNoteKind[] = [
   "milestone",
@@ -163,6 +165,7 @@ export function createDefaultState(): GameState {
     ],
     sketches: [],
     activeSketchId: null,
+    worldPhotos: [],
     fieldNotes: [],
     unlockedStamps: [],
     lastJellyDate: null,
@@ -270,6 +273,28 @@ export function hydrateSketch(raw: unknown): ZineSketch | null {
         : "Untitled Zine Page",
     dataUrl: sk.dataUrl,
     createdAt: typeof sk.createdAt === "number" ? sk.createdAt : Date.now(),
+  };
+}
+
+export function hydrateWorldPhoto(raw: unknown): WorldPhoto | null {
+  if (!raw || typeof raw !== "object") return null;
+  const p = raw as Partial<WorldPhoto>;
+  if (typeof p.dataUrl !== "string" || !p.dataUrl.startsWith("data:image/")) {
+    return null;
+  }
+  // A broken room id should not lose the photo; the den is the safe fallback.
+  return {
+    id: typeof p.id === "string" && p.id ? p.id : makeId("photo"),
+    dataUrl: p.dataUrl,
+    caption:
+      typeof p.caption === "string" && p.caption.trim()
+        ? p.caption.trim().slice(0, 60)
+        : "Attic afternoon",
+    createdAt:
+      typeof p.createdAt === "number" && Number.isFinite(p.createdAt)
+        ? p.createdAt
+        : Date.now(),
+    room: isValidRoom(p.room) ? p.room : "den",
   };
 }
 
@@ -415,6 +440,14 @@ export function loadPersistedState(): GameState {
           .slice(0, MAX_FIELD_NOTES)
       : [];
 
+    const worldPhotos: WorldPhoto[] = Array.isArray(parsed.worldPhotos)
+      ? parsed.worldPhotos
+          .map(hydrateWorldPhoto)
+          .filter((p): p is WorldPhoto => p !== null)
+          .sort((a, b) => b.createdAt - a.createdAt)
+          .slice(0, MAX_WORLD_PHOTOS)
+      : [];
+
     const trackCount = MIX_TRACKS.length;
     const currentTrack =
       typeof parsed.currentTrack === "number" &&
@@ -440,6 +473,7 @@ export function loadPersistedState(): GameState {
       denFurniture,
       sketches,
       activeSketchId,
+      worldPhotos,
       fieldNotes,
       unlockedStamps: Array.isArray(parsed.unlockedStamps)
         ? Array.from(

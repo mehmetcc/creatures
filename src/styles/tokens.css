@@ -40,6 +40,10 @@
   --font-mono: "Courier Prime", "Courier New", Courier, monospace;
   --font-ui: "Inter", Verdana, Geneva, Tahoma, sans-serif;
 
+  /* Hand-drawn arrow: cream nib, ink outline. Fallback is a plain cursor. */
+  --cursor-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='24' viewBox='0 0 20 24'%3E%3Cpath d='M3 2 L3 18.4 L7.3 14.2 L9.6 20.4 L12.5 19.1 L10.1 13.1 L15.7 12.7 Z' fill='%23f3ede0' stroke='%23141218' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+    3 2, auto;
+
   --shadow-hard: 3px 3px 0 #09080c;
   --shadow-hard-sm: 2px 2px 0 #09080c;
   --shadow-polaroid: 0 6px 16px rgba(0, 0, 0, 0.48), 2px 3px 0 rgba(0, 0, 0, 0.35);
@@ -158,6 +162,66 @@ body {
   background-size: 100% 100%, 16px 16px;
   transition: background-color 0.4s ease;
   overflow-x: hidden;
+  cursor: var(--cursor-ink);
+}
+
+/* ==========================================================================
+   FILM GRAIN
+   One fixed sheet of paper tooth over the whole app. Opacity stays under 0.05
+   so canvas colors and cream paper still read true, and it never takes a click.
+   Modals (z 1000) and toasts (z 1200) sit above it so their copy stays crisp.
+   ========================================================================== */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+  mix-blend-mode: multiply;
+}
+
+/* Reduced motion: no novelty cursor to chase. */
+@media (prefers-reduced-motion: reduce) {
+  body {
+    cursor: auto;
+  }
+}
+
+/* ==========================================================================
+   TAPE UTILITY
+   `.cc-tape` turns any paper-ish box into a taped-down object. The strips are
+   decorative only and stay out of the hit path; the host needs no overflow
+   tricks because the strips are allowed to overhang the edges.
+   ========================================================================== */
+.cc-tape {
+  position: relative;
+}
+
+.cc-tape::before,
+.cc-tape::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 46px;
+  height: 13px;
+  background: var(--tape);
+  border: 1px solid var(--tape-edge);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cc-tape::before {
+  left: -9px;
+  transform: rotate(-22deg);
+}
+
+.cc-tape::after {
+  right: -9px;
+  transform: rotate(19deg);
 }
 
 button,
@@ -170,6 +234,20 @@ textarea {
 
 button {
   cursor: pointer;
+}
+
+/* Controls keep the system hand so their affordance reads instantly, and the
+   canvas keeps its JS-managed cursor (grab / crosshair) — never force it here. */
+select,
+a,
+[role="button"] {
+  cursor: pointer;
+}
+
+/* Text fields opt back into the browser's own caret cursor. */
+input,
+textarea {
+  cursor: auto;
 }
 
 a {

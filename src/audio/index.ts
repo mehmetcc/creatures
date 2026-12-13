@@ -5,6 +5,17 @@
  * Zero-dependency, SSR-safe, self-cleaning Web Audio node lifecycle.
  */
 
+import type { RoomId, WeatherKind } from "../types";
+import {
+  ambienceKey,
+  createAmbience,
+  playFootstep,
+  playRoomTransition,
+  type AmbiencePhase,
+  type AmbienceRequest,
+  type AmbienceScene,
+  type FootstepSurface,
+} from "./ambience";
 import { playGuitarRiff } from "./guitar";
 import {
   playBad,
@@ -38,6 +49,9 @@ interface WindowWithWebkitAudio extends Window {
 const BGM_VOLUME = 0.08;
 const RAIN_VOLUME = 0.035;
 const SFX_VOLUME = 0.35;
+/** Room ambience scenes carry their own low absolute levels; this bus is unity. */
+const AMBIENCE_BUS_VOLUME = 1;
+const AMBIENCE_FADE_SECONDS = 0.6;
 
 export class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -45,12 +59,20 @@ export class SoundEngine {
   private bgmGain: GainNode | null = null;
   private bgmToneFilter: BiquadFilterNode | null = null;
   private rainGain: GainNode | null = null;
+  private ambienceGain: GainNode | null = null;
 
   private rainBuffer: AudioBuffer | null = null;
 
   private rainSource: AudioBufferSourceNode | null = null;
   private rainNodes: AudioNode[] = [];
   private rainStopTimer: number | null = null;
+
+  private ambienceScene: AmbienceScene | null = null;
+  private ambienceRequest: AmbienceRequest | null = null;
+  private ambienceKey: string | null = null;
+  private ambienceResumePending = false;
+  /** Scenes fading out after a room swap, keyed by their retire timer. */
+  private readonly retiringScenes = new Map<number, AmbienceScene>();
 
   private muted = false;
   private bgmEnabled = true;
@@ -100,6 +122,11 @@ export class SoundEngine {
         this.rainGain = ctx.createGain();
         this.rainGain.gain.value = this.muted || !this.rainEnabled ? 0 : RAIN_VOLUME;
         this.rainGain.connect(ctx.destination);
+
+        // Unity room-ambience bus; each scene handles its own crossfade gain.
+        this.ambienceGain = ctx.createGain();
+        this.ambienceGain.gain.value = this.muted ? 0 : AMBIENCE_BUS_VOLUME;
+        this.ambienceGain.connect(ctx.destination);
       } catch {
         return null;
       }
@@ -296,10 +323,18 @@ export class SoundEngine {
         now,
         0.08
       );
+      if (this.ambienceGain) {
+        this.ambienceGain.gain.setTargetAtTime(
+          muted ? 0 : AMBIENCE_BUS_VOLUME,
+          now,
+          0.04
+        );
+      }
     }
     if (muted) {
       this.clearBgmTimer();
       this.stopRainLoop();
+      this.stopAmbience();
     } else {
       if (this.bgmWanted && this.bgmEnabled) {
         this.startBgmScheduler();
@@ -307,6 +342,7 @@ export class SoundEngine {
       if (this.rainEnabled) {
         this.startRainLoop();
       }
+      this.ensureAmbiencePlaying();
     }
   }
 
@@ -342,6 +378,30 @@ export class SoundEngine {
     }
   }
 
+  /**
+   * Swap the procedural room scene. Identical scene keys are a no-op; real
+   * changes crossfade over ~600ms so room hops never click or stack layers.
+   */
+  public setAmbience(
+    roomId: RoomId,
+    weather: WeatherKind,
+    phase: AmbiencePhase
+  ): void {
+    const request: AmbienceRequest = { roomId, weather, phase };
+    const key = ambienceKey(request);
+    this.ambienceRequest = request;
+
+    if (key === this.ambienceKey) {
+      // Same scene: only recover it if it was never started (e.g. pre-unlock).
+      this.ensureAmbiencePlaying();
+      return;
+    }
+
+    this.ambienceKey = key;
+    if (!this.isBrowser() || this.muted) return;
+    this.swapAmbience();
+  }
+
   public setTrack(index: number): void {
     const nextTrack = normalizeTrackIndex(index);
     if (nextTrack === this.currentTrack) return;
@@ -366,6 +426,7 @@ export class SoundEngine {
       if (this.rainEnabled && !this.muted) {
         this.startRainLoop();
       }
+      this.ensureAmbiencePlaying();
     };
 
     if (ctx.state === "suspended") {
@@ -389,6 +450,12 @@ export class SoundEngine {
   public step(): void {
     const s = this.prepareSfx();
     if (s) playStep(s.ctx, s.out, s.now);
+  }
+
+  /** Footfall colored by the floor the critter is walking on */
+  public stepOn(surface: FootstepSurface): void {
+    const s = this.prepareSfx();
+    if (s) playFootstep(s.ctx, s.out, s.now, surface);
   }
 
   /** Bright two-tone gold pebble chime */
@@ -445,6 +512,12 @@ export class SoundEngine {
     if (s) playDoor(s.ctx, s.out, s.now);
   }
 
+  /** Soft door/whoosh cue for changing rooms */
+  public roomTransition(): void {
+    const s = this.prepareSfx();
+    if (s) playRoomTransition(s.ctx, s.out, s.now);
+  }
+
   /** Cute sparkling chirp */
   public emote(): void {
     const s = this.prepareSfx();
@@ -477,6 +550,105 @@ export class SoundEngine {
     }
 
     playGuitarRiff(ctx, out, variant);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Room Ambience (delegated to ./ambience)
+  // ---------------------------------------------------------------------------
+
+  /** Start the current scene if one is wanted, audible and not already live. */
+  private ensureAmbiencePlaying(fadeSeconds = AMBIENCE_FADE_SECONDS): void {
+    if (!this.isBrowser() || this.muted) return;
+    if (!this.ambienceRequest || this.ambienceScene) return;
+
+    const ctx = this.ensureContext();
+    if (!ctx || !this.ambienceGain) return;
+
+    if (ctx.state !== "running") {
+      // Rebuild once the gesture-driven resume lands; guard against pile-up.
+      if (!this.ambienceResumePending) {
+        this.ambienceResumePending = true;
+        void ctx
+          .resume()
+          .then(() => {
+            this.ambienceResumePending = false;
+            if (ctx.state === "running") this.ensureAmbiencePlaying(fadeSeconds);
+          })
+          .catch(() => {
+            this.ambienceResumePending = false;
+          });
+      }
+      return;
+    }
+
+    const scene = createAmbience(ctx, this.ambienceGain, this.ambienceRequest);
+    this.fadeScene(scene, 1, fadeSeconds);
+    this.ambienceScene = scene;
+  }
+
+  /** Crossfade to a freshly built scene for the current request. */
+  private swapAmbience(): void {
+    if (!this.isBrowser() || this.muted || !this.ambienceRequest) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.ambienceGain) return;
+
+    if (ctx.state !== "running") {
+      // Silent context: drop the stale graph and rebuild on resume instead of
+      // stacking a scene that would start at the wrong moment.
+      this.stopAmbience();
+      this.ensureAmbiencePlaying();
+      return;
+    }
+
+    const previous = this.ambienceScene;
+    const scene = createAmbience(ctx, this.ambienceGain, this.ambienceRequest);
+    this.fadeScene(scene, 1, AMBIENCE_FADE_SECONDS);
+    this.ambienceScene = scene;
+
+    if (previous) this.retireScene(previous);
+  }
+
+  /** Fade out a replaced scene, then tear it down once it is inaudible. */
+  private retireScene(scene: AmbienceScene): void {
+    this.fadeScene(scene, 0, AMBIENCE_FADE_SECONDS);
+
+    if (!this.isBrowser()) {
+      scene.destroy();
+      return;
+    }
+
+    const id = window.setTimeout(() => {
+      this.retiringScenes.delete(id);
+      scene.destroy();
+    }, AMBIENCE_FADE_SECONDS * 1000 + 120);
+    this.retiringScenes.set(id, scene);
+  }
+
+  /** Ramp a scene's own 0..1 handle; 0.0001 avoids clicks at the floor. */
+  private fadeScene(scene: AmbienceScene, target: number, fadeSeconds: number): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const param = scene.gain.gain;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(Math.max(0.0001, param.value), now);
+    param.linearRampToValueAtTime(Math.max(0.0001, target), now + fadeSeconds);
+  }
+
+  /** Tear down live and retiring scenes; keeps the request for later restore. */
+  private stopAmbience(): void {
+    if (this.isBrowser()) {
+      for (const [id, scene] of this.retiringScenes) {
+        window.clearTimeout(id);
+        scene.destroy();
+      }
+      this.retiringScenes.clear();
+    }
+
+    const scene = this.ambienceScene;
+    this.ambienceScene = null;
+    scene?.destroy();
+    this.ambienceResumePending = false;
   }
 
   // ---------------------------------------------------------------------------
@@ -560,3 +732,11 @@ export class SoundEngine {
 }
 
 export const sfx = new SoundEngine();
+
+// Ambient/footstep vocabulary lives in ./ambience; re-export for callers that
+// only ever touch the engine singleton.
+export type {
+  AmbiencePhase,
+  AmbienceRequest,
+  FootstepSurface,
+} from "./ambience";

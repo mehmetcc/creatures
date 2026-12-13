@@ -648,6 +648,26 @@
   letter-spacing: 0.02em;
 }
 
+/* Quiet phase / season label sitting between the room name and the actions. */
+.cc-stage-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-stage-meta:empty {
+  display: none;
+}
+
 .cc-stage-actions {
   display: flex;
   align-items: center;
@@ -688,6 +708,7 @@
   background: var(--ink-deep);
   border: 2px solid var(--stage-border);
   box-shadow: var(--shadow-hard), 0 0 28px var(--stage-glow), 0 10px 26px rgba(0, 0, 0, 0.5);
+  /* `relative` is load-bearing: the room wipe is an absolute overlay inside it. */
   position: relative;
   overflow: hidden;
   line-height: 0;
@@ -701,6 +722,110 @@
   aspect-ratio: 800 / 520;
   background: #141218;
   touch-action: none;
+}
+
+/* ==========================================================================
+   ROOM TRANSITION — 35mm light-leak wipe
+   The sweep is a single oversized gradient sliding across the frame, so the
+   wipe costs one animated layer and never touches the canvas pixels.
+   ========================================================================== */
+.cc-room-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  background-image: linear-gradient(
+    100deg,
+    transparent 18%,
+    rgba(255, 214, 140, 0.42) 44%,
+    rgba(255, 246, 220, 0.7) 51%,
+    rgba(232, 188, 92, 0.44) 58%,
+    transparent 82%
+  );
+  background-size: 260% 100%;
+  background-position: 130% 0;
+}
+
+.cc-room-wipe.is-active {
+  animation: cc-room-wipe 320ms ease-out;
+}
+
+@keyframes cc-room-wipe {
+  0% {
+    opacity: 0;
+    background-position: 135% 0;
+  }
+  22% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    background-position: -35% 0;
+  }
+}
+
+/* Rain / storm: the leak drags faint vertical streaks with it. */
+:root[data-weather="rain"] .cc-room-wipe,
+:root[data-weather="storm"] .cc-room-wipe {
+  background-image:
+    repeating-linear-gradient(
+      96deg,
+      rgba(196, 226, 238, 0.14) 0 1px,
+      transparent 1px 7px
+    ),
+    linear-gradient(
+      100deg,
+      transparent 18%,
+      rgba(150, 205, 220, 0.32) 44%,
+      rgba(238, 250, 255, 0.58) 51%,
+      rgba(110, 180, 200, 0.32) 58%,
+      transparent 82%
+    );
+  background-size: 140px 100%, 260% 100%;
+  background-position: 0 0, 130% 0;
+}
+
+/* Storm leans colder and heavier than plain rain. */
+:root[data-weather="storm"] .cc-room-wipe {
+  background-image:
+    repeating-linear-gradient(
+      94deg,
+      rgba(206, 200, 232, 0.16) 0 1px,
+      transparent 1px 6px
+    ),
+    linear-gradient(
+      100deg,
+      transparent 18%,
+      rgba(118, 140, 180, 0.32) 44%,
+      rgba(228, 236, 252, 0.55) 51%,
+      rgba(104, 78, 138, 0.34) 58%,
+      transparent 82%
+    );
+}
+
+/* Clear: a cooler dusk leak instead of the warm one. */
+:root[data-weather="clear"] .cc-room-wipe {
+  background-image: linear-gradient(
+    100deg,
+    transparent 18%,
+    rgba(146, 178, 210, 0.38) 44%,
+    rgba(226, 238, 250, 0.62) 51%,
+    rgba(118, 148, 190, 0.36) 58%,
+    transparent 82%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-room-wipe,
+  .cc-room-wipe.is-active {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 /* Conditional Attic Studio Decorator Bar */
@@ -766,6 +891,24 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  /* The ambient line claims its own row above the input when it has copy. */
+  flex-wrap: wrap;
+}
+
+/* Ambient prompt: a quiet, italic aside that never competes with the input. */
+.cc-ambient-line {
+  flex: 1 0 100%;
+  font-family: var(--font-mono);
+  font-style: italic;
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--text-dim);
+  padding: 0 2px 1px;
+}
+
+.cc-ambient-line:empty {
+  display: none;
 }
 
 .cc-safe-select {

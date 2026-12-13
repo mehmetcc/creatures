@@ -7,11 +7,17 @@ import type {
   SpeciesId,
 } from "../types";
 import { ROOMS, SPECIES } from "../data";
+import { findConversation, type ConversationLine } from "../data/conversations";
 import { store } from "../store";
 import { sfx } from "../audio";
+// One FootstepSurface union lives with the audio engine; re-exported here so
+// world code can name the floor without reaching into the ambience module.
+import type { FootstepSurface } from "../audio/ambience";
 import { drawCritterAt } from "../renderer";
 import { CANVAS_W } from "./atmosphere";
 import { type PresenceContext, localsForRoom } from "./localPresence";
+
+export type { FootstepSurface };
 
 export const CRITTER_HEIGHT = 84;
 export const PLAYER_SPEED = 192;
@@ -20,6 +26,22 @@ export const SQUAD_SPEED = 72;
 export const SPEECH_DURATION = 5.2;
 export const THOUGHT_DURATION = 4.4;
 export const EMOTE_DURATION = 2.6;
+
+/**
+ * Earshot for an overheard exchange. Co-located pairs stand 155-340px apart on
+ * the panoramic room canvases (locals only pace +-38px from their spot), so a
+ * literal 150px bubble would keep nearly every pair silent. 340px reads as "same
+ * corner of the room" without turning a chat into shouting across the plaza.
+ */
+export const CONVERSATION_RADIUS = 380;
+
+const CONVERSATION_REPLY_DELAY = { min: 1.4, max: 2.2 } as const;
+const CONVERSATION_COOLDOWN = { min: 30, max: 55 } as const;
+const CONVERSATION_SCAN_DELAY = { min: 4, max: 8 } as const;
+
+// One exchange at a time, room-wide: a scan only runs when the previous chain
+// has fully drained, so bubbles never stack or talk over each other.
+let conversationScanTimer: number = CONVERSATION_SCAN_DELAY.min;
 
 export const HUNGRY_THOUGHTS: readonly string[] = [
   "stomach feels like an empty cassette...",
@@ -107,6 +129,10 @@ export interface Actor {
   aiTimer: number;
   vibeCooldown: number;
   thoughtCooldown: number;
+  /** Seconds before this townsperson will start another overheard exchange. */
+  chatCooldown: number;
+  /** Seconds before this squad critter shows its species idle flourish again. */
+  flourishCooldown: number;
   pendingReply?: { delay: number; text?: string; emote?: string } | null;
   localDef?: LocalCharacterDef;
   dialogueIndex: number;
@@ -171,6 +197,26 @@ export function isActorLowNeed(actor: Actor): boolean {
   return actor.hunger < 35 || actor.happiness < 35 || actor.energy < 35;
 }
 
+// Record (not switch) so a new RoomId fails the type check instead of silently
+// inheriting sneaker-on-wood everywhere.
+const SURFACE_BY_ROOM: Record<RoomId, FootstepSurface> = {
+  den: "wood",
+  shop: "wood",
+  thrift: "wood",
+  plaza: "stone",
+  overlook: "stone",
+  cove: "water",
+  arcade: "tile",
+  laundromat: "tile",
+  greenhouse: "tile",
+  drivein: "gravel",
+};
+
+/** What the player's boots land on in a given room. */
+export function surfaceForRoom(roomId: RoomId): FootstepSurface {
+  return SURFACE_BY_ROOM[roomId] ?? "wood";
+}
+
 export function createPlayerActor(room: RoomDef): Actor {
   const active = getActiveCritterFromStore();
   return {
@@ -209,6 +255,8 @@ export function createPlayerActor(room: RoomDef): Actor {
     aiTimer: 0,
     vibeCooldown: 0,
     thoughtCooldown: randRange(9, 16),
+    chatCooldown: 0,
+    flourishCooldown: 0,
     dialogueIndex: 0,
   };
 }
@@ -303,6 +351,8 @@ export function syncDenSquadActors(roomId: RoomId, existingActors: Actor[]): Act
         aiTimer: randRange(2.0, 6.5),
         vibeCooldown: randRange(7, 16),
         thoughtCooldown: randRange(12, 22),
+        chatCooldown: 0,
+        flourishCooldown: randRange(8, 20),
         pendingReply: null,
         dialogueIndex: 0,
       });
@@ -364,6 +414,8 @@ export function populateRoomActors(
       aiTimer: randRange(2.2, 5.5),
       vibeCooldown: 999,
       thoughtCooldown: 999,
+      chatCooldown: randRange(4, 14),
+      flourishCooldown: 0,
       pendingReply: null,
       localDef: loc,
       dialogueIndex: savedIdx,
@@ -390,7 +442,8 @@ function updateSingleActor(
   dt: number,
   speed: number,
   particles: Particle[],
-  stepRecordAccumRef: { value: number }
+  stepRecordAccumRef: { value: number },
+  surface: FootstepSurface
 ): void {
   const dx = actor.targetX - actor.x;
   const dy = actor.targetY - actor.y;
@@ -410,7 +463,7 @@ function updateSingleActor(
     if (actor.kind === "player") {
       actor.stepTimer -= dt;
       if (actor.stepTimer <= 0) {
-        sfx.step();
+        sfx.stepOn(surface);
         actor.stepTimer = low ? 0.42 : 0.3;
       }
       stepRecordAccumRef.value += move;
@@ -492,7 +545,69 @@ function updateSingleActor(
   }
 }
 
+/**
+ * Species-flavored idle behavior for Attic roommates. Everything here reuses
+ * existing animation state (jumpVel, waveTimer, emote, SQUAD_VIBES) so the
+ * renderer stays untouched: a hop is just a jump arc, a sway is the existing
+ * wave tilt, a sigh is a thought bubble.
+ */
+function updateSquadIdleFlourish(actor: Actor, room: RoomDef, dt: number): void {
+  actor.flourishCooldown -= dt;
+  if (actor.flourishCooldown > 0) return;
+
+  // Reroll even when the critter is busy: the point is that the flourish is
+  // occasional, not that it queues up behind a bubble.
+  actor.flourishCooldown = randRange(12, 28);
+  if (actor.isMoving || actor.speech || actor.emote) return;
+
+  switch (actor.species) {
+    case "pebblin":
+      actor.jumpVel = -108; // little rock-hop
+      break;
+    case "mochibun":
+      actor.jumpVel = -158; // doughy bounce
+      break;
+    case "sproutling":
+      actor.waveTimer = 1.1; // leaves sway, no jump
+      break;
+    case "zappuff":
+      actor.waveTimer = 0.5;
+      actor.emote = {
+        icon: pickRandom(SQUAD_EMOTES),
+        timer: EMOTE_DURATION,
+        maxTimer: EMOTE_DURATION,
+      };
+      break;
+    case "mothling":
+      // Drifts a few pixels toward the nearest glow instead of standing still.
+      actor.targetX = clamp(
+        actor.x + randRange(14, 26) * actor.facing,
+        room.walkBounds.minX + 26,
+        room.walkBounds.maxX - 26
+      );
+      actor.targetY = clamp(actor.y, room.walkBounds.minY + 18, room.walkBounds.maxY - 16);
+      actor.aiState = "walk";
+      actor.aiTimer = randRange(0.6, 1.2);
+      break;
+    case "scrawl":
+      actor.waveTimer = 0.9; // slow head tilt
+      break;
+    case "static":
+      actor.waveTimer = 0.45; // quick flicker
+      break;
+    case "vesper":
+      actor.speech = {
+        text: pickRandom(SQUAD_VIBES),
+        timer: THOUGHT_DURATION,
+        maxTimer: THOUGHT_DURATION,
+        isThought: true,
+      };
+      break;
+  }
+}
+
 function updateNpcActorAI(actor: Actor, room: RoomDef, dt: number): void {
+  actor.chatCooldown = Math.max(0, actor.chatCooldown - dt);
   actor.aiTimer -= dt;
   if (actor.aiState === "idle") {
     if (actor.aiTimer <= 0) {
@@ -536,6 +651,8 @@ function updateNpcActorAI(actor: Actor, room: RoomDef, dt: number): void {
 
   // Studio squad occasional quiet vibe / sigh
   if (actor.kind === "squad") {
+    updateSquadIdleFlourish(actor, room, dt);
+
     actor.vibeCooldown -= dt;
     if (actor.vibeCooldown <= 0 && !actor.speech && !actor.emote) {
       actor.vibeCooldown = randRange(12, 24);
@@ -557,6 +674,95 @@ function updateNpcActorAI(actor: Actor, room: RoomDef, dt: number): void {
   }
 }
 
+/**
+ * Two idle townsfolk who are free to talk. Speech from a click, a vibe, or an
+ * in-flight reply all disqualify a person, so a conversation never interrupts.
+ */
+function isFreeToChat(actor: Actor): boolean {
+  return (
+    actor.kind === "local" &&
+    !actor.isMoving &&
+    !actor.speech &&
+    !actor.pendingReply &&
+    actor.chatCooldown <= 0
+  );
+}
+
+function speakerIsActor(speaker: string, actor: Actor): boolean {
+  return speaker === actor.id || speaker.toLowerCase() === actor.name.toLowerCase();
+}
+
+/** Line 0 lands immediately; the reply routes through pendingReply so it trails. */
+function startOverheardExchange(
+  opener: Actor,
+  responder: Actor,
+  lines: readonly ConversationLine[]
+): void {
+  const [firstLine, replyLine, followUpLine] = lines;
+  if (!firstLine || !replyLine) return;
+
+  // Turn toward each other before speaking, so the bystander reads it as a chat.
+  opener.facing = responder.x >= opener.x ? 1 : -1;
+  responder.facing = opener.x >= responder.x ? 1 : -1;
+
+  opener.speech = {
+    text: firstLine.text,
+    timer: SPEECH_DURATION,
+    maxTimer: SPEECH_DURATION,
+  };
+  opener.waveTimer = 0.5;
+
+  const replyDelay = randRange(
+    CONVERSATION_REPLY_DELAY.min,
+    CONVERSATION_REPLY_DELAY.max
+  );
+  responder.pendingReply = { delay: replyDelay, text: replyLine.text };
+
+  // A third beat parks behind the opener's own bubble (which lasts
+  // SPEECH_DURATION) so the lines land in order instead of stacking.
+  if (followUpLine) {
+    opener.pendingReply = {
+      delay: replyDelay + SPEECH_DURATION * 0.75,
+      text: followUpLine.text,
+    };
+  }
+
+  const cooldown = randRange(CONVERSATION_COOLDOWN.min, CONVERSATION_COOLDOWN.max);
+  opener.chatCooldown = cooldown;
+  responder.chatCooldown = cooldown;
+}
+
+/** At most one exchange per room; the scan timer outside keeps it incidental. */
+function tryOverheardConversation(actors: Actor[]): void {
+  if (actors.some((actor) => actor.pendingReply)) return;
+
+  for (const opener of actors) {
+    if (!isFreeToChat(opener)) continue;
+    for (const partner of actors) {
+      if (partner === opener || !isFreeToChat(partner)) continue;
+      if (
+        Math.hypot(partner.x - opener.x, partner.y - opener.y) > CONVERSATION_RADIUS
+      ) {
+        continue;
+      }
+      const conversation = findConversation(opener.id, partner.id);
+      if (!conversation) continue;
+
+      // The data decides who opens; proximity decides who noticed first.
+      const firstSpeaker = conversation.lines[0]?.speaker;
+      if (!firstSpeaker) continue;
+      if (speakerIsActor(firstSpeaker, opener)) {
+        startOverheardExchange(opener, partner, conversation.lines);
+        return;
+      }
+      if (speakerIsActor(firstSpeaker, partner)) {
+        startOverheardExchange(partner, opener, conversation.lines);
+        return;
+      }
+    }
+  }
+}
+
 export function updateActors(
   player: Actor,
   actors: Actor[],
@@ -566,6 +772,7 @@ export function updateActors(
   stepRecordAccum: number
 ): number {
   const accumRef = { value: stepRecordAccum };
+  const surface = surfaceForRoom(room.id);
 
   // Emotional speed modifier for player
   const playerLow = isActorLowNeed(player);
@@ -577,7 +784,7 @@ export function updateActors(
       ? PLAYER_SPEED * 1.06
       : PLAYER_SPEED;
 
-  updateSingleActor(player, dt, playerSpeed, particles, accumRef);
+  updateSingleActor(player, dt, playerSpeed, particles, accumRef, surface);
 
   // Occasional moody thought bubble when active critter has a low need
   if (playerLow && !player.speech && !player.isMoving) {
@@ -608,7 +815,17 @@ export function updateActors(
         : isActorLowNeed(actor)
           ? SQUAD_SPEED * 0.7
           : SQUAD_SPEED;
-    updateSingleActor(actor, dt, speed, particles, accumRef);
+    updateSingleActor(actor, dt, speed, particles, accumRef, surface);
+  }
+
+  // Overheard town conversation: slow scan so it feels incidental, never staged.
+  conversationScanTimer -= dt;
+  if (conversationScanTimer <= 0) {
+    conversationScanTimer = randRange(
+      CONVERSATION_SCAN_DELAY.min,
+      CONVERSATION_SCAN_DELAY.max
+    );
+    tryOverheardConversation(actors);
   }
 
   return accumRef.value;

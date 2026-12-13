@@ -23,22 +23,27 @@ import {
   type AtmosphereState,
   CANVAS_H,
   CANVAS_W,
+  PHOTO_POLAROID_CENTER_X,
+  PHOTO_POLAROID_CENTER_Y,
   POLAROID_CENTER_X,
   POLAROID_CENTER_Y,
   initWeatherAndMotes,
   isOutdoorRoom,
+  isPointInPhotoPolaroid,
   isPointInPolaroid,
   renderAmbientMotes,
   renderBackgroundWeatherWash,
   renderFilmVignette,
   renderHotspots,
   renderIndoorWindowTint,
+  renderPinnedPhotoPolaroid,
   renderPinnedPolaroid,
   renderPuddleRipples,
   renderWeatherOverlay,
   updateWeatherAndMotes,
 } from "./atmosphere";
 import { buildPresenceContext, presenceKey } from "./localPresence";
+import { getDayPhase } from "./dayPhase";
 import {
   type Actor,
   type Particle,
@@ -69,6 +74,8 @@ export interface WorldCallbacks {
   onToggleDecorate: () => void;
   onOpenSketchpad: () => void;
   onRoomChanged: (room: RoomId) => void;
+  onRoomTransition?: () => void;
+  onOpenPhotos?: () => void;
 }
 
 interface ClickRipple {
@@ -106,6 +113,7 @@ export class WorldEngine {
 
   private imageCache = new Map<string, HTMLImageElement>();
   private sketchImageCache = new Map<string, HTMLImageElement>();
+  private photoImageCache = new Map<string, HTMLImageElement>();
   private rafId: number | null = null;
   private lastFrameTime = 0;
   private elapsedTime = 0;
@@ -116,6 +124,7 @@ export class WorldEngine {
   private hoveredHotspot: Hotspot | null = null;
   private hoveredActor: Actor | null = null;
   private hoveredPolaroid = false;
+  private hoveredPhotoPolaroid = false;
   private pendingHotspot: Hotspot | null = null;
   private pendingTalkActor: Actor | null = null;
 
@@ -171,6 +180,7 @@ export class WorldEngine {
       presence
     );
     this.atmosphere = initWeatherAndMotes(this.roomId);
+    this.syncAmbience();
 
     this.boundPointerMove = (e) => this.handlePointerMove(e);
     this.boundPointerDown = (e) => this.handlePointerDown(e);
@@ -216,9 +226,23 @@ export class WorldEngine {
     this.canvas.removeEventListener("contextmenu", this.boundContextMenu);
   }
 
+  /** Capture the current stage frame for Photo mode. */
+  public snapshotDataUrl(): string | null {
+    try {
+      // JPEG keeps the localStorage photo album well under quota.
+      return this.canvas.toDataURL("image/jpeg", 0.82);
+    } catch {
+      return null;
+    }
+  }
+
   public setRoom(roomId: RoomId): void {
     if (!ROOMS[roomId]) return;
     const changed = this.roomId !== roomId;
+    if (changed) {
+      this.callbacks.onRoomTransition?.();
+      sfx.roomTransition();
+    }
     this.roomId = roomId;
     const room = this.getCurrentRoom();
 
@@ -237,6 +261,7 @@ export class WorldEngine {
     this.hoveredHotspot = null;
     this.hoveredActor = null;
     this.hoveredPolaroid = false;
+    this.hoveredPhotoPolaroid = false;
     this.draggingFurnitureUid = null;
     this.dragPreviewPos = null;
 
@@ -261,6 +286,7 @@ export class WorldEngine {
 
     this.spawnBurst(this.player.x, this.player.y - 34, "#f4eedf", "✦");
     store.setRoom(roomId);
+    this.syncAmbience();
 
     if (changed) {
       this.callbacks.onRoomChanged(roomId);
@@ -449,6 +475,7 @@ export class WorldEngine {
     if (this.decorateMode && this.roomId === "den") {
       this.hoveredActor = null;
       this.hoveredPolaroid = false;
+      this.hoveredPhotoPolaroid = false;
       if (this.draggingFurnitureUid) {
         const room = this.getCurrentRoom();
         const nx = clamp(pt.x - this.dragOffsetX, room.walkBounds.minX, room.walkBounds.maxX);
@@ -470,12 +497,27 @@ export class WorldEngine {
     }
 
     this.hoveredPolaroid = isPointInPolaroid(this.roomId, pt.x, pt.y);
-    this.hoveredActor = this.hoveredPolaroid ? null : findActorAt(this.actors, pt.x, pt.y);
+    this.hoveredPhotoPolaroid = isPointInPhotoPolaroid(
+      this.roomId,
+      pt.x,
+      pt.y
+    );
+    this.hoveredActor =
+      this.hoveredPolaroid || this.hoveredPhotoPolaroid
+        ? null
+        : findActorAt(this.actors, pt.x, pt.y);
     this.hoveredHotspot =
-      this.hoveredPolaroid || this.hoveredActor ? null : this.findHotspotAt(pt.x, pt.y);
+      this.hoveredPolaroid || this.hoveredPhotoPolaroid || this.hoveredActor
+        ? null
+        : this.findHotspotAt(pt.x, pt.y);
 
     this.canvas.style.cursor =
-      this.hoveredPolaroid || this.hoveredActor || this.hoveredHotspot ? "pointer" : "default";
+      this.hoveredPolaroid ||
+      this.hoveredPhotoPolaroid ||
+      this.hoveredActor ||
+      this.hoveredHotspot
+        ? "pointer"
+        : "default";
   }
 
   private handlePointerDown(e: PointerEvent): void {
@@ -529,6 +571,20 @@ export class WorldEngine {
         color: "#e11d48",
       });
       this.callbacks.onOpenSketchpad();
+      return;
+    }
+
+    // 1b. Pinned world-photo polaroid beside the sketch
+    if (isPointInPhotoPolaroid(this.roomId, pt.x, pt.y)) {
+      sfx.click();
+      this.ripples.push({
+        x: PHOTO_POLAROID_CENTER_X,
+        y: PHOTO_POLAROID_CENTER_Y,
+        life: 0.4,
+        maxLife: 0.4,
+        color: "#3c8c99",
+      });
+      this.callbacks.onOpenPhotos?.();
       return;
     }
 
@@ -666,6 +722,7 @@ export class WorldEngine {
     this.hoveredHotspot = null;
     this.hoveredActor = null;
     this.hoveredPolaroid = false;
+    this.hoveredPhotoPolaroid = false;
   }
 
   private handleContextMenu(e: MouseEvent): void {
@@ -696,6 +753,14 @@ export class WorldEngine {
   // Simulation Update
   // ---------------------------------------------------------------------------
 
+  private syncAmbience(): void {
+    sfx.setAmbience(
+      this.roomId,
+      store.getState().weather.kind,
+      getDayPhase()
+    );
+  }
+
   private refreshLocalPresence(): void {
     const presence = buildPresenceContext(
       new Date(),
@@ -704,6 +769,7 @@ export class WorldEngine {
     const key = presenceKey(presence);
     if (key === this.currentPresenceKey) return;
     this.currentPresenceKey = key;
+    this.syncAmbience();
     if (this.roomId === "den") return;
 
     this.actors = populateRoomActors(
@@ -809,6 +875,11 @@ export class WorldEngine {
     // 2. Attic Studio pinned Zine Sketch Polaroid on wall
     if (this.roomId === "den") {
       renderPinnedPolaroid(ctx, this.hoveredPolaroid, this.sketchImageCache);
+      renderPinnedPhotoPolaroid(
+        ctx,
+        this.hoveredPhotoPolaroid,
+        this.photoImageCache
+      );
     }
 
     // 3. Floor rugs (persian-rug / cozy-rug) & puddle ripples

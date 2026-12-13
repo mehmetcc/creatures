@@ -38,6 +38,7 @@ export type ModalKind =
   | "map"
   | "stamps"
   | "arcade"
+  | "photo"
   | null;
 
 export interface OpenModalOptions {

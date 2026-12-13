@@ -29,6 +29,7 @@ export type IconName =
   | "pin"
   | "coin"
   | "eye"
+  | "camera"
   | "fog"
   | "snow"
   | "storm"
@@ -86,6 +87,8 @@ const ICON_PATHS: Record<IconName, string> = {
     '<circle cx="7.5" cy="7.5" r="5.8"/><path d="M7.5 4.2v6.6M5.8 6c0-.8.8-1.3 1.7-1.3s1.7.5 1.7 1.3c0 1.4-3.4 1.2-3.4 2.7 0 .8.8 1.3 1.7 1.3s1.7-.5 1.7-1.3"/>',
   eye:
     '<path d="M1.5 7.5s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4z"/><circle cx="7.5" cy="7.5" r="1.8"/>',
+  camera:
+    '<path d="M1.8 5.2h2.4l1-1.9h4.6l1 1.9h2.4v7.6H1.8z"/><circle cx="7.5" cy="8.9" r="2.3"/>',
   fog:
     '<path d="M2 5.2h11M3.2 8h8.6M1.8 10.8h10.4"/>',
   snow:

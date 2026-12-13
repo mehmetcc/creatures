@@ -13,10 +13,14 @@ import {
   MOOD_OPTIONS,
   ROOMS,
   SHOP_ITEMS,
+  pickSeasonLine,
+  pickThoughtLine,
 } from "../data";
 import { store } from "../store";
 import { sfx } from "../audio";
 import { WorldEngine } from "../world";
+import { dayPhaseLabel, getDayPhase } from "../world/dayPhase";
+import { getSeason, seasonLabel } from "../world/season";
 import type { MinigameHost } from "../minigames";
 import type { ZineSketchpad, SketchTool } from "../sketchpad";
 import { renderCritterPreview } from "../renderer";
@@ -65,6 +69,7 @@ import {
   renderSketchGalleryOnly as updateSketchGallery,
   type ModalControllerContext,
 } from "./modalControllers";
+import { mountPhotoModal } from "./photoModal";
 
 export { iconSvg } from "./icons";
 
@@ -107,6 +112,8 @@ export class CritterCoveUI {
   private weatherPopoverOpen = false;
   private weatherLocating = false;
   private weatherNote = "";
+  private ambientThought = "";
+  private ambientKey = "";
   private tryOnItemId: string | null = null;
   private handleDocumentClick: ((e: MouseEvent) => void) | null = null;
 
@@ -128,7 +135,8 @@ export class CritterCoveUI {
         this.activeModal &&
         this.activeModal !== "arcade" &&
         this.activeModal !== "sketch" &&
-        this.activeModal !== "profile"
+        this.activeModal !== "profile" &&
+        this.activeModal !== "photo"
       ) {
         this.renderModalContent();
       } else if (this.activeModal === "sketch") {
@@ -183,6 +191,16 @@ export class CritterCoveUI {
     this.root.innerHTML = buildShellHtml();
   }
 
+  private playRoomWipe(): void {
+    const wipe = this.root.querySelector<HTMLElement>("#cc-room-wipe");
+    if (!wipe) return;
+    wipe.classList.remove("is-active");
+    // Restart the CSS animation even when rooms change quickly.
+    void wipe.offsetWidth;
+    wipe.classList.add("is-active");
+    window.setTimeout(() => wipe.classList.remove("is-active"), 420);
+  }
+
   // =========================================================================
   // WORLD ENGINE INIT
   // =========================================================================
@@ -207,6 +225,8 @@ export class CritterCoveUI {
         }
         this.renderDynamicPanels();
       },
+      onRoomTransition: () => this.playRoomWipe(),
+      onOpenPhotos: () => this.openModal("photo"),
     };
 
     this.world = new WorldEngine(canvas, callbacks);
@@ -453,6 +473,25 @@ export class CritterCoveUI {
     const roomTitle = this.root.querySelector("#cc-room-title");
     if (roomTitle) roomTitle.textContent = room.name;
 
+    const phase = getDayPhase();
+    const season = getSeason();
+    const metaEl = this.root.querySelector("#cc-stage-meta");
+    if (metaEl) {
+      metaEl.textContent = `${dayPhaseLabel(phase)} · ${seasonLabel(season)}`;
+    }
+    const ambientEl = this.root.querySelector("#cc-ambient-line");
+    if (ambientEl) {
+      const ambientKey = `${state.weather.kind}:${phase}:${season}`;
+      if (ambientKey !== this.ambientKey) {
+        this.ambientKey = ambientKey;
+        this.ambientThought =
+          Math.random() < 0.35
+            ? pickSeasonLine(season)
+            : pickThoughtLine(state.weather.kind, phase);
+      }
+      ambientEl.textContent = this.ambientThought;
+    }
+
     const decBtn = this.root.querySelector("#cc-stage-decorate");
     if (decBtn) {
       decBtn.classList.toggle("is-hidden", state.currentRoom !== "den");
@@ -669,7 +708,8 @@ export class CritterCoveUI {
         kind === "sketch" ||
         kind === "shop" ||
         kind === "bag" ||
-        kind === "map"
+        kind === "map" ||
+        kind === "photo"
     );
 
     this.renderModalContent();
@@ -739,6 +779,10 @@ export class CritterCoveUI {
       case "stamps":
         titleEl.innerHTML = `${iconSvg("stamp")} Stamps`;
         this.renderStampsModal(bodyEl);
+        break;
+      case "photo":
+        titleEl.innerHTML = `${iconSvg("camera")} Photo Booth`;
+        this.renderPhotoModal(bodyEl);
         break;
       case "arcade": {
         const meta =
@@ -836,6 +880,16 @@ export class CritterCoveUI {
 
   private renderStampsModal(body: HTMLElement): void {
     mountStampsModal(body);
+  }
+
+  private renderPhotoModal(body: HTMLElement): void {
+    mountPhotoModal(
+      {
+        capture: () => this.world?.snapshotDataUrl() ?? null,
+        close: () => this.closeModal(),
+      },
+      body
+    );
   }
 
   private renderArcadeModal(body: HTMLElement): void {

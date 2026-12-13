@@ -1,5 +1,7 @@
 import type { Hotspot, RoomDef, RoomId, WeatherKind } from "../types";
 import { store } from "../store";
+import { dayPhaseGrade, getDayPhase } from "./dayPhase";
+import { getSeason, seasonPalette } from "./season";
 
 export const CANVAS_W = 800;
 export const CANVAS_H = 520;
@@ -9,6 +11,10 @@ export const POLAROID_CENTER_X = 370;
 export const POLAROID_CENTER_Y = 128;
 export const POLAROID_W = 96;
 export const POLAROID_H = 86;
+
+// Pinned world-photo polaroid sits beside the sketch
+export const PHOTO_POLAROID_CENTER_X = 480;
+export const PHOTO_POLAROID_CENTER_Y = 132;
 
 export interface AmbientMote {
   x: number;
@@ -481,6 +487,14 @@ export function renderBackgroundWeatherWash(
     }
     ctx.fillRect(0, 0, width, CANVAS_H);
   }
+
+  // Time-of-day grade layered over whatever the weather is doing.
+  const grade = dayPhaseGrade(getDayPhase());
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = isOutdoorRoom(room.id) ? 1 : 0.55;
+  ctx.fillStyle = grade.tint;
+  ctx.fillRect(0, 0, width, CANVAS_H);
+  ctx.globalAlpha = 1;
   ctx.restore();
 }
 
@@ -657,8 +671,10 @@ function renderFireflies(
 
 function renderSunRays(
   ctx: CanvasRenderingContext2D,
-  elapsedTime: number
+  elapsedTime: number,
+  strength: number
 ): void {
+  if (strength <= 0.02) return;
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   const drift = Math.sin(elapsedTime * 0.07) * 22;
@@ -669,14 +685,18 @@ function renderSunRays(
   ];
 
   for (const beam of beams) {
+    const alpha = beam.alpha * strength;
     const grad = ctx.createLinearGradient(
       beam.x,
       0,
       beam.x + 360,
       CANVAS_H
     );
-    grad.addColorStop(0, `rgba(255, 240, 196, ${beam.alpha})`);
-    grad.addColorStop(0.55, `rgba(255, 224, 166, ${(beam.alpha * 0.45).toFixed(3)})`);
+    grad.addColorStop(0, `rgba(255, 240, 196, ${alpha.toFixed(3)})`);
+    grad.addColorStop(
+      0.55,
+      `rgba(255, 224, 166, ${(alpha * 0.45).toFixed(3)})`
+    );
     grad.addColorStop(1, "rgba(255, 224, 166, 0)");
     ctx.fillStyle = grad;
     ctx.beginPath();
@@ -692,15 +712,20 @@ function renderSunRays(
 
 function renderSunFlare(
   ctx: CanvasRenderingContext2D,
-  elapsedTime: number
+  elapsedTime: number,
+  strength: number
 ): void {
+  if (strength <= 0.02) return;
   const cx = CANVAS_W * 0.78 + Math.sin(elapsedTime * 0.05) * 9;
   const cy = CANVAS_H * 0.16;
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 150);
-  glow.addColorStop(0, "rgba(255, 246, 210, 0.3)");
-  glow.addColorStop(0.35, "rgba(255, 218, 148, 0.14)");
+  glow.addColorStop(0, `rgba(255, 246, 210, ${(0.3 * strength).toFixed(3)})`);
+  glow.addColorStop(
+    0.35,
+    `rgba(255, 218, 148, ${(0.14 * strength).toFixed(3)})`
+  );
   glow.addColorStop(1, "rgba(255, 218, 148, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(cx - 150, cy - 150, 300, 300);
@@ -710,13 +735,20 @@ function renderSunFlare(
 function renderPollen(
   ctx: CanvasRenderingContext2D,
   pollen: PollenMote[],
-  elapsedTime: number
+  elapsedTime: number,
+  intensity = 1
 ): void {
+  const palette = seasonPalette(getSeason());
+  const count = Math.min(
+    pollen.length,
+    Math.round(pollen.length * palette.density * intensity)
+  );
   ctx.save();
-  for (const mote of pollen) {
+  for (let i = 0; i < count; i += 1) {
+    const mote = pollen[i];
     const twinkle = 0.55 + 0.45 * Math.sin(elapsedTime * 1.5 + mote.phase);
     ctx.globalAlpha = mote.alpha * twinkle;
-    ctx.fillStyle = "rgba(255, 232, 170, 1)";
+    ctx.fillStyle = i % 3 === 0 ? palette.secondary : palette.particle;
     ctx.beginPath();
     ctx.arc(mote.x, mote.y, mote.radius, 0, Math.PI * 2);
     ctx.fill();
@@ -743,15 +775,19 @@ export function renderWeatherOverlay(
       break;
     case "overcast":
       renderFogBanks(ctx, state.fogBanks, elapsedTime);
+      renderPollen(ctx, state.pollen, elapsedTime, 0.4);
       break;
-    case "sunny":
-      renderSunRays(ctx, elapsedTime);
-      renderSunFlare(ctx, elapsedTime);
+    case "sunny": {
+      const strength = dayPhaseGrade(getDayPhase()).sunStrength;
+      renderSunRays(ctx, elapsedTime, strength);
+      renderSunFlare(ctx, elapsedTime, strength);
       renderPollen(ctx, state.pollen, elapsedTime);
       break;
+    }
     case "clear":
       renderGoldenDuskGlow(ctx);
       renderFireflies(ctx, state.fireflies, elapsedTime);
+      renderPollen(ctx, state.pollen, elapsedTime * 0.7, 0.5);
       break;
   }
 }
@@ -986,6 +1022,24 @@ export function isPointInPolaroid(roomId: RoomId, x: number, y: number): boolean
   );
 }
 
+export function hasWorldPhotoInDen(roomId: RoomId): boolean {
+  return roomId === "den" && store.getState().worldPhotos.length > 0;
+}
+
+export function isPointInPhotoPolaroid(
+  roomId: RoomId,
+  x: number,
+  y: number
+): boolean {
+  if (!hasWorldPhotoInDen(roomId)) return false;
+  return (
+    x >= PHOTO_POLAROID_CENTER_X - POLAROID_W / 2 - 6 &&
+    x <= PHOTO_POLAROID_CENTER_X + POLAROID_W / 2 + 6 &&
+    y >= PHOTO_POLAROID_CENTER_Y - POLAROID_H / 2 - 8 &&
+    y <= PHOTO_POLAROID_CENTER_Y + POLAROID_H / 2 + 6
+  );
+}
+
 function getSketchImage(
   sketchImageCache: Map<string, HTMLImageElement>,
   sketchId: string,
@@ -1002,23 +1056,37 @@ function getSketchImage(
   return null;
 }
 
-export function renderPinnedPolaroid(
-  ctx: CanvasRenderingContext2D,
-  hoveredPolaroid: boolean,
-  sketchImageCache: Map<string, HTMLImageElement>
-): void {
-  const state = store.getState();
-  const sketch = state.activeSketchId
-    ? state.sketches.find((s) => s.id === state.activeSketchId) ?? null
-    : null;
-  if (!sketch) return;
+interface PolaroidCardOptions {
+  centerX: number;
+  centerY: number;
+  rotation: number;
+  img: HTMLImageElement | null;
+  caption: string;
+  placeholder: string;
+  hovered: boolean;
+  accent: string;
+  label: string;
+}
 
-  const img = getSketchImage(sketchImageCache, sketch.id, sketch.dataUrl);
-  const hovered = hoveredPolaroid;
+function drawPolaroidCard(
+  ctx: CanvasRenderingContext2D,
+  opts: PolaroidCardOptions
+): void {
+  const {
+    centerX,
+    centerY,
+    rotation,
+    img,
+    caption: rawCaption,
+    placeholder,
+    hovered,
+    accent,
+    label,
+  } = opts;
 
   ctx.save();
-  ctx.translate(POLAROID_CENTER_X, POLAROID_CENTER_Y);
-  ctx.rotate(-0.065);
+  ctx.translate(centerX, centerY);
+  ctx.rotate(rotation);
   if (hovered) {
     ctx.scale(1.05, 1.05);
   }
@@ -1033,7 +1101,7 @@ export function renderPinnedPolaroid(
 
   // Polaroid paper frame
   ctx.fillStyle = "#f4eedf";
-  ctx.strokeStyle = hovered ? "#e11d48" : "#18151d";
+  ctx.strokeStyle = hovered ? accent : "#18151d";
   ctx.lineWidth = hovered ? 2.2 : 1.6;
   roundedRectPath(ctx, -hw, -hh, POLAROID_W, POLAROID_H, 3);
   ctx.fill();
@@ -1058,7 +1126,7 @@ export function renderPinnedPolaroid(
     ctx.fillStyle = "#3f384a";
     ctx.font = "italic 10px Georgia, serif";
     ctx.textAlign = "center";
-    ctx.fillText("zine sketch", 0, -4);
+    ctx.fillText(placeholder, 0, -4);
   }
 
   ctx.strokeStyle = "rgba(24, 21, 29, 0.35)";
@@ -1067,7 +1135,9 @@ export function renderPinnedPolaroid(
 
   // Handwritten caption underneath
   const caption =
-    sketch.title.length > 15 ? `${sketch.title.slice(0, 14)}…` : sketch.title || "untitled zine";
+    rawCaption.length > 15
+      ? `${rawCaption.slice(0, 14)}…`
+      : rawCaption || placeholder;
   ctx.fillStyle = "#18151d";
   ctx.font = "italic 600 9.5px Georgia, 'Times New Roman', serif";
   ctx.textAlign = "center";
@@ -1091,8 +1161,53 @@ export function renderPinnedPolaroid(
     ctx.fill();
     ctx.fillStyle = "#f4eedf";
     ctx.font = "700 8.5px ui-monospace, monospace";
-    ctx.fillText("OPEN SKETCH", 0, hh + 13);
+    ctx.fillText(label, 0, hh + 13);
   }
 
   ctx.restore();
+}
+
+export function renderPinnedPolaroid(
+  ctx: CanvasRenderingContext2D,
+  hoveredPolaroid: boolean,
+  sketchImageCache: Map<string, HTMLImageElement>
+): void {
+  const state = store.getState();
+  const sketch = state.activeSketchId
+    ? state.sketches.find((s) => s.id === state.activeSketchId) ?? null
+    : null;
+  if (!sketch) return;
+
+  drawPolaroidCard(ctx, {
+    centerX: POLAROID_CENTER_X,
+    centerY: POLAROID_CENTER_Y,
+    rotation: -0.065,
+    img: getSketchImage(sketchImageCache, sketch.id, sketch.dataUrl),
+    caption: sketch.title,
+    placeholder: "zine sketch",
+    hovered: hoveredPolaroid,
+    accent: "#e11d48",
+    label: "OPEN SKETCH",
+  });
+}
+
+export function renderPinnedPhotoPolaroid(
+  ctx: CanvasRenderingContext2D,
+  hoveredPolaroid: boolean,
+  photoImageCache: Map<string, HTMLImageElement>
+): void {
+  const photo = store.getState().worldPhotos[0];
+  if (!photo) return;
+
+  drawPolaroidCard(ctx, {
+    centerX: PHOTO_POLAROID_CENTER_X,
+    centerY: PHOTO_POLAROID_CENTER_Y,
+    rotation: 0.045,
+    img: getSketchImage(photoImageCache, photo.id, photo.dataUrl),
+    caption: photo.caption,
+    placeholder: "polaroid",
+    hovered: hoveredPolaroid,
+    accent: "#3c8c99",
+    label: "OPEN PHOTOS",
+  });
 }

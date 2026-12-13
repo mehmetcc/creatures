@@ -31,12 +31,15 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
   - `world.ts` — 10 traversable `ROOMS` (`den`, `plaza`, `shop`, `thrift`, `laundromat`, `arcade`, `overlook`, `drivein`, `cove`, `greenhouse`)
   - `locals.ts` — `LOCAL_CHARACTERS`: 22 named townsfolk placements (21 people, Rue has two weather-dependent spots) with species, outfits, dialogue, shop links, and optional `when` availability rules
   - `lore.ts` — `STAMPS`, `MIX_TRACKS`, `MOOD_OPTIONS`, `SAFE_CHAT_PHRASES`, `EMOTES`
+  - `chatter.ts` — weather and day-phase ambient thought lines plus NPC greetings
+  - `conversations.ts` — overheard two-person local exchanges (`LOCAL_CONVERSATIONS`, `findConversation`)
 - `src/store/` — Reactive state & persistence (`store` singleton, `localStorage` key `creatures_save_v3`):
-  - `index.ts` — `GameStore` actions (pet care, shop, furniture, wearables, brushes, sketches, weather, profile, room rituals, field-note diary)
+  - `index.ts` — `GameStore` actions (pet care, shop, furniture, wearables, brushes, sketches, weather, profile, room rituals, field-note diary, polaroid photos)
   - `persistence.ts` — default state, backwards-compatible defensive hydration, `localStorage` I/O
   - `stamps.ts` — automatic stamp unlock evaluator
 - `src/audio/` — Zero-dependency Web Audio synthesizer (`sfx` singleton):
   - `index.ts` — `SoundEngine` buses, ambient rain noise layer, BGM scheduler
+  - `ambience.ts` — procedural room scenes, weather/phase modulation, surface footsteps, room-transition cue
   - `tracks.ts` — 3 switchable 2003 indie/emo/lo-fi mixtape tracks
   - `guitar.ts` — Karplus-Strong plucked string + 4× WaveShaper overdrive guitar riff synth for interactive Attic vinyls
   - `sfx.ts` — procedural SFX (`click`, `step`, `coin`, `feed`, `pet`, `pop`, `splat`, `catch`, `bad`, `stamp`, `door`, `emote`, `shutter`)
@@ -46,11 +49,13 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
   - `index.ts` — `drawCritterAt()`, `renderCritterPreview()`, species image cache
 - `src/world/` — 800×520 viewport over panoramic `worldWidth` 2.5D room canvas (`WorldEngine`):
   - `index.ts` — lifecycle, panoramic `cameraX` scrolling, pointer/drag/decorate loop, room switching
-  - `actors.ts` — player, Attic squad roommates, story locals, waddle physics, Y-depth perspective scaling (`68px–86px`), emotional slump
+  - `actors.ts` — player, Attic squad roommates, story locals, waddle physics, Y-depth perspective scaling (`68px–86px`), emotional slump, overheard conversations, species idle flourishes
   - `localPresence.ts` — pure availability helpers (`buildPresenceContext`, `isLocalAvailable`, `localsForRoom`, `presenceKey`); no store or DOM coupling
+  - `dayPhase.ts` — `getDayPhase`, `dayPhaseLabel`, `dayPhaseGrade` (dawn/day/golden/night grade)
+  - `season.ts` — `getSeason`, `seasonLabel`, `seasonPalette` (seasonal mote colors and density)
   - `furniture.ts` — `FURNITURE_SPECS`, hand-inked SVG prop sprite cache (`public/assets/furniture/*.svg`)
-  - `atmosphere.ts` — 5-mode weather FX (`rain`, `clear`, `overcast`, `snow`, `storm`), indoor tints, hover-only hotspots, pinned Polaroid wall (`370, 128` in `den`)
-  - `interactions.ts` — furniture click behaviors (including `guitarRiff` vinyls), local/squad interactions, and hotspot actions
+  - `atmosphere.ts` — 6-mode weather FX (`rain`, `sunny`, `clear`, `overcast`, `snow`, `storm`), day-phase and seasonal grading, indoor tints, hover-only hotspots, pinned sketch + polaroid wall in `den`
+  - `interactions.ts` — furniture click behaviors (including `guitarRiff` vinyls), weather-aware local greetings, squad interactions, and hotspot actions
 - `src/minigames/` — 640×420 arcade host (`MinigameHost`) for 7 minigames (3 at TRIC + 4 location games):
   - `index.ts` — host lifecycle, `RUNNERS` registry, HUD, overlays, score saving
   - `shared.ts` — `MinigameRunner` interface, `MinigameServices`, particles, floating text, zine chrome
@@ -62,6 +67,7 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
   - `modals.ts` — HTML builders for Adoption, 10-location `island-map.svg` Town Map, Sketchpad, Stamps, Profile (Identity + Field Notes tabs), Minigame/Arcade frame
   - `shopWardrobeModals.ts` — HTML builders for all 8 distinct shops with multi-category tabs & live Try-On Mirror, 4-slot Wardrobe (`top`, `hat`, `eyewear`, `neck`), Paint Brushes, Snacks, and Studio/Posters
   - `modalControllers.ts` — modal event controllers, live Dress-Up & Try-On Mirror canvas previews, Sketchpad & Arcade mounting
+  - `photoModal.ts` — Photo Booth capture, caption, polaroid gallery (`mountPhotoModal`)
 - `src/styles/` — Split CSS (`index.css` imports `tokens.css`, `layout.css`, `modals.css`)
 
 ## Common Modification Recipes

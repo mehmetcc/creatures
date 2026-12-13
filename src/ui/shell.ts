@@ -122,19 +122,23 @@ export function buildShellHtml(): string {
         <main class="cc-stage-col">
           <div class="cc-stage-bar">
             <h2 class="cc-room-title" id="cc-room-title">Attic Studio</h2>
+            <span class="cc-stage-meta" id="cc-stage-meta"></span>
             <div class="cc-stage-actions">
               <button type="button" class="cc-stage-btn is-hidden" id="cc-stage-decorate">${iconSvg("pin")}<span>Decorate</span></button>
+              <button type="button" class="cc-stage-btn" data-open-modal="photo">${iconSvg("camera")}<span>Photos</span></button>
               <button type="button" class="cc-stage-btn" data-open-modal="stamps">${iconSvg("stamp")}<span>Stamps</span></button>
             </div>
           </div>
 
           <div class="cc-canvas-frame">
             <canvas id="world-canvas" width="800" height="520"></canvas>
+            <div class="cc-room-wipe" id="cc-room-wipe" aria-hidden="true"></div>
           </div>
 
           <div class="cc-decorate-bar is-hidden" id="cc-decorate-bar"></div>
 
           <div class="cc-thought-bar">
+            <div class="cc-ambient-line" id="cc-ambient-line"></div>
             <select class="cc-safe-select" id="cc-safe-phrase" aria-label="Quick thought" title="Quick thought">
               <option value="">...</option>
               ${safePhrasesHtml}
