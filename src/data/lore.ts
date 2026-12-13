@@ -116,6 +116,13 @@ export const STAMPS: StampInfo[] = [
     description: "Claim pier pie or reach Level 3.",
     rewardGp: 75,
   },
+  {
+    id: "street-patron",
+    name: "Street Patron",
+    icon: "♪",
+    description: "Tip the Record Row busker five times.",
+    rewardGp: 45,
+  },
 ];
 
 export const STAMPS_BY_ID: Record<string, StampInfo> = Object.fromEntries(

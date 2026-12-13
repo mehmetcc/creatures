@@ -379,5 +379,31 @@ export function executeHotspot(ctx: InteractionContext, hs: Hotspot): void {
       };
       break;
     }
+    case "tip": {
+      const res = store.tipStreetMusician(
+        action.musicianName,
+        action.amount
+      );
+      ctx.triggerCritterJump();
+      player.emote = {
+        icon: "♪",
+        timer: EMOTE_DURATION,
+        maxTimer: EMOTE_DURATION,
+      };
+      ctx.spawnBurst(hs.x, hs.y - 10, "#d4a23e", "♪");
+      if (res.ok) {
+        sfx.coin();
+        sfx.guitarRiff(1);
+        player.speech = {
+          text: res.message.slice(0, 90),
+          timer: SPEECH_DURATION,
+          maxTimer: SPEECH_DURATION,
+          isThought: false,
+        };
+      } else {
+        sfx.bad();
+      }
+      break;
+    }
   }
 }

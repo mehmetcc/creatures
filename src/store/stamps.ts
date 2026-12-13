@@ -24,6 +24,7 @@ export function evaluateStamps(
       state.stats.jellyClaims >= 1 ||
       state.critters.some((c) => c.level >= 3) ||
       Boolean(activeCritter && activeCritter.level >= 3),
+    "street-patron": state.stats.tipsGiven >= 5,
   };
 
   const newlyUnlocked: StampInfo[] = [];

@@ -160,6 +160,8 @@ export function getStampSvgName(stampId: string): IconName {
       return "pin";
     case "midnight-regular":
       return "moon";
+    case "street-patron":
+      return "coin";
     default:
       return "stamp";
   }

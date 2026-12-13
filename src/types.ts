@@ -220,6 +220,8 @@ export interface Hotspot {
   y: number;
   radius: number;
   icon: string;
+  /** Hide this hotspot unless the current time/weather matches. */
+  when?: LocalAvailability;
   action:
     | { type: "room"; target: RoomId }
     | { type: "shop"; shopId: ShopId }
@@ -231,7 +233,8 @@ export interface Hotspot {
     | { type: "sketch" }
     | { type: "wish" }
     | { type: "tea" }
-    | { type: "movie" };
+    | { type: "movie" }
+    | { type: "tip"; musicianName: string; amount: number };
 }
 
 export interface RoomDef {
@@ -258,6 +261,7 @@ export interface GameStats {
   digsCount: number;
   sketchesSaved: number;
   localsSpokenTo: number;
+  tipsGiven: number;
   highScores: Record<MinigameId, number>;
 }
 

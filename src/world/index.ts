@@ -42,8 +42,10 @@ import {
   renderWeatherOverlay,
   updateWeatherAndMotes,
 } from "./atmosphere";
-import { buildPresenceContext, presenceKey } from "./localPresence";
+import { buildPresenceContext, matchesAvailability, presenceKey } from "./localPresence";
 import { getDayPhase } from "./dayPhase";
+import { renderArcadeStage } from "./stageProps";
+import { renderBuskerCase } from "./streetProps";
 import {
   type Actor,
   type Particle,
@@ -457,8 +459,13 @@ export class WorldEngine {
 
   private findHotspotAt(x: number, y: number): Hotspot | null {
     const room = this.getCurrentRoom();
+    const presence = buildPresenceContext(
+      new Date(),
+      store.getState().weather.kind
+    );
     for (let i = room.hotspots.length - 1; i >= 0; i--) {
       const hs = room.hotspots[i];
+      if (!matchesAvailability(hs.when, presence, hs.id)) continue;
       const dist = Math.hypot(x - hs.x, y - hs.y);
       if (dist <= Math.max(hs.radius, 22) + 6) {
         return hs;
@@ -880,6 +887,17 @@ export class WorldEngine {
         this.hoveredPhotoPolaroid,
         this.photoImageCache
       );
+    }
+
+    // 2b. Location set dressing: TRIC stage and Record Row busker case
+    if (this.roomId === "arcade") {
+      renderArcadeStage(ctx, this.elapsedTime);
+    }
+    if (
+      this.roomId === "plaza" &&
+      this.actors.some((actor) => actor.localDef?.id === "rue-plaza")
+    ) {
+      renderBuskerCase(ctx, 700, 430, this.elapsedTime);
     }
 
     // 3. Floor rugs (persian-rug / cozy-rug) & puddle ripples

@@ -1,4 +1,5 @@
 import type { RoomDef, RoomId } from "../types";
+import { RUE_WHEN } from "./locals";
 
 export const ROOMS: Record<RoomId, RoomDef> = {
   den: {
@@ -124,6 +125,16 @@ export const ROOMS: Record<RoomId, RoomDef> = {
         radius: 42,
         icon: "🌧️",
         action: { type: "room", target: "cove" },
+      },
+      {
+        id: "plaza-tip-rue",
+        label: "Tip Rue · 5 GP",
+        x: 700,
+        y: 430,
+        radius: 34,
+        icon: "♪",
+        when: RUE_WHEN,
+        action: { type: "tip", musicianName: "Rue", amount: 5 },
       },
     ],
     ambientQuote:

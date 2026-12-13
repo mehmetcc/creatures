@@ -29,7 +29,7 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
   - `species.ts` — 8 playable species (`SPECIES`, `SPECIES_LIST`) & 6 `PAINT_BRUSHES`
   - `items.ts` & `locationItems.ts` — `SHOP_ITEMS`, `ITEMS_BY_ID` across 8 distinct, non-overlapping shops (`vinyl`, `thrift`, `tric`, `pier`, `laundromat`, `greenhouse`, `drivein`, `overlook`) covering foods, 4-slot wearables, paint brushes, 10 rock/90s/00s `poster` items, 3 guitar vinyls, and studio/location furniture
   - `world.ts` — 10 traversable `ROOMS` (`den`, `plaza`, `shop`, `thrift`, `laundromat`, `arcade`, `overlook`, `drivein`, `cove`, `greenhouse`)
-  - `locals.ts` — `LOCAL_CHARACTERS`: 22 named townsfolk placements (21 people, Rue has two weather-dependent spots) with species, outfits, dialogue, shop links, and optional `when` availability rules
+  - `locals.ts` — `LOCAL_CHARACTERS`: 22 named townsfolk placements with species, outfits, dialogue, shop links, and optional `when` availability rules (Rue's `RUE_WHEN` also gates her tip hotspot)
   - `lore.ts` — `STAMPS`, `MIX_TRACKS`, `MOOD_OPTIONS`, `SAFE_CHAT_PHRASES`, `EMOTES`
   - `chatter.ts` — weather and day-phase ambient thought lines plus NPC greetings
   - `conversations.ts` — overheard two-person local exchanges (`LOCAL_CONVERSATIONS`, `findConversation`)
@@ -54,6 +54,8 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
   - `dayPhase.ts` — `getDayPhase`, `dayPhaseLabel`, `dayPhaseGrade` (dawn/day/golden/night grade)
   - `season.ts` — `getSeason`, `seasonLabel`, `seasonPalette` (seasonal mote colors and density)
   - `furniture.ts` — `FURNITURE_SPECS`, hand-inked SVG prop sprite cache (`public/assets/furniture/*.svg`)
+  - `stageProps.ts` — TRIC Club stage riser, amp, monitors, mic stand, and bulb string
+  - `streetProps.ts` — Record Row open guitar case and coins
   - `atmosphere.ts` — 6-mode weather FX (`rain`, `sunny`, `clear`, `overcast`, `snow`, `storm`), day-phase and seasonal grading, indoor tints, hover-only hotspots, pinned sketch + polaroid wall in `den`
   - `interactions.ts` — furniture click behaviors (including `guitarRiff` vinyls), weather-aware local greetings, squad interactions, and hotspot actions
 - `src/minigames/` — 640×420 arcade host (`MinigameHost`) for 7 minigames (3 at TRIC + 4 location games):

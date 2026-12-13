@@ -116,6 +116,7 @@ export class GameStore {
   private lastWishAt = 0;
   private lastTeaAt = 0;
   private lastMovieAt = 0;
+  private lastTipAt = 0;
   private movieReelIndex = 0;
   private lastLocalNoteAt = new Map<string, number>();
 
@@ -947,6 +948,58 @@ export class GameStore {
     });
 
     return { ok: true, gp, message };
+  }
+
+  tipStreetMusician(
+    musicianName: string,
+    amount = 5
+  ): { ok: boolean; message: string } {
+    const cost = Math.max(1, Math.min(50, Math.floor(amount)));
+    const now = Date.now();
+    if (now - this.lastTipAt < 1200) {
+      return { ok: false, message: "Give the last tip a second." };
+    }
+    if (this.state.gp < cost) {
+      const msg = `Need ${cost} GP to tip ${musicianName}.`;
+      this.pushToast({
+        title: "Empty Pockets",
+        body: msg,
+        icon: "♪",
+        kind: "warn",
+      });
+      return { ok: false, message: msg };
+    }
+
+    this.lastTipAt = now;
+    this.state.gp -= cost;
+    this.state.stats.tipsGiven += 1;
+
+    const critter = this.getActiveCritter();
+    if (critter) {
+      critter.happiness = clamp(critter.happiness + 6, 0, 100);
+      this.grantXp(critter, 5);
+    }
+
+    if (this.state.stats.tipsGiven === 1) {
+      this.addFieldNote(
+        "town",
+        `Dropped a few coins in ${musicianName}'s guitar case.`,
+        "coin",
+        { place: "plaza" }
+      );
+    }
+
+    this.checkStamps();
+    this.emit();
+
+    const message = `${musicianName} nods into the next chord.`;
+    this.pushToast({
+      title: `Tipped ${musicianName} ${cost} GP`,
+      body: message,
+      icon: "♪",
+      kind: "reward",
+    });
+    return { ok: true, message };
   }
 
   recordStep(): void {

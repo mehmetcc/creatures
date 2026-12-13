@@ -51,20 +51,27 @@ function dailyRoll(id: string, dateKey: string): number {
   return ((hash >>> 0) % 1000) / 1000;
 }
 
-export function isLocalAvailable(
-  def: LocalCharacterDef,
-  ctx: PresenceContext
+export function matchesAvailability(
+  when: LocalAvailability | undefined,
+  ctx: PresenceContext,
+  id = "hotspot"
 ): boolean {
-  const when: LocalAvailability | undefined = def.when;
   if (!when) return true;
 
   if (when.weather && !when.weather.includes(ctx.weather)) return false;
   if (when.weekdays && !when.weekdays.includes(ctx.weekday)) return false;
   if (when.hours && !matchesHours(ctx.hour, when.hours)) return false;
   if (typeof when.chance === "number" && when.chance < 1) {
-    if (dailyRoll(def.id, ctx.dateKey) >= when.chance) return false;
+    if (dailyRoll(id, ctx.dateKey) >= when.chance) return false;
   }
   return true;
+}
+
+export function isLocalAvailable(
+  def: LocalCharacterDef,
+  ctx: PresenceContext
+): boolean {
+  return matchesAvailability(def.when, ctx, def.id);
 }
 
 export function localsForRoom(

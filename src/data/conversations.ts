@@ -113,6 +113,15 @@ export const LOCAL_CONVERSATIONS: LocalConversation[] = [
       { speaker: "sal", text: "I'll put the kettle on for when you're back." },
     ],
   },
+  {
+    a: "lark",
+    b: "dez",
+    lines: [
+      { speaker: "dez", text: "Doors at eight. You going on at nine or nine-ish?" },
+      { speaker: "lark", text: "Nine-ish. The amp needs its minute of silence." },
+      { speaker: "dez", text: "I'll tell the room to stop breathing." },
+    ],
+  },
 ];
 
 /** Display names let callers pass a rendered name ("Old Sal") instead of an id. */

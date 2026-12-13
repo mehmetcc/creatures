@@ -1,6 +1,7 @@
 import type { Hotspot, RoomDef, RoomId, WeatherKind } from "../types";
 import { store } from "../store";
 import { dayPhaseGrade, getDayPhase } from "./dayPhase";
+import { buildPresenceContext, matchesAvailability } from "./localPresence";
 import { getSeason, seasonPalette } from "./season";
 
 export const CANVAS_W = 800;
@@ -894,7 +895,12 @@ export function renderHotspots(
   hoveredHotspot: Hotspot | null,
   elapsedTime: number
 ): void {
+  const presence = buildPresenceContext(
+    new Date(),
+    store.getState().weather.kind
+  );
   for (const hs of room.hotspots) {
+    if (!matchesAvailability(hs.when, presence, hs.id)) continue;
     const hovered = hoveredHotspot?.id === hs.id;
     const bob = Math.sin(elapsedTime * 2.4 + hs.x * 0.03) * 2.0;
     const isTeal =

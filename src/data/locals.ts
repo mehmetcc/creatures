@@ -1,10 +1,23 @@
-import type { LocalCharacterDef } from "../types";
+import type { LocalAvailability, LocalCharacterDef } from "../types";
+
+export const RUE_WHEN: LocalAvailability = {
+  hours: [11, 2],
+  weather: ["sunny", "clear", "overcast"],
+};
 
 const RUE_LINES: string[] = [
   "Played the same four chords for twenty minutes. Nobody complained, so it is a song now.",
   "The amp buzzes in D. I have decided that is part of the arrangement.",
   "Somebody left a folded dollar and a poem in my case. I kept the poem.",
-  "When the rain starts I move under the TRIC awning. Worse acoustics, better crowd.",
+  "When the light goes gold like this, I stop pretending it is a rehearsal.",
+];
+
+const LARK_LINES: string[] = [
+  "We go on at nine. Or whenever the amp stops humming at me.",
+  "The setlist is four songs and a prayer. The prayer is the encore.",
+  "I keep a spare pick in my boot. Last week I needed both.",
+  "Cass says the room is small tonight. Small rooms listen better.",
+  "Merch table is the milk crate by the door. Buy a shirt, fund a pedal.",
 ];
 
 export const LOCAL_CHARACTERS: LocalCharacterDef[] = [
@@ -286,26 +299,25 @@ export const LOCAL_CHARACTERS: LocalCharacterDef[] = [
     neck: "electric-guitar",
     paintBrush: "zine",
     talkSfx: "guitar",
-    when: { hours: [16, 2], weather: ["sunny", "clear", "overcast"] },
+    when: RUE_WHEN,
     lines: RUE_LINES,
   },
   {
-    id: "rue-arcade",
-    identity: "rue",
-    name: "Rue",
-    role: "Street Musician",
+    id: "lark",
+    name: "Lark",
+    role: "TRIC Headliner",
     room: "arcade",
-    species: "zappuff",
-    x: 250,
-    y: 375,
+    species: "mochibun",
+    x: 225,
+    y: 268,
     hat: "indie-beanie",
-    eyewear: null,
-    top: "top-moto-jacket",
+    eyewear: "rose-shades",
+    top: "top-plaid-flannel",
     neck: "electric-guitar",
     paintBrush: "zine",
     talkSfx: "guitar",
-    when: { hours: [16, 2], weather: ["rain", "storm"] },
-    lines: RUE_LINES,
+    when: { hours: [20, 1] },
+    lines: LARK_LINES,
   },
   {
     id: "wren",

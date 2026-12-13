@@ -129,6 +129,7 @@ export function createDefaultStats(): GameStats {
     digsCount: 0,
     sketchesSaved: 0,
     localsSpokenTo: 0,
+    tipsGiven: 0,
     highScores: {
       "berry-catch": 0,
       "bubble-pop": 0,
