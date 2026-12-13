@@ -1,0 +1,247 @@
+/* ==========================================================================
+   creatures — 2003 indie web sanctuary
+   Tokens, weather themes, base resets, loading splash, and shared buttons
+   ========================================================================== */
+
+:root {
+  --ink: #141218;
+  --ink-deep: #0c0a10;
+  --plum: #1e1a25;
+  --plum-card: #25202f;
+  --plum-hover: #30293d;
+  --border: #362f44;
+  --border-bright: #4e4461;
+
+  --cream: #f3ede0;
+  --cream-paper: #faf6ec;
+  --cream-aged: #e0d5bf;
+  --cream-ink: #1c1822;
+
+  --crimson: #b8324a;
+  --crimson-bright: #d94660;
+  --crimson-dark: #842032;
+  --teal: #3c8c99;
+  --teal-bright: #54aebd;
+  --ochre: #d4a23e;
+  --ochre-bright: #e8bc5c;
+
+  --text: #ece6d9;
+  --text-muted: #9a91a8;
+  --text-dim: #6e657d;
+
+  --tape: rgba(232, 220, 182, 0.72);
+  --tape-edge: rgba(180, 165, 122, 0.42);
+
+  --lcd-bg: #101712;
+  --lcd-text: #8ee09c;
+
+  --font-zine: "Special Elite", "Courier New", Courier, monospace;
+  --font-marker: "Permanent Marker", cursive;
+  --font-mono: "Courier Prime", "Courier New", Courier, monospace;
+  --font-ui: "Inter", Verdana, Geneva, Tahoma, sans-serif;
+
+  --shadow-hard: 3px 3px 0 #09080c;
+  --shadow-hard-sm: 2px 2px 0 #09080c;
+  --shadow-polaroid: 0 6px 16px rgba(0, 0, 0, 0.48), 2px 3px 0 rgba(0, 0, 0, 0.35);
+  --stage-border: var(--border-bright);
+  --stage-glow: rgba(60, 140, 153, 0.14);
+  --bg-dot: rgba(243, 237, 224, 0.04);
+  --bg-tint: transparent;
+}
+
+/* Weather Atmosphere Overrides */
+:root[data-weather="rain"] {
+  --ink: #11131a;
+  --ink-deep: #0a0c12;
+  --plum: #1a1e29;
+  --plum-card: #212634;
+  --border-bright: #45526b;
+  --stage-border: #4a6f82;
+  --stage-glow: rgba(60, 140, 153, 0.24);
+  --bg-tint: radial-gradient(ellipse at 50% 0%, rgba(60, 140, 153, 0.11), transparent 68%);
+}
+
+:root[data-weather="clear"] {
+  --ink: #171219;
+  --ink-deep: #0e0a11;
+  --plum: #231a26;
+  --plum-card: #2b202f;
+  --border-bright: #5e4860;
+  --stage-border: #8a5f58;
+  --stage-glow: rgba(212, 162, 62, 0.2);
+  --bg-tint: radial-gradient(ellipse at 50% 0%, rgba(212, 132, 74, 0.11), transparent 68%);
+}
+
+:root[data-weather="overcast"] {
+  --ink: #15161b;
+  --ink-deep: #0d0e12;
+  --plum: #202229;
+  --plum-card: #282a33;
+  --border-bright: #525563;
+  --stage-border: #666b7a;
+  --stage-glow: rgba(164, 170, 188, 0.14);
+  --bg-tint: radial-gradient(ellipse at 50% 0%, rgba(168, 174, 192, 0.09), transparent 68%);
+}
+
+:root[data-weather="snow"] {
+  --ink: #10141c;
+  --ink-deep: #090c12;
+  --plum: #19202d;
+  --plum-card: #212a3a;
+  --border-bright: #4e607a;
+  --stage-border: #7694b5;
+  --stage-glow: rgba(168, 206, 238, 0.22);
+  --bg-dot: rgba(224, 240, 255, 0.06);
+  --bg-tint: radial-gradient(ellipse at 50% 0%, rgba(154, 196, 232, 0.12), transparent 68%);
+}
+
+:root[data-weather="storm"] {
+  --ink: #0f0d15;
+  --ink-deep: #08070c;
+  --plum: #191523;
+  --plum-card: #221c30;
+  --border-bright: #4b3d63;
+  --stage-border: #78486e;
+  --stage-glow: rgba(184, 50, 74, 0.22);
+  --bg-tint: radial-gradient(ellipse at 50% 0%, rgba(126, 78, 158, 0.14), transparent 68%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--ink);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    var(--bg-tint),
+    radial-gradient(var(--bg-dot) 1px, transparent 1px);
+  background-size: 100% 100%, 16px 16px;
+  transition: background-color 0.4s ease;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--teal-bright);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ink-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--crimson);
+}
+
+/* Inline SVG Icon Helper */
+.cc-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -2px;
+  flex-shrink: 0;
+}
+.cc-ico svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+/* Loading Screen */
+.cc-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.cc-loading-badge {
+  background: var(--cream);
+  color: var(--cream-ink);
+  border: 2px solid var(--ink-deep);
+  box-shadow: 4px 4px 0 var(--crimson);
+  padding: 12px 22px;
+  font-family: var(--font-zine);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  transform: rotate(-1deg);
+}
+
+/* Shared Buttons */
+.cc-btn {
+  background: var(--plum-card);
+  border: 1.5px solid var(--border-bright);
+  color: var(--cream);
+  padding: 6px 11px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: var(--shadow-hard-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.cc-btn:hover:not(:disabled) {
+  background: var(--plum-hover);
+  border-color: var(--cream);
+}
+.cc-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.cc-btn.is-primary {
+  background: var(--crimson);
+  border-color: var(--cream);
+  color: var(--cream-paper);
+}
+.cc-btn.is-primary:hover:not(:disabled) {
+  background: var(--crimson-bright);
+}
+.cc-btn.is-teal {
+  background: var(--teal);
+  border-color: var(--cream);
+  color: var(--cream-paper);
+}
+.cc-btn.is-ochre {
+  background: var(--ochre);
+  border-color: var(--ink-deep);
+  color: var(--ink-deep);
+}

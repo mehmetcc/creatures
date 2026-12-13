@@ -1,0 +1,429 @@
+import { INK, type DrawGeom } from "./shared";
+
+export function drawHeadwear(
+  ctx: CanvasRenderingContext2D,
+  itemId: string,
+  g: DrawGeom
+): void {
+  const { S, ink, anchor, px, py } = g;
+  const hx = px(anchor.headX);
+  const headTopY = py(anchor.headY);
+  const rimY = headTopY + 0.03 * S; // slightly below headY so rim hugs the skull!
+  const hw = anchor.headWidth * S;
+  const half = hw * 0.58;
+  const rimDip = 0.038 * S;
+
+  if (itemId === "indie-beanie") {
+    ctx.save();
+
+    // Slouchy charcoal knit dome hugging rimY
+    ctx.beginPath();
+    ctx.moveTo(hx - half, rimY);
+    ctx.bezierCurveTo(
+      hx - half * 1.15,
+      rimY - 0.19 * S,
+      hx - half * 0.25,
+      rimY - 0.23 * S,
+      hx + half * 0.18,
+      rimY - 0.18 * S
+    );
+    ctx.bezierCurveTo(
+      hx + half * 0.85,
+      rimY - 0.14 * S,
+      hx + half * 1.05,
+      rimY - 0.06 * S,
+      hx + half,
+      rimY
+    );
+    ctx.quadraticCurveTo(hx, rimY + rimDip, hx - half, rimY);
+    ctx.closePath();
+
+    ctx.fillStyle = "#363b47";
+    ctx.fill();
+
+    // Subtle crimson accent stripe on beanie crown
+    ctx.save();
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 1.2, rimY - 0.065 * S);
+    ctx.quadraticCurveTo(hx, rimY - 0.035 * S, hx + half * 1.2, rimY - 0.065 * S);
+    ctx.lineWidth = Math.max(2.2, 0.028 * S);
+    ctx.strokeStyle = "#b84a5a";
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.lineWidth = ink;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Folded ribbed cuff hugging the skull curve
+    const cuffH = 0.056 * S;
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 1.04, rimY - cuffH * 0.65);
+    ctx.quadraticCurveTo(
+      hx,
+      rimY + rimDip - cuffH * 0.55,
+      hx + half * 1.04,
+      rimY - cuffH * 0.65
+    );
+    ctx.lineTo(hx + half * 1.02, rimY + cuffH * 0.32);
+    ctx.quadraticCurveTo(
+      hx,
+      rimY + rimDip + cuffH * 0.42,
+      hx - half * 1.02,
+      rimY + cuffH * 0.32
+    );
+    ctx.closePath();
+
+    ctx.fillStyle = "#2b303a";
+    ctx.fill();
+    ctx.lineWidth = ink;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Vertical knit rib ticks on cuff
+    ctx.strokeStyle = "rgba(180, 190, 208, 0.28)";
+    ctx.lineWidth = Math.max(0.9, ink * 0.5);
+    for (let i = -3; i <= 3; i++) {
+      const rx = hx + (i / 3.6) * half;
+      const curveOffset = (1 - (i / 3.6) ** 2) * rimDip * 0.65;
+      ctx.beginPath();
+      ctx.moveTo(rx, rimY - cuffH * 0.45 + curveOffset);
+      ctx.lineTo(rx, rimY + cuffH * 0.2 + curveOffset);
+      ctx.stroke();
+    }
+
+    // Tiny crimson zine tag on right side of cuff
+    ctx.fillStyle = "#b84a5a";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(0.9, ink * 0.55);
+    ctx.beginPath();
+    ctx.roundRect(hx + half * 0.28, rimY - cuffH * 0.36, 0.048 * S, 0.036 * S, 0.006 * S);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
+  if (itemId === "punk-spikes") {
+    ctx.save();
+    const spikeAngles = [-0.72, -0.36, 0, 0.36, 0.72];
+    const spikeLengths = [0.145, 0.19, 0.215, 0.185, 0.14];
+
+    for (let i = 0; i < spikeAngles.length; i++) {
+      const angle = spikeAngles[i];
+      const len = spikeLengths[i] * S;
+      const baseT = (i - 2) / 2.2;
+      const bx = hx + baseT * half * 0.84;
+      const by = rimY + (1 - baseT * baseT) * rimDip * 0.45 - 0.01 * S;
+      const halfBase = 0.038 * S;
+
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(angle);
+
+      ctx.beginPath();
+      ctx.moveTo(-halfBase, 0.015 * S);
+      ctx.quadraticCurveTo(-halfBase * 0.35, -len * 0.55, 0, -len);
+      ctx.quadraticCurveTo(halfBase * 0.35, -len * 0.55, halfBase, 0.015 * S);
+      ctx.closePath();
+
+      ctx.fillStyle = "#1e1e26";
+      ctx.fill();
+
+      // Dyed berry-pink tips
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = "#d46a8c";
+      ctx.fillRect(-halfBase, -len, halfBase * 2, len * 0.38);
+      ctx.restore();
+
+      ctx.lineWidth = ink;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Snug curved dark hair-base band hugging the skull
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 0.88, rimY + 0.005 * S);
+    ctx.quadraticCurveTo(hx, rimY + rimDip * 0.7, hx + half * 0.88, rimY + 0.005 * S);
+    ctx.lineWidth = Math.max(2.6, 0.032 * S);
+    ctx.strokeStyle = "#1e1e26";
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
+  if (itemId === "artist-beret") {
+    ctx.save();
+    ctx.translate(hx, rimY);
+    ctx.rotate(-0.14);
+
+    // Snug headband rim hugging skull
+    ctx.beginPath();
+    ctx.moveTo(-half * 0.94, 0.01 * S);
+    ctx.quadraticCurveTo(0, rimDip * 0.72, half * 0.94, 0.01 * S);
+    ctx.lineWidth = Math.max(3, 0.036 * S);
+    ctx.strokeStyle = "#4d1b26";
+    ctx.stroke();
+
+    // Plush velvet beret crown draped jauntily to the left
+    ctx.beginPath();
+    ctx.moveTo(-half * 0.96, 0.005 * S);
+    ctx.bezierCurveTo(
+      -half * 1.38,
+      -0.06 * S,
+      -half * 1.15,
+      -0.19 * S,
+      -half * 0.12,
+      -0.175 * S
+    );
+    ctx.bezierCurveTo(
+      half * 0.76,
+      -0.165 * S,
+      half * 1.24,
+      -0.075 * S,
+      half * 0.96,
+      0.005 * S
+    );
+    ctx.quadraticCurveTo(0, rimDip * 0.65, -half * 0.96, 0.005 * S);
+    ctx.closePath();
+
+    ctx.fillStyle = "#7f2d3e";
+    ctx.fill();
+
+    // Soft velvet highlight crescent
+    ctx.save();
+    ctx.clip();
+    ctx.beginPath();
+    ctx.ellipse(-half * 0.22, -0.105 * S, half * 0.65, 0.045 * S, -0.1, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(217, 199, 163, 0.22)";
+    ctx.fill();
+    ctx.restore();
+
+    ctx.lineWidth = ink;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Classic little beret stem on top
+    ctx.beginPath();
+    ctx.moveTo(-0.01 * S, -0.172 * S);
+    ctx.quadraticCurveTo(-0.015 * S, -0.215 * S, 0.025 * S, -0.215 * S);
+    ctx.lineWidth = Math.max(2, ink * 1.15);
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
+  if (itemId === "studio-headphones") {
+    ctx.save();
+    const ey = py(anchor.eyeY);
+    const cupXOff = hw * 0.65;
+    const leftCupX = hx - cupXOff;
+    const rightCupX = hx + cupXOff;
+
+    // Curved headband hugging headY and descending to the ear-cups at eyeY
+    ctx.beginPath();
+    ctx.moveTo(leftCupX, ey - 0.02 * S);
+    ctx.bezierCurveTo(
+      leftCupX - 0.02 * S,
+      headTopY - 0.055 * S,
+      rightCupX + 0.02 * S,
+      headTopY - 0.055 * S,
+      rightCupX,
+      ey - 0.02 * S
+    );
+    ctx.lineWidth = Math.max(4.6, 0.062 * S);
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    ctx.lineWidth = Math.max(2.8, 0.038 * S);
+    ctx.strokeStyle = "#2b2f3a";
+    ctx.stroke();
+
+    // Subtle brass trim highlight along top of headband
+    ctx.beginPath();
+    ctx.moveTo(hx - hw * 0.34, headTopY - 0.01 * S);
+    ctx.quadraticCurveTo(hx, headTopY - 0.045 * S, hx + hw * 0.34, headTopY - 0.01 * S);
+    ctx.lineWidth = Math.max(1.2, 0.014 * S);
+    ctx.strokeStyle = "#c9a24b";
+    ctx.stroke();
+
+    // Two plush retro studio ear-cups hugging the sides of the head at eyeY
+    const cupW = 0.072 * S;
+    const cupH = 0.132 * S;
+    for (const side of [-1, 1] as const) {
+      const cx = side === -1 ? leftCupX : rightCupX;
+
+      // Inner leather cushion hugging the head
+      ctx.fillStyle = "#1e2028";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = ink;
+      ctx.beginPath();
+      ctx.roundRect(
+        cx - (side === -1 ? cupW * 0.25 : cupW * 0.75),
+        ey - cupH * 0.5,
+        cupW,
+        cupH,
+        cupW * 0.45
+      );
+      ctx.fill();
+      ctx.stroke();
+
+      // Outer studio can housing
+      ctx.fillStyle = "#2b2f3a";
+      ctx.beginPath();
+      ctx.roundRect(
+        cx - (side === -1 ? cupW * 0.72 : cupW * 0.18),
+        ey - cupH * 0.42,
+        cupW * 0.9,
+        cupH * 0.84,
+        cupW * 0.38
+      );
+      ctx.fill();
+      ctx.stroke();
+
+      // Brass driver badge
+      ctx.fillStyle = "#c9a24b";
+      ctx.beginPath();
+      ctx.ellipse(
+        cx + side * cupW * 0.25,
+        ey,
+        cupW * 0.18,
+        cupH * 0.22,
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+
+    ctx.restore();
+    return;
+  }
+
+  if (itemId === "crooked-crown") {
+    ctx.save();
+    ctx.translate(hx, rimY);
+    ctx.rotate(0.13);
+
+    const cHalf = half * 0.78;
+    const crownH = 0.155 * S;
+
+    // Inner back-wall shadow peek
+    ctx.fillStyle = "#8a6620";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1.2, ink * 0.8);
+    ctx.beginPath();
+    ctx.moveTo(-cHalf * 0.72, -crownH * 0.42);
+    ctx.lineTo(-cHalf * 0.36, -crownH * 0.88);
+    ctx.lineTo(0, -crownH * 0.46);
+    ctx.lineTo(cHalf * 0.36, -crownH * 0.88);
+    ctx.lineTo(cHalf * 0.72, -crownH * 0.42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Front tarnished brass crown body hugging skull curve
+    ctx.beginPath();
+    ctx.moveTo(-cHalf, 0.005 * S);
+    ctx.lineTo(-cHalf * 1.06, -crownH * 0.84);
+    ctx.lineTo(-cHalf * 0.44, -crownH * 0.38);
+    ctx.lineTo(0, -crownH);
+    ctx.lineTo(cHalf * 0.44, -crownH * 0.38);
+    ctx.lineTo(cHalf * 1.06, -crownH * 0.84);
+    ctx.lineTo(cHalf, 0.005 * S);
+    ctx.quadraticCurveTo(0, rimDip * 0.72, -cHalf, 0.005 * S);
+    ctx.closePath();
+
+    ctx.fillStyle = "#c99b3b";
+    ctx.fill();
+    ctx.lineWidth = ink;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Center crimson gem
+    const gemR = Math.max(2.2, 0.023 * S);
+    ctx.fillStyle = "#9c2f42";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(0.9, ink * 0.6);
+    ctx.beginPath();
+    ctx.moveTo(0, -crownH * 0.42 - gemR);
+    ctx.lineTo(gemR * 0.85, -crownH * 0.42);
+    ctx.lineTo(0, -crownH * 0.42 + gemR);
+    ctx.lineTo(-gemR * 0.85, -crownH * 0.42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
+  if (itemId === "cat-ear-beanie") {
+    ctx.save();
+    const domeH = 0.145 * S;
+
+    // Integrated cat-ear knit silhouette hugging rimY
+    ctx.beginPath();
+    ctx.moveTo(hx - half, rimY + 0.008 * S);
+    // Left ear up
+    ctx.lineTo(hx - half * 0.96, rimY - domeH * 1.24);
+    ctx.lineTo(hx - half * 0.32, rimY - domeH * 0.82);
+    // Top crown between ears
+    ctx.quadraticCurveTo(hx, rimY - domeH * 0.94, hx + half * 0.32, rimY - domeH * 0.82);
+    // Right ear up
+    ctx.lineTo(hx + half * 0.96, rimY - domeH * 1.24);
+    ctx.lineTo(hx + half, rimY + 0.008 * S);
+    // Skull-hugging lower rim
+    ctx.quadraticCurveTo(hx, rimY + rimDip, hx - half, rimY + 0.008 * S);
+    ctx.closePath();
+
+    ctx.fillStyle = "#25222c";
+    ctx.fill();
+
+    // Berry-pink horizontal knit stripes clipped inside beanie
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = "#c75d7d";
+    ctx.lineWidth = Math.max(2.2, 0.026 * S);
+    for (const yOff of [-0.035 * S, -0.088 * S]) {
+      ctx.beginPath();
+      ctx.moveTo(hx - half * 1.2, rimY + yOff);
+      ctx.quadraticCurveTo(hx, rimY + yOff + rimDip * 0.7, hx + half * 1.2, rimY + yOff);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.lineWidth = ink;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Cute inner-ear triangles
+    ctx.fillStyle = "#c75d7d";
+    for (const side of [-1, 1] as const) {
+      ctx.beginPath();
+      ctx.moveTo(hx + side * half * 0.82, rimY - domeH * 1.04);
+      ctx.lineTo(hx + side * half * 0.8, rimY - domeH * 0.56);
+      ctx.lineTo(hx + side * half * 0.46, rimY - domeH * 0.72);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Tiny silver safety-pin glint on left ear
+    ctx.strokeStyle = "#d0d7e2";
+    ctx.lineWidth = Math.max(1.1, ink * 0.6);
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 0.86, rimY - domeH * 0.96);
+    ctx.lineTo(hx - half * 0.64, rimY - domeH * 0.84);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
