@@ -1,0 +1,395 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" width="1280" height="520">
+  <defs>
+    <!-- Twilight Sky & Meadow Gradients -->
+    <linearGradient id="driveinSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#161829"/>
+      <stop offset="48%" stop-color="#22253a"/>
+      <stop offset="80%" stop-color="#2b2436"/>
+      <stop offset="100%" stop-color="#5a3644"/>
+    </linearGradient>
+    <linearGradient id="cloudDrift" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b2436"/>
+      <stop offset="100%" stop-color="#4d3145"/>
+    </linearGradient>
+    <linearGradient id="meadowGrass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#244248"/>
+      <stop offset="50%" stop-color="#1d353b"/>
+      <stop offset="100%" stop-color="#14252a"/>
+    </linearGradient>
+    <linearGradient id="driveinGravel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4c4457"/>
+      <stop offset="48%" stop-color="#5b5064"/>
+      <stop offset="100%" stop-color="#3f3747"/>
+    </linearGradient>
+    <linearGradient id="exitLaneDirt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6e4332"/>
+      <stop offset="100%" stop-color="#452c25"/>
+    </linearGradient>
+    <linearGradient id="cinemaScreenMonochrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22253a"/>
+      <stop offset="52%" stop-color="#5a6075"/>
+      <stop offset="100%" stop-color="#efe6d5"/>
+    </linearGradient>
+    <linearGradient id="concessionBrick" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8c473b"/>
+      <stop offset="100%" stop-color="#5c3329"/>
+    </linearGradient>
+    <radialGradient id="screenSpillGlow" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#efe6d5" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#3c828c" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#161829" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="concessionWarmGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#e5ae52" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="driveinLanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.76"/>
+      <stop offset="45%" stop-color="#e5ae52" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteDrivein" cx="50%" cy="52%" r="70%">
+      <stop offset="60%" stop-color="#161829" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f101d" stop-opacity="0.54"/>
+    </radialGradient>
+    <pattern id="cabinBrick" width="32" height="16" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="8" x2="32" y2="8" stroke="#18141f" stroke-width="1.2" opacity="0.4"/>
+      <line x1="0" y1="16" x2="32" y2="16" stroke="#18141f" stroke-width="1.2" opacity="0.4"/>
+      <line x1="16" y1="0" x2="16" y2="8" stroke="#18141f" stroke-width="1.1" opacity="0.4"/>
+      <line x1="0" y1="8" x2="0" y2="16" stroke="#18141f" stroke-width="1.1" opacity="0.4"/>
+      <line x1="32" y1="8" x2="32" y2="16" stroke="#18141f" stroke-width="1.1" opacity="0.4"/>
+    </pattern>
+    <clipPath id="cinemaScreenClip">
+      <rect x="438" y="54" width="404" height="162" rx="3"/>
+    </clipPath>
+    <clipPath id="plaidBlanketClip">
+      <polygon points="566,272 714,272 732,308 548,308"/>
+    </clipPath>
+  </defs>
+
+  <!-- ==================== STARRY INDIGO TWILIGHT SKY ==================== -->
+  <rect x="0" y="0" width="1280" height="252" fill="url(#driveinSky)"/>
+
+  <!-- Stars & 4-Point Zine Sparkles -->
+  <g fill="#efe6d5">
+    <circle cx="68" cy="36" r="1.6" opacity="0.85"/>
+    <circle cx="142" cy="54" r="1.3" opacity="0.72"/>
+    <circle cx="224" cy="28" r="1.8" opacity="0.88"/>
+    <circle cx="296" cy="48" r="1.4" opacity="0.75"/>
+    <circle cx="364" cy="24" r="1.7" opacity="0.84"/>
+    <circle cx="912" cy="30" r="1.8" opacity="0.88"/>
+    <circle cx="988" cy="52" r="1.4" opacity="0.75"/>
+    <circle cx="1064" cy="26" r="1.9" opacity="0.9"/>
+    <circle cx="1148" cy="46" r="1.5" opacity="0.78"/>
+    <circle cx="1218" cy="32" r="1.6" opacity="0.82"/>
+    <path d="M 224 21 L 225.5 26.5 L 231 28 L 225.5 29.5 L 224 35 L 222.5 29.5 L 217 28 L 222.5 26.5 Z" fill="#f6d78b" opacity="0.86"/>
+    <path d="M 1064 19 L 1065.5 24.5 L 1071 26 L 1065.5 27.5 L 1064 33 L 1062.5 27.5 L 1057 26 L 1062.5 24.5 Z" fill="#f6d78b" opacity="0.88"/>
+  </g>
+
+  <!-- Twilight Clouds -->
+  <g fill="url(#cloudDrift)" stroke="#18141f" stroke-width="2.5" stroke-linejoin="round" opacity="0.88">
+    <path d="M 76 112 Q 110 92 152 102 Q 190 84 236 98 Q 266 98 282 114 Z"/>
+    <path d="M 884 96 Q 924 76 968 88 Q 1004 72 1046 88 Q 1072 90 1086 102 Z"/>
+  </g>
+
+  <!-- Distant Tree-Line Silhouette Along Horizon -->
+  <path d="M 0 230 Q 140 202 280 222 Q 420 206 560 226 Q 740 206 920 222 Q 1080 204 1280 226 L 1280 264 L 0 264 Z" fill="#161829" stroke="#18141f" stroke-width="2.6"/>
+
+  <!-- ==================== TALL DARK PINE TREES FRAMING LEFT & RIGHT ==================== -->
+  <!-- Left Pines -->
+  <g stroke="#18141f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="148,258 190,134 232,258" fill="#1c3038"/>
+    <polygon points="158,204 190,108 222,204" fill="#233c46"/>
+    <polygon points="48,266 112,86 176,266" fill="#16272e"/>
+    <polygon points="62,198 112,62 162,198" fill="#1e343d"/>
+    <polygon points="76,138 112,42 148,138" fill="#26404a"/>
+    <polygon points="-36,282 32,108 100,282" fill="#122026"/>
+  </g>
+  <!-- Right Pines -->
+  <g stroke="#18141f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="1166,266 1222,94 1278,266" fill="#16272e"/>
+    <polygon points="1178,198 1222,68 1266,198" fill="#1e343d"/>
+    <polygon points="1192,140 1222,46 1252,140" fill="#26404a"/>
+    <polygon points="1212,282 1262,126 1312,282" fill="#122026"/>
+  </g>
+
+  <!-- ==================== MEADOW & OPEN GRAVEL DRIVE-IN LOT (WALKABLE y: 265..495) ==================== -->
+  <path d="M 0 250 Q 640 238 1280 250 L 1280 520 L 0 520 Z" fill="url(#meadowGrass)" stroke="#18141f" stroke-width="3"/>
+
+  <!-- Wide Open Drive-In Gravel Clearing (Unobstructed y: 265..495) -->
+  <path d="M 155 278 C 330 258, 950 258, 1125 280 C 1215 296, 1220 436, 1120 482 C 950 512, 330 512, 180 482 C 92 458, 86 310, 155 278 Z" fill="url(#driveinGravel)" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 218 302 C 385 284, 895 284, 1062 304 C 1138 320, 1142 422, 1058 456 C 905 484, 375 484, 238 456 C 166 436, 162 324, 218 302 Z" fill="#6d6078" opacity="0.42"/>
+
+  <!-- Ambient Cinema Screen Light Pool on Grass & Gravel -->
+  <ellipse cx="640" cy="300" rx="280" ry="74" fill="url(#screenSpillGlow)"/>
+
+  <!-- Subtle Flat Gravel Pebbles (Non-obstructive) -->
+  <g fill="#383140" opacity="0.52">
+    <ellipse cx="312" cy="348" rx="5.5" ry="2.2"/>
+    <ellipse cx="458" cy="328" rx="4.5" ry="1.8"/>
+    <ellipse cx="814" cy="336" rx="5.5" ry="2.2"/>
+    <ellipse cx="946" cy="356" rx="4.8" ry="2"/>
+    <ellipse cx="378" cy="418" rx="5.5" ry="2.2"/>
+    <ellipse cx="564" cy="436" rx="6" ry="2.4"/>
+    <ellipse cx="746" cy="408" rx="5" ry="2"/>
+    <ellipse cx="904" cy="434" rx="5.5" ry="2.2"/>
+    <ellipse cx="478" cy="472" rx="5" ry="2"/>
+    <ellipse cx="696" cy="474" rx="4.8" ry="2"/>
+  </g>
+  <g fill="#efe6d5" opacity="0.2">
+    <ellipse cx="352" cy="368" rx="4" ry="1.8"/>
+    <ellipse cx="524" cy="352" rx="4.5" ry="1.8"/>
+    <ellipse cx="768" cy="364" rx="5" ry="2"/>
+    <ellipse cx="872" cy="388" rx="4.2" ry="1.8"/>
+    <ellipse cx="436" cy="448" rx="4.5" ry="1.8"/>
+  </g>
+
+  <!-- ==================== VINTAGE DRIVE-IN SPEAKER POLES (BACK EDGE y: 235..262) ==================== -->
+  <!-- Left Speaker Pole 1 -->
+  <g transform="translate(262, 210)">
+    <ellipse cx="10" cy="46" rx="10" ry="3" fill="#161829" opacity="0.5"/>
+    <rect x="8" y="8" width="5" height="38" fill="#5e687d" stroke="#18141f" stroke-width="2.2"/>
+    <rect x="-2" y="0" width="14" height="16" rx="3" fill="#3c828c" stroke="#18141f" stroke-width="2.2"/>
+    <line x1="1" y1="5" x2="9" y2="5" stroke="#18141f" stroke-width="1.4"/>
+    <line x1="1" y1="9" x2="9" y2="9" stroke="#18141f" stroke-width="1.4"/>
+    <path d="M 10 16 Q 16 24 11 32" fill="none" stroke="#18141f" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <!-- Left Speaker Pole 2 -->
+  <g transform="translate(348, 212)">
+    <ellipse cx="10" cy="44" rx="10" ry="3" fill="#161829" opacity="0.5"/>
+    <rect x="8" y="8" width="5" height="36" fill="#5e687d" stroke="#18141f" stroke-width="2.2"/>
+    <rect x="9" y="0" width="14" height="16" rx="3" fill="#3c828c" stroke="#18141f" stroke-width="2.2"/>
+    <line x1="12" y1="5" x2="20" y2="5" stroke="#18141f" stroke-width="1.4"/>
+    <line x1="12" y1="9" x2="20" y2="9" stroke="#18141f" stroke-width="1.4"/>
+    <path d="M 10 16 Q 4 24 9 32" fill="none" stroke="#18141f" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <!-- Right Speaker Pole -->
+  <g transform="translate(914, 210)">
+    <ellipse cx="10" cy="46" rx="10" ry="3" fill="#161829" opacity="0.5"/>
+    <rect x="8" y="8" width="5" height="38" fill="#5e687d" stroke="#18141f" stroke-width="2.2"/>
+    <rect x="-2" y="0" width="14" height="16" rx="3" fill="#3c828c" stroke="#18141f" stroke-width="2.2"/>
+    <line x1="1" y1="5" x2="9" y2="5" stroke="#18141f" stroke-width="1.4"/>
+    <line x1="1" y1="9" x2="9" y2="9" stroke="#18141f" stroke-width="1.4"/>
+    <path d="M 10 16 Q 16 24 11 32" fill="none" stroke="#18141f" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- ==================== CENTER GIANT GLOWING OUTDOOR CINEMA SCREEN (AT 640, 275) ==================== -->
+  <g>
+    <!-- Screen Support Base Shadow -->
+    <ellipse cx="640" cy="252" rx="228" ry="12" fill="#161829" opacity="0.56"/>
+
+    <!-- Heavy Timber & Steel Truss Support Legs -->
+    <rect x="444" y="218" width="18" height="36" fill="#6e4332" stroke="#18141f" stroke-width="2.8"/>
+    <rect x="524" y="218" width="16" height="36" fill="#523226" stroke="#18141f" stroke-width="2.6"/>
+    <rect x="740" y="218" width="16" height="36" fill="#523226" stroke="#18141f" stroke-width="2.6"/>
+    <rect x="818" y="218" width="18" height="36" fill="#6e4332" stroke="#18141f" stroke-width="2.8"/>
+
+    <!-- Main Screen Housing & Retro Crimson Marquee Crest -->
+    <polygon points="416,44 640,22 864,44 864,228 416,228" fill="#2b2436" stroke="#18141f" stroke-width="3.5" stroke-linejoin="round"/>
+    <polygon points="424,48 640,28 856,48 856,56 424,56" fill="#a83249" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+    <!-- Decorative Marquee Bulbs Along Top Crest -->
+    <g fill="#f6d78b" stroke="#18141f" stroke-width="1.2">
+      <circle cx="456" cy="46" r="3"/>
+      <circle cx="502" cy="42" r="3"/>
+      <circle cx="548" cy="38" r="3"/>
+      <circle cx="594" cy="34" r="3"/>
+      <circle cx="640" cy="32" r="3.5"/>
+      <circle cx="686" cy="34" r="3"/>
+      <circle cx="732" cy="38" r="3"/>
+      <circle cx="778" cy="42" r="3"/>
+      <circle cx="824" cy="46" r="3"/>
+    </g>
+
+    <!-- Glowing Monochrome Cinema Screen Showing Stylized Crescent Moon & City Skyline Silhouettes -->
+    <rect x="438" y="54" width="404" height="162" rx="3" fill="url(#cinemaScreenMonochrome)" stroke="#18141f" stroke-width="3"/>
+    <g clip-path="url(#cinemaScreenClip)">
+      <!-- Monochrome Film Stars -->
+      <g fill="#efe6d5">
+        <circle cx="468" cy="76" r="1.8" opacity="0.9"/>
+        <circle cx="512" cy="68" r="1.4" opacity="0.8"/>
+        <circle cx="564" cy="84" r="1.6" opacity="0.85"/>
+        <circle cx="722" cy="72" r="1.7" opacity="0.88"/>
+        <circle cx="778" cy="88" r="1.5" opacity="0.82"/>
+        <circle cx="814" cy="68" r="1.8" opacity="0.9"/>
+      </g>
+      <!-- Large Luminous Monochrome Crescent Moon -->
+      <circle cx="640" cy="102" r="36" fill="#efe6d5" opacity="0.22"/>
+      <path d="M 650 74 A 24 24 0 1 0 650 122 A 18 18 0 1 1 650 74 Z" fill="#efe6d5" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+
+      <!-- Midground Monochrome Skyline -->
+      <path d="M 438 176 L 464 176 L 464 134 L 494 134 L 494 162 L 522 162 L 522 118 L 548 118 L 548 156 L 578 156 L 578 130 L 606 130 L 606 168 L 668 168 L 668 128 L 700 128 L 700 158 L 732 158 L 732 114 L 762 114 L 762 152 L 796 152 L 796 132 L 826 132 L 826 172 L 842 172 L 842 218 L 438 218 Z" fill="#3a3f54" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+
+      <!-- Foreground Dark Inked City Skyline Silhouettes -->
+      <path d="M 438 218 L 438 162 L 474 162 L 474 184 L 504 184 L 504 140 L 538 140 L 538 174 L 566 174 L 566 148 L 598 148 L 598 182 L 626 182 L 626 156 L 656 156 L 656 184 L 686 184 L 686 144 L 718 144 L 718 176 L 750 176 L 750 136 L 784 136 L 784 174 L 814 174 L 814 156 L 842 156 L 842 218 Z" fill="#161829" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+
+      <!-- Tiny Monochrome Glowing City Window Squares -->
+      <g fill="#efe6d5" opacity="0.85">
+        <rect x="514" y="152" width="5" height="6"/>
+        <rect x="524" y="152" width="5" height="6"/>
+        <rect x="514" y="164" width="5" height="6"/>
+        <rect x="576" y="158" width="5" height="6"/>
+        <rect x="586" y="168" width="5" height="6"/>
+        <rect x="636" y="168" width="5" height="6"/>
+        <rect x="696" y="156" width="5" height="6"/>
+        <rect x="706" y="166" width="5" height="6"/>
+        <rect x="760" y="148" width="5" height="6"/>
+        <rect x="770" y="148" width="5" height="6"/>
+        <rect x="760" y="160" width="5" height="6"/>
+      </g>
+      <!-- Subtle Film Projector Scanline Sheen -->
+      <polygon points="442,56 540,56 442,138" fill="#efe6d5" opacity="0.16"/>
+    </g>
+  </g>
+
+  <!-- ==================== COZY PLAID VIEWING BLANKET & PILLOWS (FLAT AT y: 285) ==================== -->
+  <g>
+    <!-- Soft Ground Shadow -->
+    <polygon points="562,275 718,275 738,312 542,312" fill="#161829" opacity="0.42"/>
+    <!-- Crimson & Cream Tartan Plaid Picnic Blanket -->
+    <polygon points="566,272 714,272 732,308 548,308" fill="#a83249" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+    <g clip-path="url(#plaidBlanketClip)">
+      <!-- Cream & Indigo Tartan Stripes -->
+      <g stroke="#efe6d5" stroke-width="3.2" opacity="0.65">
+        <line x1="554" y1="284" x2="726" y2="284"/>
+        <line x1="550" y1="298" x2="730" y2="298"/>
+        <line x1="596" y1="270" x2="584" y2="310"/>
+        <line x1="640" y1="270" x2="640" y2="310"/>
+        <line x1="684" y1="270" x2="696" y2="310"/>
+      </g>
+      <g stroke="#161829" stroke-width="2.2" opacity="0.48">
+        <line x1="558" y1="278" x2="722" y2="278"/>
+        <line x1="552" y1="291" x2="728" y2="291"/>
+        <line x1="618" y1="270" x2="612" y2="310"/>
+        <line x1="662" y1="270" x2="668" y2="310"/>
+      </g>
+    </g>
+    <!-- Two Plump Indie Viewing Pillows -->
+    <g transform="translate(578, 266) rotate(-5)">
+      <rect x="0" y="0" width="34" height="16" rx="6" fill="#3c828c" stroke="#18141f" stroke-width="2.4"/>
+      <line x1="7" y1="5" x2="26" y2="5" stroke="#efe6d5" stroke-width="1.4" opacity="0.55" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(658, 267) rotate(6)">
+      <rect x="0" y="0" width="34" height="16" rx="6" fill="#e5ae52" stroke="#18141f" stroke-width="2.4"/>
+      <line x1="7" y1="5" x2="26" y2="5" stroke="#efe6d5" stroke-width="1.4" opacity="0.55" stroke-linecap="round"/>
+    </g>
+    <!-- Tiny Striped Popcorn Bowl & Thermos on Blanket Corner -->
+    <g transform="translate(626, 268)">
+      <polygon points="2,6 16,6 14,16 4,16" fill="#efe6d5" stroke="#18141f" stroke-width="1.8" stroke-linejoin="round"/>
+      <line x1="6" y1="7" x2="6.5" y2="15" stroke="#a83249" stroke-width="2"/>
+      <line x1="12" y1="7" x2="11.5" y2="15" stroke="#a83249" stroke-width="2"/>
+      <circle cx="6" cy="5" r="2.2" fill="#f6d78b"/>
+      <circle cx="9.5" cy="4" r="2.4" fill="#efe6d5"/>
+      <circle cx="12.5" cy="5.5" r="2" fill="#f6d78b"/>
+    </g>
+  </g>
+
+  <!-- ==================== FAR-RIGHT GLOWING RETRO CONCESSION STAND CABIN (AT 1085, 250) ==================== -->
+  <ellipse cx="1086" cy="212" rx="116" ry="74" fill="url(#concessionWarmGlow)"/>
+  <g transform="translate(966, 94)">
+    <!-- Cabin Ground Shadow -->
+    <ellipse cx="120" cy="162" rx="126" ry="12" fill="#161829" opacity="0.54"/>
+
+    <!-- Cabin Main Brick & Timber Structure -->
+    <rect x="14" y="42" width="212" height="118" rx="3" fill="url(#concessionBrick)" stroke="#18141f" stroke-width="3.2"/>
+    <rect x="14" y="42" width="212" height="118" fill="url(#cabinBrick)"/>
+    <!-- Timber Corner Posts -->
+    <rect x="12" y="42" width="12" height="118" fill="#6e4332" stroke="#18141f" stroke-width="2.4"/>
+    <rect x="216" y="42" width="12" height="118" fill="#6e4332" stroke="#18141f" stroke-width="2.4"/>
+
+    <!-- Pitched Shingle Cabin Roof & Marquee Header Sign (No Text) -->
+    <polygon points="0,46 120,10 240,46" fill="#2b2436" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <rect x="58" y="0" width="124" height="28" rx="4" fill="#a83249" stroke="#18141f" stroke-width="2.8"/>
+    <rect x="64" y="5" width="112" height="18" rx="2" fill="#f6d78b" stroke="#18141f" stroke-width="2"/>
+    <!-- Abstract Film & Star Emblem Inside Header (No Text) -->
+    <circle cx="84" cy="14" r="5" fill="#a83249" stroke="#18141f" stroke-width="1.5"/>
+    <line x1="96" y1="11" x2="144" y2="11" stroke="#18141f" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="96" y1="17" x2="132" y2="17" stroke="#a83249" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="158" cy="14" r="4.5" fill="#3c828c" stroke="#18141f" stroke-width="1.5"/>
+
+    <!-- Warm Glowing Service Window -->
+    <rect x="46" y="72" width="148" height="62" rx="3" fill="#f6d78b" stroke="#18141f" stroke-width="2.8"/>
+    <rect x="50" y="76" width="140" height="28" fill="#e5ae52" opacity="0.42"/>
+    <!-- Interior Shelf Silhouettes & Popcorn/Soda Jars -->
+    <g transform="translate(56, 86)">
+      <!-- Vintage Popcorn Maker Box -->
+      <rect x="2" y="10" width="32" height="36" rx="2" fill="#a83249" stroke="#18141f" stroke-width="2"/>
+      <rect x="6" y="14" width="24" height="18" fill="#efe6d5" stroke="#18141f" stroke-width="1.6"/>
+      <circle cx="14" cy="26" r="4" fill="#f6d78b"/>
+      <circle cx="22" cy="25" r="4" fill="#e5ae52"/>
+      <!-- Glass Candy & Popcorn Jars -->
+      <rect x="46" y="20" width="18" height="26" rx="4" fill="#efe6d5" fill-opacity="0.82" stroke="#18141f" stroke-width="2"/>
+      <rect x="49" y="16" width="12" height="5" rx="1" fill="#3c828c" stroke="#18141f" stroke-width="1.6"/>
+      <rect x="70" y="22" width="16" height="24" rx="4" fill="#f6d78b" fill-opacity="0.9" stroke="#18141f" stroke-width="2"/>
+      <rect x="72" y="18" width="12" height="5" rx="1" fill="#a83249" stroke="#18141f" stroke-width="1.6"/>
+      <!-- Soda Bottles & Striped Cups with Straws -->
+      <rect x="94" y="24" width="12" height="22" rx="3" fill="#3c828c" stroke="#18141f" stroke-width="1.8"/>
+      <polygon points="112,24 128,24 125,46 115,46" fill="#efe6d5" stroke="#18141f" stroke-width="1.8" stroke-linejoin="round"/>
+      <line x1="120" y1="24" x2="124" y2="14" stroke="#a83249" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Wooden Service Counter Sill -->
+    <rect x="38" y="132" width="164" height="10" rx="2" fill="#6e4332" stroke="#18141f" stroke-width="2.6"/>
+
+    <!-- Crimson & Cream Striped Awning Over Service Window -->
+    <g stroke="#18141f" stroke-width="2.4" stroke-linejoin="round">
+      <polygon points="34,54 206,54 214,76 26,76" fill="#efe6d5"/>
+      <polygon points="34,54 60,54 54,76 26,76" fill="#a83249"/>
+      <polygon points="86,54 112,54 110,76 82,76" fill="#a83249"/>
+      <polygon points="138,54 164,54 166,76 138,76" fill="#a83249"/>
+      <polygon points="190,54 206,54 214,76 194,76" fill="#a83249"/>
+    </g>
+
+    <!-- Peeled Wheatpaste Movie Flyer on Cabin Left Wall (No Text) -->
+    <g transform="translate(20, 86) rotate(-3)">
+      <rect x="0" y="0" width="18" height="24" fill="#efe6d5" stroke="#18141f" stroke-width="1.6"/>
+      <circle cx="9" cy="9" r="4" fill="#a83249"/>
+      <line x1="4" y1="17" x2="14" y2="17" stroke="#18141f" stroke-width="1.4"/>
+    </g>
+  </g>
+
+  <!-- Hanging Fairy Lights Strung From Concession Stand to Right Pine -->
+  <path d="M 1196 136 Q 1234 156 1266 138" fill="none" stroke="#18141f" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="1216" cy="145" r="3" fill="#f6d78b" stroke="#18141f" stroke-width="1.2"/>
+  <circle cx="1236" cy="148" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="1.2"/>
+  <circle cx="1254" cy="143" r="3" fill="#f6d78b" stroke="#18141f" stroke-width="1.2"/>
+
+  <!-- ==================== FAR-LEFT PINE-LINED EXIT LANE & LANTERN POST (AT 82, 405) ==================== -->
+  <path d="M 166 446 C 122 458, 86 482, 54 520 L 0 520 L 0 412 C 52 396, 110 394, 154 406 Z" fill="url(#exitLaneDirt)" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Stepping Stones Along Exit Lane -->
+  <g fill="#736a7d" stroke="#18141f" stroke-width="2.4">
+    <ellipse cx="114" cy="434" rx="17" ry="7" transform="rotate(-12 114 434)"/>
+    <ellipse cx="72" cy="458" rx="19" ry="8" transform="rotate(-22 72 458)"/>
+    <ellipse cx="28" cy="492" rx="18" ry="8" transform="rotate(-26 28 492)"/>
+  </g>
+
+  <!-- Timber Lantern Post & Hanging Amber Lantern -->
+  <circle cx="58" cy="376" r="64" fill="url(#driveinLanternGlow)"/>
+  <g transform="translate(32, 334)">
+    <rect x="8" y="24" width="13" height="72" rx="2" fill="#6e4332" stroke="#18141f" stroke-width="2.8"/>
+    <line x1="14" y1="30" x2="36" y2="30" stroke="#18141f" stroke-width="4" stroke-linecap="round"/>
+    <line x1="14" y1="44" x2="28" y2="30" stroke="#18141f" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="24,36 42,36 39,55 27,55" fill="#f6d78b" stroke="#18141f" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="29" y="40" width="8" height="11" rx="2" fill="#efe6d5" opacity="0.72"/>
+    <path d="M 21 36 Q 33 26 45 36 Z" fill="#22253a" stroke="#18141f" stroke-width="2.4"/>
+    <rect x="25" y="55" width="16" height="5" rx="1.5" fill="#22253a" stroke="#18141f" stroke-width="2"/>
+  </g>
+
+  <!-- ==================== FOREGROUND GRASS TUFTS & WILDFLOWERS ==================== -->
+  <g fill="#1d3a40" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M 102 308 L 109 292 L 115 306 L 122 290 L 128 308 Z"/>
+    <path d="M 1142 292 L 1149 276 L 1155 290 L 1162 274 L 1168 292 Z"/>
+    <path d="M 1192 468 L 1200 450 L 1207 466 L 1214 448 L 1221 468 Z"/>
+    <path d="M 1032 498 L 1040 480 L 1047 496 L 1054 482 L 1061 498 Z"/>
+    <path d="M 228 498 L 235 480 L 242 496 L 249 482 L 256 498 Z"/>
+  </g>
+  <g>
+    <circle cx="112" cy="296" r="2.6" fill="#f6d78b"/>
+    <circle cx="1156" cy="280" r="2.6" fill="#a83249"/>
+    <circle cx="1208" cy="456" r="2.6" fill="#3c828c"/>
+    <circle cx="1048" cy="488" r="2.6" fill="#f6d78b"/>
+  </g>
+
+  <!-- ==================== ATMOSPHERIC VIGNETTE ==================== -->
+  <rect x="0" y="0" width="1280" height="520" fill="url(#vignetteDrivein)" pointer-events="none"/>
+</svg>

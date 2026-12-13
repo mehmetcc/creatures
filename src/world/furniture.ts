@@ -314,10 +314,9 @@ export function renderFurnitureGhost(
   draggingFurnitureUid: string | null,
   mouseX: number,
   mouseY: number,
-  elapsedTime: number,
-  canvasW = 800
+  elapsedTime: number
 ): void {
-  if (selectedFurnitureItemId && !draggingFurnitureUid && mouseX > 0) {
+  if (selectedFurnitureItemId && !draggingFurnitureUid && mouseX >= 0) {
     const px = clamp(mouseX, room.walkBounds.minX, room.walkBounds.maxX);
     const py = clamp(mouseY, room.walkBounds.minY - 65, room.walkBounds.maxY);
     ctx.save();
@@ -325,8 +324,13 @@ export function renderFurnitureGhost(
     drawFurnitureItem(ctx, selectedFurnitureItemId, px, py, false, true, elapsedTime);
     ctx.restore();
   }
+}
 
-  // Subtle hand-inked banner at top of Attic Studio
+export function renderDecorateBanner(
+  ctx: CanvasRenderingContext2D,
+  canvasW = 800
+): void {
+  // Subtle hand-inked banner centered on screen at top of Attic Studio
   ctx.save();
   ctx.fillStyle = "rgba(24, 21, 29, 0.9)";
   ctx.strokeStyle = "#2dd4bf";

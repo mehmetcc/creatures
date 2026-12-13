@@ -14,7 +14,7 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
 - `src/data/` — Static catalogs (barrel `index.ts`):
   - `species.ts` — 8 playable species (`SPECIES`, `SPECIES_LIST`) & 6 `PAINT_BRUSHES`
   - `items.ts` — `SHOP_ITEMS`, `ITEMS_BY_ID` (`shop: "vinyl"` for food/furniture, `shop: "thrift"` for wearables/brushes)
-  - `world.ts` — 7 traversable `ROOMS` (`den`, `plaza`, `shop`, `thrift`, `cove`, `arcade`, `overlook`) & 7 named `LOCAL_CHARACTERS`
+  - `world.ts` — 10 traversable `ROOMS` (`den`, `plaza`, `shop`, `thrift`, `laundromat`, `arcade`, `overlook`, `drivein`, `cove`, `greenhouse`) & 10 named `LOCAL_CHARACTERS`
   - `lore.ts` — `STAMPS`, `MIX_TRACKS`, `MOOD_OPTIONS`, `SAFE_CHAT_PHRASES`, `EMOTES`
 - `src/store/` — Reactive state & persistence (`store` singleton, key `creatures_save_v3`):
   - `index.ts` — `GameStore` actions (pet care, shop, furniture, wearables, brushes, sketches, weather, profile)
@@ -28,9 +28,9 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
   - `anchors.ts` — Exact pixel-measured `SPECIES_ANCHORS` (`headX/Y`, `eyeX/Y`, `neckX/Y`, `backX/Y`, `feetY`) for all 8 species
   - `wearables/` — `shared.ts`, `neckBack.ts`, `face.ts`, `head.ts`, `index.ts` (back, front-neck, eyewear, and skull-hugging headwear drawers)
   - `index.ts` — `drawCritterAt()`, `renderCritterPreview()`, species image cache
-- `src/world/` — 800×520 interactive 2.5D room canvas (`WorldEngine`):
-  - `index.ts` — lifecycle, pointer/drag/decorate loop, room switching
-  - `actors.ts` — player, Attic squad roommates, story locals, waddle physics, emotional slump
+- `src/world/` — 800×520 viewport over panoramic `worldWidth` 2.5D room canvas (`WorldEngine`):
+  - `index.ts` — lifecycle, panoramic `cameraX` scrolling, pointer/drag/decorate loop, room switching
+  - `actors.ts` — player, Attic squad roommates, story locals, waddle physics, Y-depth perspective scaling, emotional slump
   - `furniture.ts` — `FURNITURE_SPECS`, hand-inked SVG prop sprite cache (`public/assets/furniture/*.svg`)
   - `atmosphere.ts` — 5-mode weather FX (`rain`, `clear`, `overcast`, `snow`, `storm`), indoor tints, hover-only hotspots, pinned Polaroid wall
   - `interactions.ts` — furniture click behaviors, local/squad interactions, and hotspot actions
@@ -42,7 +42,7 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
   - `index.ts` — DOM mount, store subscription, live Polaroid preview, global event delegation
   - `icons.ts` — hand-inked inline SVG icon library (`iconSvg`)
   - `shell.ts` — header, Mixtape, Weather popover, 224px pet Polaroid sidebar, thought bar
-  - `modals.ts` — HTML builders for Adoption, Map, Barnaby's Vinyl, Velvet & Ink Thrift, Wardrobe, Sketchpad, Stamps, Profile, Arcade
+  - `modals.ts` — HTML builders for Adoption, 10-location `island-map.svg` Town Map, Barnaby's Vinyl, Velvet & Ink Thrift, Wardrobe, Sketchpad, Stamps, Profile, Arcade
   - `modalControllers.ts` — modal event controllers, live Dress-Up & Try-On Mirror canvas previews, Sketchpad & Arcade mounting
 - `src/styles/` — Split CSS (`index.css` imports `tokens.css`, `layout.css`, `modals.css`)
 

@@ -5,8 +5,8 @@ export const CANVAS_W = 800;
 export const CANVAS_H = 520;
 
 // Attic Studio pinned Zine Sketch Polaroid placement
-export const POLAROID_CENTER_X = 205;
-export const POLAROID_CENTER_Y = 120;
+export const POLAROID_CENTER_X = 370;
+export const POLAROID_CENTER_Y = 128;
 export const POLAROID_W = 96;
 export const POLAROID_H = 86;
 
@@ -112,7 +112,12 @@ function roundedRectPath(
 }
 
 export function isOutdoorRoom(roomId: RoomId): boolean {
-  return roomId === "plaza" || roomId === "cove" || roomId === "overlook";
+  return (
+    roomId === "plaza" ||
+    roomId === "cove" ||
+    roomId === "overlook" ||
+    roomId === "drivein"
+  );
 }
 
 export function initWeatherAndMotes(roomId: RoomId): AtmosphereState {
@@ -292,7 +297,7 @@ export function updateWeatherAndMotes(
       const rippleLife = isStorm ? 0.56 : 0.75;
       if (Math.random() < dt * rippleRate && state.puddleRipples.length < maxRipples) {
         state.puddleRipples.push({
-          x: randRange(room.walkBounds.minX + 10, room.walkBounds.maxX - 10),
+          x: randRange(60, Math.max(61, room.worldWidth - 60)),
           y: randRange(room.walkBounds.minY + 12, room.walkBounds.maxY - 8),
           radius: 2,
           maxRadius: randRange(12, isStorm ? 25 : 22),
@@ -378,6 +383,7 @@ export function renderBackgroundWeatherWash(
   weatherKind: WeatherKind
 ): void {
   ctx.save();
+  const width = room.worldWidth;
   if (isOutdoorRoom(room.id)) {
     if (weatherKind === "rain") {
       // Cool slate-indigo twilight wash
@@ -385,7 +391,7 @@ export function renderBackgroundWeatherWash(
       grad.addColorStop(0, "rgba(24, 34, 66, 0.24)");
       grad.addColorStop(1, "rgba(15, 23, 42, 0.16)");
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillRect(0, 0, width, CANVAS_H);
     } else if (weatherKind === "clear") {
       // Warm amber-rose golden dusk atmospheric glow
       const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
@@ -393,7 +399,7 @@ export function renderBackgroundWeatherWash(
       grad.addColorStop(0.45, "rgba(244, 114, 152, 0.11)");
       grad.addColorStop(1, "rgba(42, 24, 38, 0.1)");
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillRect(0, 0, width, CANVAS_H);
     } else if (weatherKind === "overcast") {
       // Cool desaturated silver-sage misty wash
       const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
@@ -401,7 +407,7 @@ export function renderBackgroundWeatherWash(
       grad.addColorStop(0.6, "rgba(116, 130, 128, 0.14)");
       grad.addColorStop(1, "rgba(38, 44, 48, 0.14)");
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillRect(0, 0, width, CANVAS_H);
     } else if (weatherKind === "snow") {
       // Crisp pale-blue midnight winter wash
       const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
@@ -409,7 +415,7 @@ export function renderBackgroundWeatherWash(
       grad.addColorStop(0.55, "rgba(59, 102, 168, 0.12)");
       grad.addColorStop(1, "rgba(18, 28, 52, 0.18)");
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillRect(0, 0, width, CANVAS_H);
     } else if (weatherKind === "storm") {
       // Deep plum-charcoal twilight wash
       const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
@@ -417,13 +423,13 @@ export function renderBackgroundWeatherWash(
       grad.addColorStop(0.6, "rgba(20, 14, 32, 0.26)");
       grad.addColorStop(1, "rgba(12, 10, 22, 0.32)");
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.fillRect(0, 0, width, CANVAS_H);
     }
   } else {
     // Base cozy indoor wash
     ctx.fillStyle =
       room.id === "arcade" ? "rgba(18, 12, 32, 0.14)" : "rgba(24, 16, 28, 0.08)";
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.fillRect(0, 0, width, CANVAS_H);
   }
   ctx.restore();
 }
@@ -720,8 +726,12 @@ export function renderHotspots(
     const isTeal =
       hs.action.type === "minigame" ||
       hs.action.type === "shop" ||
-      hs.action.type === "sketch";
-    const isGold = hs.action.type === "wish" || hs.action.type === "jelly";
+      hs.action.type === "sketch" ||
+      hs.action.type === "tea";
+    const isGold =
+      hs.action.type === "wish" ||
+      hs.action.type === "jelly" ||
+      hs.action.type === "movie";
     const accent = isGold ? "#fbbf24" : isTeal ? "#2dd4bf" : "#e11d48";
     const pinX = hs.x;
     const pinY = hs.y + bob;
@@ -792,7 +802,7 @@ export function renderHotspots(
       const textW = ctx.measureText(label).width;
       const pillW = textW + 24;
       const pillH = 22;
-      const px = clamp(pinX - pillW / 2, 8, CANVAS_W - pillW - 8);
+      const px = clamp(pinX - pillW / 2, 8, room.worldWidth - pillW - 8);
       const py = clamp(pinY - pinRadius - pillH - 6, 8, CANVAS_H - pillH - 8);
 
       ctx.fillStyle = "rgba(8, 6, 12, 0.6)";

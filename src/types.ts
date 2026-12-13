@@ -15,7 +15,10 @@ export type RoomId =
   | "thrift"
   | "cove"
   | "arcade"
-  | "overlook";
+  | "overlook"
+  | "laundromat"
+  | "greenhouse"
+  | "drivein";
 
 export type ShopId = "vinyl" | "thrift";
 
@@ -158,7 +161,9 @@ export interface Hotspot {
     | { type: "nap" }
     | { type: "decorate" }
     | { type: "sketch" }
-    | { type: "wish" };
+    | { type: "wish" }
+    | { type: "tea" }
+    | { type: "movie" };
 }
 
 export interface RoomDef {
@@ -166,6 +171,7 @@ export interface RoomDef {
   name: string;
   subtitle: string;
   bgImage: string;
+  worldWidth: number;
   fallbackGradient: [string, string];
   spawn: { x: number; y: number };
   walkBounds: { minX: number; maxX: number; minY: number; maxY: number };

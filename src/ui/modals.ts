@@ -127,13 +127,16 @@ export const MAP_PINS: {
   left: string;
   top: string;
 }[] = [
-  { room: "den", label: "Attic Studio", icon: "sketchbook", left: "21%", top: "46%" },
-  { room: "plaza", label: "Record Row", icon: "vinyl", left: "49%", top: "49%" },
-  { room: "shop", label: "Barnaby's Vinyl", icon: "shop", left: "40%", top: "36%" },
-  { room: "thrift", label: "Velvet & Ink", icon: "brush", left: "33%", top: "55%" },
-  { room: "cove", label: "Midnight Pier", icon: "moon", left: "72%", top: "76%" },
-  { room: "arcade", label: "TRIC Club", icon: "arcade", left: "71%", top: "24%" },
-  { room: "overlook", label: "Water Tower", icon: "star", left: "44%", top: "18%" },
+  { room: "den", label: "Attic Studio", icon: "sketchbook", left: "14%", top: "46%" },
+  { room: "shop", label: "Barnaby's Vinyl", icon: "shop", left: "31%", top: "41%" },
+  { room: "plaza", label: "Record Row", icon: "vinyl", left: "44%", top: "49%" },
+  { room: "thrift", label: "Velvet & Ink", icon: "brush", left: "36%", top: "59%" },
+  { room: "laundromat", label: "24h Laundromat", icon: "bag", left: "56%", top: "40%" },
+  { room: "arcade", label: "TRIC Club", icon: "arcade", left: "68%", top: "47%" },
+  { room: "overlook", label: "Water Tower", icon: "star", left: "53%", top: "19%" },
+  { room: "drivein", label: "Starlight Drive-In", icon: "play", left: "80%", top: "21%" },
+  { room: "cove", label: "Midnight Pier", icon: "moon", left: "61%", top: "76%" },
+  { room: "greenhouse", label: "Conservatory", icon: "heart", left: "84%", top: "74%" },
 ];
 
 export const MINIGAME_META: {
@@ -831,7 +834,7 @@ export function buildProfileModalHtml(opts: {
 }
 
 // =========================================================================
-// 6. 7-LOCATION SKETCHBOOK MAP
+// 6. 10-LOCATION SKETCHBOOK MAP
 // =========================================================================
 
 export function buildMapModalHtml(currentRoom: RoomId): string {
@@ -850,8 +853,8 @@ export function buildMapModalHtml(currentRoom: RoomId): string {
   ).join("");
 
   return `
-    <div class="cc-map-frame">
-      <img class="cc-map-img" src="/creatures/assets/island-map.png" alt="Town Map" />
+    <div class="cc-map-frame cc-map-stage">
+      <img class="cc-map-img" src="/creatures/assets/island-map.svg" alt="Town Map" />
       ${pinsHtml}
     </div>
   `;

@@ -1,421 +1,547 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520">
   <defs>
-    <!-- Wall & Velvet Gradients -->
-    <linearGradient id="thriftWall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#221730"/>
-      <stop offset="55%" stop-color="#3a2548"/>
-      <stop offset="100%" stop-color="#2a1b36"/>
+    <!-- Wall, Velvet & Brass Gradients -->
+    <linearGradient id="thriftBackWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#161829"/>
+      <stop offset="52%" stop-color="#2b2436"/>
+      <stop offset="100%" stop-color="#22253a"/>
     </linearGradient>
     <linearGradient id="thriftSideWall" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#1b1226"/>
-      <stop offset="100%" stop-color="#311f3d"/>
+      <stop offset="0%" stop-color="#161829"/>
+      <stop offset="100%" stop-color="#2b2436"/>
     </linearGradient>
-    <linearGradient id="velvetCurtain" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#4d182b"/>
-      <stop offset="45%" stop-color="#7a2742"/>
-      <stop offset="100%" stop-color="#451526"/>
+    <linearGradient id="thriftRightWall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2b2436"/>
+      <stop offset="100%" stop-color="#161829"/>
+    </linearGradient>
+    <linearGradient id="velvetDrape" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5c1a2a"/>
+      <stop offset="45%" stop-color="#a83249"/>
+      <stop offset="100%" stop-color="#521625"/>
+    </linearGradient>
+    <linearGradient id="brassMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6d78b"/>
+      <stop offset="50%" stop-color="#e5ae52"/>
+      <stop offset="100%" stop-color="#8f5d24"/>
     </linearGradient>
     <linearGradient id="mirrorGlass" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#5d698c"/>
-      <stop offset="45%" stop-color="#3a3f61"/>
-      <stop offset="100%" stop-color="#23233d"/>
+      <stop offset="0%" stop-color="#3c828c" stop-opacity="0.7"/>
+      <stop offset="45%" stop-color="#22253a"/>
+      <stop offset="100%" stop-color="#161829"/>
     </linearGradient>
-    <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f7da88"/>
-      <stop offset="50%" stop-color="#c99442"/>
-      <stop offset="100%" stop-color="#875c24"/>
+    <linearGradient id="walnutShelf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6e4332"/>
+      <stop offset="100%" stop-color="#3a2119"/>
     </linearGradient>
-    <radialGradient id="fairyGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff0b8" stop-opacity="0.85"/>
-      <stop offset="45%" stop-color="#f5b85d" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#f5b85d" stop-opacity="0"/>
+    <linearGradient id="boutiqueDoorWood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8c473b"/>
+      <stop offset="55%" stop-color="#6e4332"/>
+      <stop offset="100%" stop-color="#3e231c"/>
+    </linearGradient>
+
+    <!-- Warm Fairy & Luminous Apothecary Glows -->
+    <radialGradient id="fairyBulbGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.9"/>
+      <stop offset="42%" stop-color="#e5ae52" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="apothecaryGlow" cx="50%" cy="50%" r="55%">
-      <stop offset="0%" stop-color="#8cf0e8" stop-opacity="0.34"/>
-      <stop offset="50%" stop-color="#c97de8" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#c97de8" stop-opacity="0"/>
+    <radialGradient id="tealJarGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#76dce8" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#3c828c" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#3c828c" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="floorCenterGlow" cx="50%" cy="48%" r="52%">
-      <stop offset="0%" stop-color="#f5c982" stop-opacity="0.22"/>
-      <stop offset="65%" stop-color="#b876a8" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#140e1f" stop-opacity="0"/>
+    <radialGradient id="amberJarGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.62"/>
+      <stop offset="55%" stop-color="#e5ae52" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="vignetteThrift" cx="50%" cy="55%" r="65%">
-      <stop offset="56%" stop-color="#140f1f" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#100b1a" stop-opacity="0.58"/>
+    <radialGradient id="crimsonJarGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eb6a82" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#a83249" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#a83249" stop-opacity="0"/>
     </radialGradient>
-    <!-- Perspective Checkered Tile Clip -->
-    <clipPath id="floorClip">
-      <polygon points="0,342 96,256 704,256 800,342 800,520 0,520"/>
+    <radialGradient id="floorTileGlow" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#a83249" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#161829" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="thriftRackGlow" cx="50%" cy="35%" r="58%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.4"/>
+      <stop offset="50%" stop-color="#e5ae52" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="thriftVignette" cx="50%" cy="52%" r="68%">
+      <stop offset="58%" stop-color="#161829" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f0c18" stop-opacity="0.56"/>
+    </radialGradient>
+
+    <clipPath id="thriftFloorClip">
+      <polygon points="0,468 112,256 848,256 960,468 960,520 0,520"/>
     </clipPath>
-    <clipPath id="mirrorClip">
-      <path d="M 352 104 C 352 62, 448 62, 448 104 L 448 232 L 352 232 Z"/>
+    <clipPath id="mirrorArchClip">
+      <path d="M 442 104 C 442 62, 548 62, 548 104 L 548 232 L 442 232 Z"/>
     </clipPath>
   </defs>
 
   <!-- ==================== ROOM SHELL ==================== -->
-  <rect x="96" y="0" width="608" height="256" fill="url(#thriftWall)"/>
-  <polygon points="0,0 96,0 96,256 0,342" fill="url(#thriftSideWall)" stroke="#18151f" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="704,0 800,0 800,342 704,256" fill="url(#thriftSideWall)" stroke="#18151f" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="112" y="0" width="736" height="256" fill="url(#thriftBackWall)"/>
+  <polygon points="0,0 112,0 112,256 0,468" fill="url(#thriftSideWall)" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+  <polygon points="848,0 960,0 960,468 848,256" fill="url(#thriftRightWall)" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
 
-  <!-- Subtle Vertical Damask Wallpaper Stripes -->
-  <g fill="#4d325e" opacity="0.24">
-    <rect x="116" y="0" width="18" height="240"/>
-    <rect x="156" y="0" width="18" height="240"/>
-    <rect x="196" y="0" width="18" height="240"/>
-    <rect x="236" y="0" width="18" height="240"/>
-    <rect x="276" y="0" width="18" height="240"/>
-    <rect x="316" y="0" width="18" height="240"/>
-    <rect x="466" y="0" width="18" height="240"/>
-    <rect x="506" y="0" width="18" height="240"/>
-    <rect x="546" y="0" width="18" height="240"/>
-    <rect x="586" y="0" width="18" height="240"/>
-    <rect x="626" y="0" width="18" height="240"/>
-    <rect x="666" y="0" width="18" height="240"/>
+  <!-- Damask Vertical Wallpaper Stripes -->
+  <g fill="#3a2d4c" opacity="0.26">
+    <rect x="130" y="20" width="20" height="218"/>
+    <rect x="174" y="20" width="20" height="218"/>
+    <rect x="218" y="20" width="20" height="218"/>
+    <rect x="262" y="20" width="20" height="218"/>
+    <rect x="306" y="20" width="20" height="218"/>
+    <rect x="350" y="20" width="20" height="218"/>
+    <rect x="394" y="20" width="20" height="218"/>
+    <rect x="556" y="20" width="20" height="218"/>
+    <rect x="600" y="20" width="20" height="218"/>
+    <rect x="812" y="20" width="20" height="218"/>
   </g>
 
-  <!-- Dark Mahogany Baseboard & Ceiling Crown Molding -->
-  <rect x="0" y="0" width="800" height="18" fill="#2b1929" stroke="#18151f" stroke-width="3"/>
-  <rect x="96" y="236" width="608" height="20" fill="#3b2236" stroke="#18151f" stroke-width="2.8"/>
-  <polygon points="0,322 96,236 96,256 0,342" fill="#321c2e" stroke="#18151f" stroke-width="2.8"/>
-  <polygon points="704,236 800,322 800,342 704,256" fill="#321c2e" stroke="#18151f" stroke-width="2.8"/>
-
-  <!-- ==================== CHECKERED PLUM & CREAM TILE FLOOR (y: 256..520) ==================== -->
-  <!-- Base Cream Fill -->
-  <polygon points="0,342 96,256 704,256 800,342 800,520 0,520" fill="#cbb79f" stroke="#18151f" stroke-width="3"/>
-
-  <!-- Perspective Checkered Plum Tiles -->
-  <g clip-path="url(#floorClip)">
-    <!-- Row 1: y 256..278 (10 cols) -->
-    <g fill="#422c4f">
-      <polygon points="96,256 157,256 146,278 72,278"/>
-      <polygon points="218,256 279,256 274,278 210,278"/>
-      <polygon points="339,256 400,256 400,278 337,278"/>
-      <polygon points="461,256 522,256 526,278 463,278"/>
-      <polygon points="582,256 643,256 654,278 590,278"/>
-    </g>
-    <!-- Row 2: y 278..304 -->
-    <g fill="#422c4f">
-      <polygon points="146,278 210,278 200,304 132,304"/>
-      <polygon points="274,278 337,278 334,304 268,304"/>
-      <polygon points="400,278 463,278 466,304 400,304"/>
-      <polygon points="526,278 590,278 600,304 532,304"/>
-      <polygon points="654,278 728,278 752,304 668,304"/>
-    </g>
-    <!-- Row 3: y 304..334 -->
-    <g fill="#422c4f">
-      <polygon points="48,304 132,304 114,334 14,334"/>
-      <polygon points="200,304 268,304 260,334 188,334"/>
-      <polygon points="334,304 400,304 400,334 330,334"/>
-      <polygon points="466,304 532,304 540,334 470,334"/>
-      <polygon points="600,304 668,304 686,334 612,334"/>
-    </g>
-    <!-- Row 4: y 334..370 -->
-    <g fill="#422c4f">
-      <polygon points="114,334 188,334 174,370 94,370"/>
-      <polygon points="260,334 330,334 326,370 250,370"/>
-      <polygon points="400,334 470,334 474,370 400,370"/>
-      <polygon points="540,334 612,334 626,370 550,370"/>
-      <polygon points="686,334 786,334 806,370 706,370"/>
-    </g>
-    <!-- Row 5: y 370..412 -->
-    <g fill="#422c4f">
-      <polygon points="-6,370 94,370 70,412 -30,412"/>
-      <polygon points="174,370 250,370 238,412 156,412"/>
-      <polygon points="326,370 400,370 400,412 320,412"/>
-      <polygon points="474,370 550,370 562,412 480,412"/>
-      <polygon points="626,370 706,370 730,412 644,412"/>
-    </g>
-    <!-- Row 6: y 412..462 -->
-    <g fill="#422c4f">
-      <polygon points="70,412 156,412 134,462 40,462"/>
-      <polygon points="238,412 320,412 314,462 224,462"/>
-      <polygon points="400,412 480,412 486,462 400,462"/>
-      <polygon points="562,412 644,412 666,462 576,462"/>
-      <polygon points="730,412 830,412 860,462 760,462"/>
-    </g>
-    <!-- Row 7: y 462..520 -->
-    <g fill="#422c4f">
-      <polygon points="-60,462 40,462 4,520 -100,520"/>
-      <polygon points="134,462 224,462 208,520 108,520"/>
-      <polygon points="314,462 400,462 400,520 306,520"/>
-      <polygon points="486,462 576,462 592,520 494,520"/>
-      <polygon points="666,462 760,462 796,520 692,520"/>
-    </g>
-
-    <!-- Grout Lines (Horizontal & Perspective Radiating) -->
-    <g stroke="#26192e" stroke-width="1.8" opacity="0.65">
-      <line x1="0" y1="278" x2="800" y2="278"/>
-      <line x1="0" y1="304" x2="800" y2="304"/>
-      <line x1="0" y1="334" x2="800" y2="334"/>
-      <line x1="0" y1="370" x2="800" y2="370"/>
-      <line x1="0" y1="412" x2="800" y2="412"/>
-      <line x1="0" y1="462" x2="800" y2="462"/>
-
-      <line x1="400" y1="256" x2="400" y2="520"/>
-      <line x1="339" y1="256" x2="306" y2="520"/>
-      <line x1="461" y1="256" x2="494" y2="520"/>
-      <line x1="279" y1="256" x2="208" y2="520"/>
-      <line x1="522" y1="256" x2="592" y2="520"/>
-      <line x1="218" y1="256" x2="108" y2="520"/>
-      <line x1="582" y1="256" x2="692" y2="520"/>
-      <line x1="157" y1="256" x2="4" y2="520"/>
-      <line x1="643" y1="256" x2="796" y2="520"/>
-    </g>
-
-    <!-- Subtle Warm Floor Light Pool -->
-    <ellipse cx="400" cy="365" rx="290" ry="118" fill="url(#floorCenterGlow)"/>
+  <!-- Exposed Warm Brick Patch (Left-Center Back Wall) -->
+  <g fill="#8c473b" stroke="#18141f" stroke-width="1.6" opacity="0.52">
+    <rect x="134" y="42" width="26" height="11" rx="1"/>
+    <rect x="162" y="42" width="24" height="11" rx="1"/>
+    <rect x="146" y="55" width="28" height="11" rx="1"/>
+    <rect x="176" y="55" width="22" height="11" rx="1"/>
+    <rect x="138" y="68" width="24" height="11" rx="1"/>
   </g>
-  <!-- Re-stroke floor boundary cleanly -->
-  <polyline points="0,342 96,256 704,256 800,342" fill="none" stroke="#18151f" stroke-width="3"/>
 
-  <!-- ==================== VELVET CURTAINS (TOP CORNERS & DRAPES) ==================== -->
-  <!-- Left Velvet Curtain -->
-  <path d="M 88 18 L 166 18 C 154 78, 128 118, 96 146 L 88 256 Z" fill="url(#velvetCurtain)" stroke="#18151f" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M 106 18 C 102 68, 96 105, 92 146" fill="none" stroke="#36101f" stroke-width="2.2"/>
-  <path d="M 134 18 C 126 62, 114 96, 98 128" fill="none" stroke="#963956" stroke-width="2" opacity="0.6"/>
-  <!-- Right Velvet Curtain -->
-  <path d="M 712 18 L 634 18 C 646 78, 672 118, 704 146 L 712 256 Z" fill="url(#velvetCurtain)" stroke="#18151f" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M 694 18 C 698 68, 704 105, 708 146" fill="none" stroke="#36101f" stroke-width="2.2"/>
-  <path d="M 666 18 C 674 62, 686 96, 702 128" fill="none" stroke="#963956" stroke-width="2" opacity="0.6"/>
-  <!-- Top Swag Valance -->
-  <path d="M 88 18 Q 244 52 400 22 Q 556 52 712 18 Z" fill="#632038" stroke="#18151f" stroke-width="2.8"/>
+  <!-- Ceiling Timber Beam & Mahogany Baseboard -->
+  <rect x="0" y="0" width="960" height="22" fill="#2b1b24" stroke="#18141f" stroke-width="3.2"/>
+  <rect x="112" y="234" width="736" height="22" fill="#3d232c" stroke="#18141f" stroke-width="2.8"/>
+  <polygon points="0,428 112,234 112,256 0,468" fill="#321c25" stroke="#18141f" stroke-width="2.8"/>
+  <polygon points="848,234 960,428 960,468 848,256" fill="#321c25" stroke="#18141f" stroke-width="2.8"/>
 
-  <!-- ==================== BACK-LEFT: BRASS CLOTHING RACKS ==================== -->
-  <!-- Floor Shadow -->
-  <ellipse cx="212" cy="260" rx="98" ry="11" fill="#140e1f" opacity="0.52"/>
+  <!-- ==================== CHECKERED PLUM & AGED-CREAM TILE FLOOR (y: 256..520) ==================== -->
+  <!-- Aged Cream Tile Base -->
+  <polygon points="0,468 112,256 848,256 960,468 960,520 0,520" fill="#d9ceba" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Perspective Plum Tiles (12 Columns x 7 Rows) -->
+  <g clip-path="url(#thriftFloorClip)">
+    <!-- Row 1 (y: 256..282): x step 61.3 at y=256, 65.7 at y=282 -->
+    <g fill="#382947">
+      <polygon points="112,256 173,256 160,282 98,282"/>
+      <polygon points="235,256 296,256 292,282 227,282"/>
+      <polygon points="357,256 419,256 423,282 357,282"/>
+      <polygon points="480,256 541,256 554,282 488,282"/>
+      <polygon points="603,256 664,256 686,282 620,282"/>
+      <polygon points="725,256 787,256 817,282 751,282"/>
+    </g>
+    <!-- Row 2 (y: 282..312) -->
+    <g fill="#382947">
+      <polygon points="160,282 227,282 214,312 142,312"/>
+      <polygon points="292,282 357,282 357,312 286,312"/>
+      <polygon points="423,282 488,282 501,312 429,312"/>
+      <polygon points="554,282 620,282 645,312 573,312"/>
+      <polygon points="686,282 751,282 788,312 716,312"/>
+      <polygon points="817,282 880,282 910,312 860,312"/>
+    </g>
+    <!-- Row 3 (y: 312..348) -->
+    <g fill="#382947">
+      <polygon points="70,312 142,312 120,348 44,348"/>
+      <polygon points="214,312 286,312 276,348 198,348"/>
+      <polygon points="357,312 429,312 432,348 354,348"/>
+      <polygon points="501,312 573,312 588,348 510,348"/>
+      <polygon points="645,312 716,312 744,348 666,348"/>
+      <polygon points="788,312 860,312 900,348 822,348"/>
+    </g>
+    <!-- Row 4 (y: 348..392) -->
+    <g fill="#382947">
+      <polygon points="120,348 198,348 174,392 90,392"/>
+      <polygon points="276,348 354,348 346,392 260,392"/>
+      <polygon points="432,348 510,348 518,392 432,392"/>
+      <polygon points="588,348 666,348 690,392 604,392"/>
+      <polygon points="744,348 822,348 862,392 776,392"/>
+      <polygon points="900,348 960,348 960,392 948,392"/>
+    </g>
+    <!-- Row 5 (y: 392..448) -->
+    <g fill="#382947">
+      <polygon points="6,392 90,392 54,448 -20,448"/>
+      <polygon points="174,392 260,392 242,448 148,448"/>
+      <polygon points="346,392 432,392 430,448 336,448"/>
+      <polygon points="518,392 604,392 618,448 524,448"/>
+      <polygon points="690,392 776,392 806,448 712,448"/>
+      <polygon points="862,392 948,392 994,448 900,448"/>
+    </g>
+    <!-- Row 6 (y: 448..520) -->
+    <g fill="#382947">
+      <polygon points="54,448 148,448 118,520 12,520"/>
+      <polygon points="242,448 336,448 326,520 222,520"/>
+      <polygon points="430,448 524,448 534,520 430,520"/>
+      <polygon points="618,448 712,448 742,520 638,520"/>
+      <polygon points="806,448 900,448 950,520 846,520"/>
+    </g>
+
+    <!-- Hand-Inked Perspective Grout Lines -->
+    <g stroke="#18141f" stroke-width="1.6" opacity="0.46">
+      <line x1="98" y1="282" x2="862" y2="282"/>
+      <line x1="80" y1="312" x2="880" y2="312"/>
+      <line x1="60" y1="348" x2="900" y2="348"/>
+      <line x1="38" y1="392" x2="922" y2="392"/>
+      <line x1="12" y1="448" x2="948" y2="448"/>
+      <line x1="173" y1="256" x2="12" y2="520"/>
+      <line x1="235" y1="256" x2="118" y2="520"/>
+      <line x1="296" y1="256" x2="222" y2="520"/>
+      <line x1="357" y1="256" x2="326" y2="520"/>
+      <line x1="419" y1="256" x2="430" y2="520"/>
+      <line x1="480" y1="256" x2="534" y2="520"/>
+      <line x1="541" y1="256" x2="638" y2="520"/>
+      <line x1="603" y1="256" x2="742" y2="520"/>
+      <line x1="664" y1="256" x2="846" y2="520"/>
+      <line x1="725" y1="256" x2="950" y2="520"/>
+    </g>
+
+    <!-- Subtle Worn Tile Scuffs & Aged Patina -->
+    <g stroke="#18141f" stroke-width="1.5" opacity="0.2" stroke-linecap="round">
+      <line x1="290" y1="364" x2="316" y2="368"/>
+      <line x1="470" y1="412" x2="508" y2="416"/>
+      <line x1="640" y1="334" x2="664" y2="338"/>
+    </g>
+
+    <!-- Warm Floor Center Glow -->
+    <ellipse cx="485" cy="360" rx="280" ry="96" fill="url(#floorTileGlow)"/>
+  </g>
+
+  <!-- ==================== PEELED WHEATPASTE POSTERS & POLAROIDS (LEFT WALL BACK, NO TEXT) ==================== -->
+  <!-- Wheatpaste Flyer 1 -->
+  <g transform="translate(132, 92)">
+    <polygon points="0,3 48,0 50,62 42,57 36,64 2,60" fill="#efe6d5" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="25" cy="26" r="14" fill="#a83249" stroke="#18141f" stroke-width="1.8"/>
+    <polygon points="25,16 32,33 18,33" fill="#f6d78b"/>
+    <line x1="10" y1="49" x2="38" y2="49" stroke="#18141f" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+  <!-- Polaroid String (Above Rack Berets) -->
+  <path d="M 206,30 Q 295,54 384,30" fill="none" stroke="#18141f" stroke-width="1.8"/>
+  <g stroke="#18141f" stroke-width="1.8">
+    <rect x="228" y="34" width="22" height="26" rx="1" transform="rotate(-7 228 34)" fill="#efe6d5"/>
+    <rect x="232" y="38" width="14" height="13" transform="rotate(-7 228 34)" fill="#3c828c"/>
+    <rect x="284" y="40" width="22" height="26" rx="1" transform="rotate(5 284 40)" fill="#efe6d5"/>
+    <rect x="288" y="44" width="14" height="13" transform="rotate(5 284 40)" fill="#a83249"/>
+    <rect x="338" y="34" width="22" height="26" rx="1" transform="rotate(-5 338 34)" fill="#efe6d5"/>
+    <rect x="342" y="38" width="14" height="13" transform="rotate(-5 338 34)" fill="#22253a"/>
+  </g>
+
+  <!-- Right Angled Wall Vintage Gilded Frame & Wall Sconce -->
+  <g stroke="#18141f" stroke-width="2.6" stroke-linejoin="round">
+    <polygon points="872,92 924,66 924,138 872,160" fill="#e5ae52"/>
+    <polygon points="878,99 918,78 918,130 878,150" fill="#22253a"/>
+    <path d="M 902 98 A 10 13 0 1 0 902 124 A 7 10 0 1 1 902 98 Z" fill="#f6d78b"/>
+    <circle cx="906" cy="105" r="2.2" fill="#a83249"/>
+  </g>
+  <ellipse cx="295" cy="145" rx="125" ry="96" fill="url(#thriftRackGlow)"/>
+
+  <!-- ==================== LEFT-CENTER (295, 238): BRASS VINTAGE CLOTHING RACK ==================== -->
+  <ellipse cx="295" cy="256" rx="94" ry="8" fill="#18141f" opacity="0.45"/>
 
   <g>
-    <!-- Brass Frame & Casters -->
-    <path d="M 122 252 L 122 124 Q 122 110 136 110 L 288 110 Q 302 110 302 124 L 302 252" fill="none" stroke="#18151f" stroke-width="9" stroke-linecap="round"/>
-    <path d="M 122 252 L 122 124 Q 122 110 136 110 L 288 110 Q 302 110 302 124 L 302 252" fill="none" stroke="url(#brassGrad)" stroke-width="4.5" stroke-linecap="round"/>
-    <!-- Bottom Shoe/Hat Shelf -->
-    <polygon points="116,244 308,244 304,254 120,254" fill="#5e3926" stroke="#18151f" stroke-width="2.4"/>
-    <circle cx="126" cy="257" r="4" fill="#292433" stroke="#18151f" stroke-width="1.8"/>
-    <circle cx="298" cy="257" r="4" fill="#292433" stroke="#18151f" stroke-width="1.8"/>
-
-    <!-- Hanging Vintage Clothes -->
-    <!-- 1. Teal Corduroy Jacket -->
-    <g>
-      <path d="M 140 112 L 136 122 L 154 122 Z" fill="none" stroke="#d9a652" stroke-width="2"/>
-      <path d="M 132 124 L 158 124 L 164 196 L 128 196 Z" fill="#3a6e78" stroke="#18151f" stroke-width="2.4" stroke-linejoin="round"/>
-      <line x1="145" y1="126" x2="145" y2="195" stroke="#18151f" stroke-width="1.8"/>
-      <circle cx="141" cy="146" r="1.8" fill="#f0c878"/>
-      <circle cx="141" cy="162" r="1.8" fill="#f0c878"/>
+    <!-- Ornate Brass Frame & Casters -->
+    <g stroke="#18141f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Bottom Crossbars & Wheels -->
+      <line x1="212" y1="246" x2="378" y2="246" stroke="#e5ae52" stroke-width="4"/>
+      <line x1="212" y1="246" x2="378" y2="246" stroke="#18141f" stroke-width="1.2"/>
+      <circle cx="212" cy="252" r="5" fill="#2b2436"/>
+      <circle cx="378" cy="252" r="5" fill="#2b2436"/>
+      <!-- Vertical Brass Uprights -->
+      <rect x="210" y="124" width="7" height="124" rx="3" fill="url(#brassMetal)"/>
+      <rect x="373" y="124" width="7" height="124" rx="3" fill="url(#brassMetal)"/>
+      <!-- Top Horizontal Brass Rod & Finials -->
+      <rect x="196" y="122" width="198" height="8" rx="4" fill="url(#brassMetal)"/>
+      <circle cx="195" cy="126" r="6" fill="#f6d78b"/>
+      <circle cx="395" cy="126" r="6" fill="#f6d78b"/>
+      <!-- Top Beret Hat Shelf -->
+      <rect x="214" y="106" width="162" height="5" rx="2" fill="url(#brassMetal)"/>
+      <line x1="226" y1="111" x2="226" y2="122" stroke="#e5ae52" stroke-width="3"/>
+      <line x1="364" y1="111" x2="364" y2="122" stroke="#e5ae52" stroke-width="3"/>
     </g>
-    <!-- 2. Burgundy & Cream Plaid Flannel -->
+
+    <!-- Berets Perched on Top Brass Shelf -->
+    <g stroke="#18141f" stroke-width="2.2">
+      <!-- Crimson Beret -->
+      <ellipse cx="248" cy="100" rx="18" ry="8" fill="#a83249"/>
+      <line x1="248" y1="92" x2="249" y2="88" stroke="#18141f" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Amber Beret -->
+      <ellipse cx="295" cy="100" rx="18" ry="8" fill="#e5ae52"/>
+      <line x1="295" y1="92" x2="294" y2="88" stroke="#18141f" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Vintage Teal Beret -->
+      <ellipse cx="342" cy="100" rx="18" ry="8" fill="#3c828c"/>
+      <line x1="342" y1="92" x2="343" y2="88" stroke="#18141f" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Hung Flannels, Denim/Velvet Jacket & Striped Scarves -->
+    <!-- Hanger 1: Crimson Plaid Flannel (x~238) -->
     <g>
-      <path d="M 164 124 L 194 124 L 198 202 L 160 202 Z" fill="#8f2e48" stroke="#18151f" stroke-width="2.4" stroke-linejoin="round"/>
-      <g stroke="#e8c88e" stroke-width="1.6" opacity="0.65">
-        <line x1="172" y1="126" x2="170" y2="200"/>
-        <line x1="184" y1="126" x2="186" y2="200"/>
-        <line x1="162" y1="148" x2="195" y2="148"/>
-        <line x1="161" y1="172" x2="196" y2="172"/>
+      <path d="M 238 128 L 222 138 L 254 138 Z" fill="none" stroke="#e5ae52" stroke-width="2.2"/>
+      <polygon points="218,142 238,136 258,142 264,218 214,218" fill="#a83249" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+      <!-- Plaid Grid -->
+      <g stroke="#161829" stroke-width="2" opacity="0.58">
+        <line x1="226" y1="142" x2="224" y2="216"/>
+        <line x1="238" y1="138" x2="238" y2="216"/>
+        <line x1="250" y1="142" x2="252" y2="216"/>
+        <line x1="217" y1="164" x2="260" y2="164"/>
+        <line x1="216" y1="190" x2="262" y2="190"/>
+      </g>
+      <line x1="238" y1="138" x2="238" y2="216" stroke="#efe6d5" stroke-width="1.4" opacity="0.4"/>
+    </g>
+
+    <!-- Hanger 2: Teal & Cream Check Flannel (x~278) -->
+    <g>
+      <path d="M 278 128 L 262 138 L 294 138 Z" fill="none" stroke="#e5ae52" stroke-width="2.2"/>
+      <polygon points="258,142 278,136 298,142 302,222 254,222" fill="#3c828c" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+      <g stroke="#efe6d5" stroke-width="2" opacity="0.48">
+        <line x1="268" y1="142" x2="266" y2="220"/>
+        <line x1="286" y1="142" x2="288" y2="220"/>
+        <line x1="256" y1="166" x2="299" y2="166"/>
+        <line x1="255" y1="194" x2="300" y2="194"/>
       </g>
     </g>
-    <!-- 3. Striped Knit Scarf Draped -->
+
+    <!-- Hanger 3: Slate-Plum Velvet Coat (x~318) -->
     <g>
-      <rect x="200" y="114" width="22" height="94" rx="4" fill="#d99445" stroke="#18151f" stroke-width="2.4"/>
-      <rect x="201" y="130" width="20" height="8" fill="#462b59"/>
-      <rect x="201" y="150" width="20" height="8" fill="#3b6e78"/>
-      <rect x="201" y="170" width="20" height="8" fill="#8f2e48"/>
-      <rect x="201" y="190" width="20" height="8" fill="#462b59"/>
-    </g>
-    <!-- 4. Velvet Plum Coat -->
-    <g>
-      <path d="M 226 124 L 256 124 L 262 212 L 222 212 Z" fill="#52326b" stroke="#18151f" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M 234 124 L 241 144 L 248 124" fill="#734894" stroke="#18151f" stroke-width="1.8"/>
-    </g>
-    <!-- 5. Mustard Sweater -->
-    <g>
-      <path d="M 262 124 L 288 124 L 292 192 L 258 192 Z" fill="#cf9340" stroke="#18151f" stroke-width="2.4" stroke-linejoin="round"/>
-      <line x1="261" y1="144" x2="289" y2="144" stroke="#7a3248" stroke-width="4"/>
-      <line x1="260" y1="158" x2="290" y2="158" stroke="#f0dec0" stroke-width="3"/>
+      <path d="M 318 128 L 302 138 L 334 138 Z" fill="none" stroke="#e5ae52" stroke-width="2.2"/>
+      <polygon points="298,142 318,136 338,142 344,228 294,228" fill="#2b2436" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+      <!-- Lapels & Brass Buttons -->
+      <polygon points="318,138 308,158 318,166 328,158" fill="#161829" stroke="#18141f" stroke-width="1.6"/>
+      <circle cx="318" cy="180" r="2.2" fill="#e5ae52"/>
+      <circle cx="318" cy="196" r="2.2" fill="#e5ae52"/>
     </g>
 
-    <!-- Vintage Berets on Bottom Shelf -->
-    <g>
-      <ellipse cx="158" cy="238" rx="18" ry="8" fill="#9c3552" stroke="#18151f" stroke-width="2.2"/>
-      <path d="M 158 230 L 160 225" stroke="#18151f" stroke-width="2.2" stroke-linecap="round"/>
-      <ellipse cx="212" cy="238" rx="18" ry="8" fill="#3d737d" stroke="#18151f" stroke-width="2.2"/>
-      <path d="M 212 230 L 214 225" stroke="#18151f" stroke-width="2.2" stroke-linecap="round"/>
-      <ellipse cx="264" cy="238" rx="18" ry="8" fill="#d99a48" stroke="#18151f" stroke-width="2.2"/>
-      <path d="M 264 230 L 266 225" stroke="#18151f" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Striped Knit Scarves Draped on Right End (x~356) -->
+    <g stroke="#18141f" stroke-width="2.2" stroke-linejoin="round">
+      <!-- Amber/Crimson Striped Scarf -->
+      <path d="M 346 124 Q 354 120 358 134 L 362 214 L 344 214 L 342 134 Z" fill="#e5ae52"/>
+      <rect x="344" y="146" width="16" height="8" fill="#a83249"/>
+      <rect x="344" y="168" width="17" height="8" fill="#22253a"/>
+      <rect x="344" y="190" width="17" height="8" fill="#a83249"/>
+      <!-- Fringe -->
+      <line x1="346" y1="214" x2="346" y2="224" stroke="#efe6d5" stroke-width="2"/>
+      <line x1="353" y1="214" x2="353" y2="224" stroke="#efe6d5" stroke-width="2"/>
+      <line x1="360" y1="214" x2="360" y2="224" stroke="#efe6d5" stroke-width="2"/>
+      <!-- Teal/Cream Striped Scarf -->
+      <path d="M 366 124 Q 374 120 378 134 L 380 202 L 366 202 L 364 134 Z" fill="#3c828c"/>
+      <rect x="365" y="150" width="14" height="7" fill="#efe6d5"/>
+      <rect x="365" y="174" width="14" height="7" fill="#e5ae52"/>
     </g>
   </g>
 
-  <!-- ==================== BACK-CENTER: GILDED ARCHED VINTAGE MIRROR ==================== -->
-  <!-- Ground Shadow -->
-  <ellipse cx="400" cy="258" rx="70" ry="10" fill="#140e1f" opacity="0.55"/>
+  <!-- ==================== CENTER (495, 220): GILDED ARCHED DRESSING MIRROR ==================== -->
+  <ellipse cx="495" cy="256" rx="70" ry="8" fill="#18141f" opacity="0.5"/>
 
   <g>
-    <!-- Ornate Gold Crest Flourish -->
-    <path d="M 374 68 Q 400 36 426 68 Q 412 58 400 66 Q 388 58 374 68 Z" fill="url(#brassGrad)" stroke="#18151f" stroke-width="2.5" stroke-linejoin="round"/>
-    <circle cx="400" cy="52" r="5" fill="#fae29c" stroke="#18151f" stroke-width="2"/>
+    <!-- Ornate Clawed Brass Mirror Base -->
+    <path d="M 432 254 L 444 236 L 546 236 L 558 254 Z" fill="url(#brassMetal)" stroke="#18141f" stroke-width="2.8" stroke-linejoin="round"/>
+    <ellipse cx="436" cy="254" rx="7" ry="4" fill="#e5ae52" stroke="#18141f" stroke-width="2"/>
+    <ellipse cx="554" cy="254" rx="7" ry="4" fill="#e5ae52" stroke="#18141f" stroke-width="2"/>
 
-    <!-- Outer Gilded Frame -->
-    <path d="M 340 104 C 340 48, 460 48, 460 104 L 460 250 L 340 250 Z" fill="url(#brassGrad)" stroke="#18151f" stroke-width="3.2" stroke-linejoin="round"/>
-    <!-- Mirror Feet -->
-    <rect x="334" y="246" width="22" height="10" rx="3" fill="#9c6e2c" stroke="#18151f" stroke-width="2.4"/>
-    <rect x="444" y="246" width="22" height="10" rx="3" fill="#9c6e2c" stroke="#18151f" stroke-width="2.4"/>
+    <!-- Gilded Arched Outer Frame & Baroque Scroll Crest -->
+    <path d="M 428 240 L 428 102 C 428 48, 562 48, 562 102 L 562 240 Z" fill="url(#brassMetal)" stroke="#18141f" stroke-width="3.4" stroke-linejoin="round"/>
+    <!-- Crest Finial -->
+    <circle cx="495" cy="52" r="11" fill="#f6d78b" stroke="#18141f" stroke-width="2.5"/>
+    <circle cx="495" cy="52" r="4.5" fill="#a83249" stroke="#18141f" stroke-width="1.5"/>
 
-    <!-- Inner Mirror Glass -->
-    <path d="M 352 104 C 352 62, 448 62, 448 104 L 448 236 L 352 236 Z" fill="url(#mirrorGlass)" stroke="#18151f" stroke-width="2.5"/>
-    <g clip-path="url(#mirrorClip)">
-      <!-- Diagonal Cel Glass Shines -->
-      <polygon points="350,118 430,62 452,62 350,140" fill="#ffffff" opacity="0.16"/>
-      <polygon points="350,158 456,84 456,96 350,170" fill="#ffffff" opacity="0.1"/>
-      <!-- Faint Reflected Fairy Lights -->
-      <circle cx="372" cy="96" r="4" fill="#ffe69e" opacity="0.45"/>
-      <circle cx="404" cy="108" r="3.5" fill="#8ce8e0" opacity="0.4"/>
-      <circle cx="430" cy="94" r="4" fill="#ffe69e" opacity="0.45"/>
+    <!-- Inner Beveled Mirror Glass -->
+    <path d="M 442 104 C 442 62, 548 62, 548 104 L 548 232 L 442 232 Z" fill="url(#mirrorGlass)" stroke="#18141f" stroke-width="2.6"/>
+
+    <!-- Moody Twilight Room Reflections & Glass Shine (No Characters) -->
+    <g clip-path="url(#mirrorArchClip)">
+      <!-- Subtle Reflected Checker Floor & Fairy Light Bokeh -->
+      <polygon points="442,202 548,202 548,232 442,232" fill="#2b2436" opacity="0.65"/>
+      <circle cx="470" cy="96" r="10" fill="#f6d78b" opacity="0.24"/>
+      <circle cx="520" cy="108" r="8" fill="#e5ae52" opacity="0.22"/>
+      <circle cx="496" cy="84" r="6" fill="#efe6d5" opacity="0.28"/>
+      <!-- Diagonal Bevel Glass Glints -->
+      <line x1="450" y1="138" x2="508" y2="80" stroke="#efe6d5" stroke-width="3" opacity="0.34" stroke-linecap="round"/>
+      <line x1="464" y1="154" x2="534" y2="84" stroke="#efe6d5" stroke-width="1.8" opacity="0.24" stroke-linecap="round"/>
+      <line x1="454" y1="210" x2="530" y2="134" stroke="#3c828c" stroke-width="2.4" opacity="0.26" stroke-linecap="round"/>
     </g>
+
+    <!-- Fairy Lights Draped Over Mirror Crown -->
+    <path d="M 426,96 Q 495,126 564,96" fill="none" stroke="#18141f" stroke-width="2"/>
+    <circle cx="452" cy="106" r="3.4" fill="#f6d78b" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="495" cy="112" r="3.4" fill="#e5ae52" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="538" cy="106" r="3.4" fill="#f6d78b" stroke="#18141f" stroke-width="1.3"/>
   </g>
 
-  <!-- ==================== BACK-RIGHT: APOTHECARY PAINT BRUSH SHELF ==================== -->
-  <!-- Magical Soft Glow Behind Shelf -->
-  <ellipse cx="592" cy="162" rx="120" ry="96" fill="url(#apothecaryGlow)"/>
-  <!-- Floor Shadow -->
-  <polygon points="492,264 692,264 686,254 498,254" fill="#140e1f" opacity="0.55"/>
+  <!-- ==================== RIGHT-CENTER (705, 238): GLOWING APOTHECARY PAINT BRUSH SHELF & VELVET DRAPES ==================== -->
+  <ellipse cx="705" cy="256" rx="108" ry="8" fill="#18141f" opacity="0.52"/>
 
+  <!-- Luminous Aura Behind Shelf -->
+  <ellipse cx="705" cy="150" rx="115" ry="92" fill="url(#tealJarGlow)"/>
+  <ellipse cx="705" cy="136" rx="85" ry="64" fill="url(#amberJarGlow)"/>
+
+  <!-- Dark Walnut Apothecary Hutch (x: 616..794, y: 66..254) -->
   <g>
-    <!-- Tall Dark-Wood Apothecary Cabinet -->
-    <rect x="498" y="76" width="186" height="180" rx="3" fill="#3f2533" stroke="#18151f" stroke-width="3.2"/>
-    <!-- Crown Top -->
-    <polygon points="490,70 692,70 686,80 496,80" fill="#5e384b" stroke="#18151f" stroke-width="2.8" stroke-linejoin="round"/>
-    <!-- Interior Dark Shelving -->
-    <rect x="508" y="88" width="166" height="106" fill="#211529" stroke="#18151f" stroke-width="2.4"/>
-    <!-- Shelf Planks -->
-    <rect x="506" y="124" width="170" height="7" fill="#593545" stroke="#18151f" stroke-width="2"/>
-    <rect x="506" y="162" width="170" height="7" fill="#593545" stroke="#18151f" stroke-width="2"/>
-    <!-- Lower Apothecary Drawers -->
-    <rect x="508" y="202" width="50" height="44" rx="2" fill="#4f2f3f" stroke="#18151f" stroke-width="2.2"/>
-    <rect x="566" y="202" width="50" height="44" rx="2" fill="#4f2f3f" stroke="#18151f" stroke-width="2.2"/>
-    <rect x="624" y="202" width="50" height="44" rx="2" fill="#4f2f3f" stroke="#18151f" stroke-width="2.2"/>
-    <circle cx="533" cy="224" r="3.5" fill="#e8ba62" stroke="#18151f" stroke-width="1.6"/>
-    <circle cx="591" cy="224" r="3.5" fill="#e8ba62" stroke="#18151f" stroke-width="1.6"/>
-    <circle cx="649" cy="224" r="3.5" fill="#e8ba62" stroke="#18151f" stroke-width="1.6"/>
+    <!-- Cabinet Shell -->
+    <rect x="618" y="70" width="174" height="184" rx="4" fill="url(#walnutShelf)" stroke="#18141f" stroke-width="3.2"/>
+    <!-- Arched Crown Pediment -->
+    <path d="M 612 72 L 612 60 Q 705 42 798 60 L 798 72 Z" fill="#6e4332" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Recessed Dark Interior Back -->
+    <rect x="628" y="80" width="154" height="114" rx="2" fill="#161829" stroke="#18141f" stroke-width="2.4"/>
 
-    <!-- Top Shelf: Glowing Paint Brush Jars (Starry, Teal, Sunset, Berry) -->
-    <!-- Jar 1: Starry Indigo -->
-    <g transform="translate(518, 94)">
-      <rect x="2" y="10" width="22" height="20" rx="4" fill="#3a4ba6" stroke="#18151f" stroke-width="2"/>
-      <rect x="5" y="14" width="16" height="12" rx="2" fill="#6387ff" opacity="0.6"/>
-      <line x1="13" y1="22" x2="18" y2="-2" stroke="#e6c07b" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M 15 -2 Q 19 -11 23 -1 Z" fill="#82c8ff" stroke="#18151f" stroke-width="1.4"/>
-    </g>
-    <!-- Jar 2: Glowing Mint-Teal -->
-    <g transform="translate(556, 94)">
-      <rect x="2" y="10" width="22" height="20" rx="4" fill="#2d8a87" stroke="#18151f" stroke-width="2"/>
-      <rect x="5" y="14" width="16" height="12" rx="2" fill="#7df0e6" opacity="0.65"/>
-      <line x1="12" y1="22" x2="9" y2="-2" stroke="#e6c07b" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M 5 -1 Q 9 -11 13 -2 Z" fill="#7df0e6" stroke="#18151f" stroke-width="1.4"/>
-    </g>
-    <!-- Jar 3: Golden Amber -->
-    <g transform="translate(596, 94)">
-      <rect x="2" y="10" width="22" height="20" rx="4" fill="#c97a2e" stroke="#18151f" stroke-width="2"/>
-      <rect x="5" y="14" width="16" height="12" rx="2" fill="#ffe182" opacity="0.72"/>
-      <line x1="13" y1="22" x2="17" y2="-2" stroke="#7d4a32" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M 14 -2 Q 18 -11 22 -1 Z" fill="#ffe182" stroke="#18151f" stroke-width="1.4"/>
-    </g>
-    <!-- Jar 4: Fairy Magenta -->
-    <g transform="translate(636, 94)">
-      <rect x="2" y="10" width="22" height="20" rx="4" fill="#a83672" stroke="#18151f" stroke-width="2"/>
-      <rect x="5" y="14" width="16" height="12" rx="2" fill="#ff8cd2" opacity="0.7"/>
-      <line x1="13" y1="22" x2="11" y2="-2" stroke="#e6c07b" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M 7 -1 Q 11 -11 15 -2 Z" fill="#ff8cd2" stroke="#18151f" stroke-width="1.4"/>
+    <!-- Horizontal Shelves -->
+    <rect x="626" y="116" width="158" height="7" fill="#7c4e39" stroke="#18141f" stroke-width="2.2"/>
+    <rect x="626" y="156" width="158" height="7" fill="#7c4e39" stroke="#18141f" stroke-width="2.2"/>
+    <!-- Lower Apothecary Counter & Drawers (y: 194..254) -->
+    <rect x="614" y="192" width="182" height="10" rx="2" fill="#8c5840" stroke="#18141f" stroke-width="2.6"/>
+    <rect x="630" y="208" width="44" height="36" rx="2" fill="#4f2d21" stroke="#18141f" stroke-width="2"/>
+    <rect x="683" y="208" width="44" height="36" rx="2" fill="#4f2d21" stroke="#18141f" stroke-width="2"/>
+    <rect x="736" y="208" width="44" height="36" rx="2" fill="#4f2d21" stroke="#18141f" stroke-width="2"/>
+    <circle cx="652" cy="226" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="1.2"/>
+    <circle cx="705" cy="226" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="1.2"/>
+    <circle cx="758" cy="226" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="1.2"/>
+
+    <!-- TOP SHELF: Luminous Colored Glass Apothecary Jars -->
+    <g>
+      <circle cx="652" cy="100" r="18" fill="url(#tealJarGlow)"/>
+      <circle cx="690" cy="100" r="18" fill="url(#amberJarGlow)"/>
+      <circle cx="730" cy="100" r="18" fill="url(#crimsonJarGlow)"/>
+      <circle cx="764" cy="100" r="16" fill="url(#tealJarGlow)"/>
+
+      <!-- Jar 1: Teal Glass -->
+      <rect x="642" y="88" width="18" height="26" rx="4" fill="#3c828c" stroke="#18141f" stroke-width="2"/>
+      <rect x="646" y="84" width="10" height="5" rx="1" fill="#e5ae52" stroke="#18141f" stroke-width="1.5"/>
+      <line x1="646" y1="93" x2="646" y2="108" stroke="#efe6d5" stroke-width="1.8" opacity="0.65" stroke-linecap="round"/>
+
+      <!-- Jar 2: Amber Lantern Glass -->
+      <path d="M 678 114 L 678 96 Q 688 86 698 96 L 698 114 Z" fill="#e5ae52" stroke="#18141f" stroke-width="2"/>
+      <rect x="684" y="83" width="8" height="6" rx="1" fill="#efe6d5" stroke="#18141f" stroke-width="1.5"/>
+
+      <!-- Jar 3: Crimson Pigment Bottle -->
+      <rect x="718" y="90" width="20" height="24" rx="5" fill="#a83249" stroke="#18141f" stroke-width="2"/>
+      <rect x="723" y="85" width="10" height="6" rx="1" fill="#f6d78b" stroke="#18141f" stroke-width="1.5"/>
+      <line x1="723" y1="95" x2="723" y2="108" stroke="#efe6d5" stroke-width="1.6" opacity="0.55" stroke-linecap="round"/>
+
+      <!-- Jar 4: Tall Violet/Indigo Potion -->
+      <rect x="754" y="85" width="16" height="29" rx="3" fill="#684e94" stroke="#18141f" stroke-width="2"/>
+      <rect x="758" y="81" width="8" height="5" rx="1" fill="#e5ae52" stroke="#18141f" stroke-width="1.4"/>
     </g>
 
-    <!-- Middle Shelf: Potion Bottles & Paint Brush Jars -->
-    <g transform="translate(518, 132)">
-      <circle cx="14" cy="20" r="10" fill="#c7526d" stroke="#18151f" stroke-width="2"/>
-      <rect x="10" y="6" width="8" height="6" fill="#d9a66c" stroke="#18151f" stroke-width="1.6"/>
-      <circle cx="11" cy="17" r="2.5" fill="#ffb8c8" opacity="0.7"/>
-    </g>
-    <g transform="translate(556, 132)">
-      <rect x="2" y="10" width="24" height="20" rx="4" fill="#7044a3" stroke="#18151f" stroke-width="2"/>
-      <rect x="5" y="14" width="18" height="12" rx="2" fill="#c48cff" opacity="0.65"/>
-      <line x1="14" y1="22" x2="18" y2="-1" stroke="#e6c07b" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M 15 -1 Q 19 -9 23 0 Z" fill="#c48cff" stroke="#18151f" stroke-width="1.4"/>
-    </g>
-    <g transform="translate(598, 132)">
-      <polygon points="4,30 14,10 24,30" fill="#469e7a" stroke="#18151f" stroke-width="2" stroke-linejoin="round"/>
-      <rect x="10" y="6" width="8" height="5" fill="#d9a66c" stroke="#18151f" stroke-width="1.6"/>
-    </g>
-    <g transform="translate(636, 132)">
-      <rect x="2" y="10" width="22" height="20" rx="4" fill="#d96741" stroke="#18151f" stroke-width="2"/>
-      <rect x="5" y="14" width="16" height="12" rx="2" fill="#ffb27d" opacity="0.7"/>
-      <line x1="12" y1="22" x2="8" y2="-1" stroke="#e6c07b" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M 4 0 Q 8 -9 12 -1 Z" fill="#ffb27d" stroke="#18151f" stroke-width="1.4"/>
+    <!-- MIDDLE SHELF: Crocks Bristling with Dipped Paint Brushes & Glowing Jars -->
+    <g>
+      <!-- Crock 1 with Paint Brushes (x~652) -->
+      <line x1="644" y1="140" x2="636" y2="122" stroke="#e5ae52" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="635" cy="121" r="2.8" fill="#a83249" stroke="#18141f" stroke-width="1.2"/>
+      <line x1="651" y1="140" x2="650" y2="120" stroke="#8c473b" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="650" cy="119" r="3" fill="#3c828c" stroke="#18141f" stroke-width="1.2"/>
+      <line x1="658" y1="140" x2="664" y2="122" stroke="#efe6d5" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="665" cy="121" r="2.8" fill="#f6d78b" stroke="#18141f" stroke-width="1.2"/>
+      <polygon points="640,138 664,138 661,155 643,155" fill="#efe6d5" stroke="#18141f" stroke-width="2"/>
+
+      <!-- Glowing Glass Flask (Center, x~694) -->
+      <circle cx="694" cy="142" r="16" fill="url(#amberJarGlow)"/>
+      <circle cx="694" cy="145" r="11" fill="#f6d78b" stroke="#18141f" stroke-width="2"/>
+      <rect x="690" y="128" width="8" height="8" fill="#f6d78b" stroke="#18141f" stroke-width="1.6"/>
+
+      <!-- Crock 2 with Large Fan & Flat Brushes (x~732) -->
+      <line x1="726" y1="140" x2="720" y2="122" stroke="#3c828c" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="719" cy="121" r="3" fill="#efe6d5" stroke="#18141f" stroke-width="1.2"/>
+      <line x1="734" y1="140" x2="736" y2="120" stroke="#a83249" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="736" cy="119" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="1.2"/>
+      <polygon points="720,138 744,138 741,155 723,155" fill="#3c828c" stroke="#18141f" stroke-width="2"/>
+
+      <!-- Luminous Teal Bottle (x~764) -->
+      <circle cx="764" cy="142" r="15" fill="url(#tealJarGlow)"/>
+      <rect x="756" y="132" width="16" height="23" rx="4" fill="#3c828c" stroke="#18141f" stroke-width="2"/>
     </g>
 
-    <!-- Bottom Shelf: Stacked Paint Tins & Sparkle Bottles -->
-    <g stroke="#18151f" stroke-width="1.8">
-      <rect x="518" y="174" width="24" height="18" rx="2" fill="#5e87a6"/>
-      <rect x="548" y="174" width="24" height="18" rx="2" fill="#d48952"/>
-      <rect x="578" y="174" width="24" height="18" rx="2" fill="#9c4266"/>
-      <rect x="610" y="174" width="24" height="18" rx="2" fill="#4f8c7a"/>
-      <rect x="640" y="174" width="24" height="18" rx="2" fill="#7a589c"/>
-    </g>
-
-    <!-- Tiny Magic Sparkles around Paint Brushes -->
-    <g fill="#fff2bd">
-      <circle cx="536" cy="90" r="2"/>
-      <circle cx="574" cy="86" r="2.2"/>
-      <circle cx="622" cy="92" r="1.8"/>
-      <circle cx="654" cy="88" r="2.2"/>
-      <circle cx="578" cy="128" r="2"/>
-      <circle cx="642" cy="126" r="1.8"/>
+    <!-- BOTTOM SHELF: Rolled Vintage Fabrics, Sketchbooks & Glow Bottles -->
+    <g>
+      <circle cx="660" cy="180" r="16" fill="url(#crimsonJarGlow)"/>
+      <rect x="640" y="168" width="14" height="23" rx="3" fill="#a83249" stroke="#18141f" stroke-width="2"/>
+      <rect x="660" y="172" width="14" height="19" rx="3" fill="#e5ae52" stroke="#18141f" stroke-width="2"/>
+      <!-- Stacked Sketchbooks -->
+      <rect x="688" y="182" width="44" height="9" rx="1" fill="#efe6d5" stroke="#18141f" stroke-width="1.8"/>
+      <rect x="692" y="174" width="38" height="8" rx="1" fill="#3c828c" stroke="#18141f" stroke-width="1.8"/>
+      <!-- Extra Brush Jar -->
+      <line x1="752" y1="176" x2="746" y2="165" stroke="#e5ae52" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="758" y1="176" x2="762" y2="164" stroke="#a83249" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="744" y="176" width="22" height="15" rx="2" fill="#6e4332" stroke="#18141f" stroke-width="2"/>
     </g>
   </g>
 
-  <!-- ==================== STRING FAIRY LIGHTS ==================== -->
-  <path d="M 96 42 Q 248 92 400 46 Q 552 92 704 42" fill="none" stroke="#18151f" stroke-width="2.2"/>
+  <!-- Burgundy Velvet Drapes Framing the Apothecary Shelf -->
+  <g stroke="#18141f" stroke-width="2.8" stroke-linejoin="round">
+    <!-- Left Velvet Curtain -->
+    <path d="M 588 22 L 638 22 Q 630 98 614 134 Q 632 190 622 254 L 584 254 Q 596 188 594 134 Q 582 88 588 22 Z" fill="url(#velvetDrape)"/>
+    <path d="M 604 34 Q 608 98 602 134 Q 606 196 600 248" fill="none" stroke="#18141f" stroke-width="2" opacity="0.5"/>
+    <!-- Gold Tie-Back Cord -->
+    <path d="M 590 132 Q 604 140 616 132" fill="none" stroke="#f6d78b" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Right Velvet Curtain -->
+    <path d="M 772 22 L 822 22 Q 828 88 816 134 Q 814 188 826 254 L 788 254 Q 778 190 796 134 Q 780 98 772 22 Z" fill="url(#velvetDrape)"/>
+    <path d="M 806 34 Q 802 98 808 134 Q 804 196 810 248" fill="none" stroke="#18141f" stroke-width="2" opacity="0.5"/>
+    <path d="M 794 132 Q 806 140 820 132" fill="none" stroke="#f6d78b" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Scalloped Velvet Pelmet Valance Over Top -->
+    <path d="M 584 20 L 826 20 L 826 44 Q 786 60 746 44 Q 705 62 664 44 Q 624 60 584 44 Z" fill="#a83249"/>
+  </g>
+
+  <!-- ==================== HANGING STRING FAIRY LIGHTS & PENDANT BULBS ==================== -->
+  <path d="M 0,44 Q 170,84 340,36 Q 495,78 650,36 Q 805,82 960,44" fill="none" stroke="#18141f" stroke-width="2.4"/>
   <g>
-    <!-- Halos -->
-    <circle cx="138" cy="57" r="16" fill="url(#fairyGlow)"/>
-    <circle cx="192" cy="70" r="16" fill="url(#fairyGlow)"/>
-    <circle cx="248" cy="74" r="16" fill="url(#fairyGlow)"/>
-    <circle cx="304" cy="69" r="16" fill="url(#fairyGlow)"/>
-    <circle cx="358" cy="56" r="16" fill="url(#fairyGlow)"/>
-    <circle cx="442" cy="56" r="16" fill="url(#fairyGlow)"/>
-    <circle cx="496" cy="69" r="16" fill="url(#fairyGlow)"/>
-    <circle cx="552" cy="74" r="16" fill="url(#fairyGlow)"/>
-    <circle cx="608" cy="70" r="16" fill="url(#fairyGlow)"/>
-    <circle cx="662" cy="57" r="16" fill="url(#fairyGlow)"/>
-    <!-- Glowing Bulbs -->
-    <circle cx="138" cy="57" r="4" fill="#fff3bd" stroke="#18151f" stroke-width="1.2"/>
-    <circle cx="192" cy="70" r="4" fill="#a3f0e6" stroke="#18151f" stroke-width="1.2"/>
-    <circle cx="248" cy="74" r="4" fill="#fff3bd" stroke="#18151f" stroke-width="1.2"/>
-    <circle cx="304" cy="69" r="4" fill="#ffb8dc" stroke="#18151f" stroke-width="1.2"/>
-    <circle cx="358" cy="56" r="4" fill="#fff3bd" stroke="#18151f" stroke-width="1.2"/>
-    <circle cx="442" cy="56" r="4" fill="#fff3bd" stroke="#18151f" stroke-width="1.2"/>
-    <circle cx="496" cy="69" r="4" fill="#a3f0e6" stroke="#18151f" stroke-width="1.2"/>
-    <circle cx="552" cy="74" r="4" fill="#fff3bd" stroke="#18151f" stroke-width="1.2"/>
-    <circle cx="608" cy="70" r="4" fill="#ffb8dc" stroke="#18151f" stroke-width="1.2"/>
-    <circle cx="662" cy="57" r="4" fill="#fff3bd" stroke="#18151f" stroke-width="1.2"/>
+    <circle cx="64" cy="56" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="64" cy="56" r="3.6" fill="#f6d78b" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="150" cy="64" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="150" cy="64" r="3.6" fill="#e5ae52" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="242" cy="58" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="242" cy="58" r="3.6" fill="#f6d78b" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="334" cy="40" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="334" cy="40" r="3.6" fill="#f6d78b" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="422" cy="52" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="422" cy="52" r="3.6" fill="#e5ae52" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="495" cy="58" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="495" cy="58" r="3.6" fill="#f6d78b" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="574" cy="52" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="574" cy="52" r="3.6" fill="#f6d78b" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="662" cy="42" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="662" cy="42" r="3.6" fill="#e5ae52" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="754" cy="58" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="754" cy="58" r="3.6" fill="#f6d78b" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="848" cy="62" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="848" cy="62" r="3.6" fill="#f6d78b" stroke="#18141f" stroke-width="1.3"/>
+    <circle cx="918" cy="50" r="14" fill="url(#fairyBulbGlow)"/>
+    <circle cx="918" cy="50" r="3.6" fill="#e5ae52" stroke="#18141f" stroke-width="1.3"/>
   </g>
 
-  <!-- ==================== BOTTOM-LEFT: WOODEN EXIT DOOR ==================== -->
-  <!-- Vintage Fringed Doormat -->
-  <polygon points="10,454 88,412 128,434 50,478" fill="#6e2841" stroke="#18151f" stroke-width="2.8" stroke-linejoin="round"/>
-  <polygon points="22,452 84,419 112,435 50,468" fill="#963b5a" stroke="#e8c382" stroke-width="1.8"/>
+  <!-- ==================== BOTTOM-LEFT (74, 395): WOODEN BOUTIQUE EXIT DOOR WITH BRASS BELL ==================== -->
+  <!-- Burgundy Welcome Mat -->
+  <polygon points="18,452 104,404 148,428 62,478" fill="#a83249" stroke="#18141f" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="30,451 100,412 132,430 62,470" fill="#efe6d5" opacity="0.22" stroke="#f6d78b" stroke-width="1.6"/>
 
-  <!-- Door Frame -->
-  <polygon points="0,256 80,224 80,406 0,452" fill="#3a2033" stroke="#18151f" stroke-width="3.2" stroke-linejoin="round"/>
-  <!-- Door Leaf -->
-  <polygon points="6,266 70,238 70,402 6,438" fill="#57314a" stroke="#18151f" stroke-width="2.8" stroke-linejoin="round"/>
-  <!-- Upper Diamond Twilight Window -->
-  <polygon points="38,274 56,304 38,338 20,308" fill="#2c355c" stroke="#18151f" stroke-width="2.4"/>
-  <line x1="38" y1="274" x2="38" y2="338" stroke="#18151f" stroke-width="1.8"/>
-  <line x1="20" y1="308" x2="56" y2="304" stroke="#18151f" stroke-width="1.8"/>
-  <!-- Lower Recessed Panel -->
-  <polygon points="16,356 60,334 60,392 16,418" fill="#422338" stroke="#18151f" stroke-width="2"/>
-  <!-- Brass Door Handle & Tiny Shopkeeper Bell -->
-  <circle cx="62" cy="356" r="4.5" fill="#f0c86e" stroke="#18151f" stroke-width="2"/>
-  <path d="M 38 242 Q 44 252 34 256" fill="none" stroke="#e8ba62" stroke-width="2.2"/>
-  <circle cx="34" cy="256" r="3.5" fill="#f0c86e" stroke="#18151f" stroke-width="1.6"/>
+  <!-- Outer Door Frame -->
+  <path d="M 6 238 C 18 190, 96 176, 102 228 L 102 392 L 6 456 Z" fill="#3a201b" stroke="#18141f" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Boutique Wooden Door Leaf -->
+  <path d="M 12 248 C 22 204, 90 192, 94 236 L 94 386 L 12 442 Z" fill="url(#boutiqueDoorWood)" stroke="#18141f" stroke-width="2.8"/>
+
+  <!-- Upper Diamond Stained Glass Window -->
+  <polygon points="55,216 78,248 55,286 32,258" fill="#22253a" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon points="55,224 72,248 55,278 38,256" fill="#3c828c" opacity="0.55"/>
+  <circle cx="55" cy="248" r="6" fill="#f6d78b" opacity="0.72"/>
+  <line x1="55" y1="216" x2="55" y2="286" stroke="#18141f" stroke-width="2"/>
+  <line x1="32" y1="258" x2="78" y2="248" stroke="#18141f" stroke-width="2"/>
+
+  <!-- Recessed Carved Wood Panels -->
+  <polygon points="22,308 84,278 84,332 22,366" fill="#522e24" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="22,380 84,348 84,384 22,424" fill="#522e24" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- Brass Doorknob & Push Plate -->
+  <polygon points="79,328 90,322 90,362 79,368" fill="url(#brassMetal)" stroke="#18141f" stroke-width="1.8"/>
+  <circle cx="85" cy="346" r="5" fill="#f6d78b" stroke="#18141f" stroke-width="2"/>
+
+  <!-- Brass Shopkeeper's Bell on Curled Bracket (Upper Right of Door) -->
+  <g>
+    <path d="M 94 238 Q 106 234 106 248" fill="none" stroke="#18141f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 94 238 Q 106 234 106 248" fill="none" stroke="#e5ae52" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M 98 258 L 114 258 L 111 247 Q 106 244 101 247 Z" fill="url(#brassMetal)" stroke="#18141f" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="106" cy="260" r="2.2" fill="#f6d78b" stroke="#18141f" stroke-width="1.2"/>
+    <!-- Subtle Chime Arcs -->
+    <path d="M 118 248 Q 123 253 118 258" fill="none" stroke="#f6d78b" stroke-width="1.6" opacity="0.7" stroke-linecap="round"/>
+  </g>
 
   <!-- ==================== ATMOSPHERIC VIGNETTE ==================== -->
-  <rect x="0" y="0" width="800" height="520" fill="url(#vignetteThrift)" pointer-events="none"/>
+  <rect x="0" y="0" width="960" height="520" fill="url(#thriftVignette)" pointer-events="none"/>
 </svg>

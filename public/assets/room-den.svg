@@ -1,0 +1,420 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 520" width="1040" height="520">
+  <defs>
+    <!-- Attic Walls & Cream Plaster Gradients -->
+    <linearGradient id="creamPlaster" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c9bba8"/>
+      <stop offset="48%" stop-color="#efe6d5"/>
+      <stop offset="100%" stop-color="#d4c4b0"/>
+    </linearGradient>
+    <linearGradient id="creamPlasterShadow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9e8f86"/>
+      <stop offset="60%" stop-color="#cfc0ad"/>
+      <stop offset="100%" stop-color="#b3a192"/>
+    </linearGradient>
+    <linearGradient id="sideWallDark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2b2436"/>
+      <stop offset="100%" stop-color="#4d3233"/>
+    </linearGradient>
+    <linearGradient id="brickAttic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7a3e34"/>
+      <stop offset="55%" stop-color="#8c473b"/>
+      <stop offset="100%" stop-color="#5e322a"/>
+    </linearGradient>
+    <linearGradient id="timberBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5e3829"/>
+      <stop offset="50%" stop-color="#47291e"/>
+      <stop offset="100%" stop-color="#301a14"/>
+    </linearGradient>
+    <linearGradient id="wainscotWood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6e4332"/>
+      <stop offset="100%" stop-color="#47291e"/>
+    </linearGradient>
+
+    <!-- Aged Walnut Attic Floor (y: 250..520) -->
+    <linearGradient id="walnutFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#593628"/>
+      <stop offset="32%" stop-color="#6e4332"/>
+      <stop offset="76%" stop-color="#573426"/>
+      <stop offset="100%" stop-color="#3b2219"/>
+    </linearGradient>
+
+    <!-- Fireplace Stone & Embers -->
+    <linearGradient id="hearthStone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#585263"/>
+      <stop offset="100%" stop-color="#363240"/>
+    </linearGradient>
+    <radialGradient id="fireGlow" cx="50%" cy="62%" r="55%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.92"/>
+      <stop offset="40%" stop-color="#e5ae52" stop-opacity="0.52"/>
+      <stop offset="75%" stop-color="#a83249" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#a83249" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="floorHearthPool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#e5ae52" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Twilight Rain Window & Cool Moon Pool -->
+    <linearGradient id="windowSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#161829"/>
+      <stop offset="52%" stop-color="#22253a"/>
+      <stop offset="100%" stop-color="#3c556e"/>
+    </linearGradient>
+    <radialGradient id="moonFloorPool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7ec9cf" stop-opacity="0.2"/>
+      <stop offset="65%" stop-color="#3c828c" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#3c828c" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Fairy Light & Sconce Warm Glow -->
+    <radialGradient id="fairyHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.82"/>
+      <stop offset="42%" stop-color="#e5ae52" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteDen" cx="50%" cy="52%" r="70%">
+      <stop offset="58%" stop-color="#14101f" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f0b17" stop-opacity="0.54"/>
+    </radialGradient>
+
+    <!-- Clip for Right Arched Twilight Window -->
+    <clipPath id="rightWindowClip">
+      <path d="M 822 232 L 822 138 C 822 86, 918 96, 918 148 L 918 258 Z"/>
+    </clipPath>
+    <!-- Clip for Left Arched Exit Door Peek Glass -->
+    <clipPath id="doorPeekClip">
+      <path d="M 52 296 L 52 268 C 52 250, 88 242, 88 260 L 88 286 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- ==================== 1. ATTIC SHELL & FLOOR (y: 250..520) ==================== -->
+  <!-- Main Back Wall (x: 136..782, y: 0..252) -->
+  <rect x="136" y="0" width="646" height="252" fill="url(#creamPlaster)"/>
+
+  <!-- Exposed Brick Patches on Back Wall (Left Gable & Right Alcove Corner) -->
+  <path d="M 136 0 L 296 0 L 296 92 Q 252 108 214 146 L 136 178 Z" fill="url(#brickAttic)" stroke="#18141f" stroke-width="2.5"/>
+  <path d="M 608 0 L 782 0 L 782 152 Q 726 118 672 110 L 608 112 Z" fill="url(#brickAttic)" stroke="#18141f" stroke-width="2.5"/>
+  <!-- Hand-Inked Brick Courses on Exposed Patches -->
+  <g stroke="#18141f" stroke-width="1.6" opacity="0.34" stroke-linecap="round">
+    <line x1="152" y1="36" x2="188" y2="36"/><line x1="212" y1="36" x2="256" y2="36"/>
+    <line x1="168" y1="62" x2="210" y2="62"/><line x1="238" y1="62" x2="278" y2="62"/>
+    <line x1="148" y1="90" x2="184" y2="90"/><line x1="156" y1="120" x2="196" y2="120"/>
+    <line x1="626" y1="34" x2="668" y2="34"/><line x1="696" y1="34" x2="744" y2="34"/>
+    <line x1="648" y1="62" x2="692" y2="62"/><line x1="718" y1="62" x2="762" y2="62"/>
+    <line x1="674" y1="90" x2="720" y2="90"/>
+  </g>
+
+  <!-- Left Angled Attic Wall (x: 0..136, floor slopes from (0,475) to (136,250)) -->
+  <polygon points="0,0 136,0 136,252 0,476" fill="url(#sideWallDark)" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Exposed Brick on Upper Left Angled Wall -->
+  <polygon points="0,34 136,12 136,158 0,248" fill="url(#brickAttic)" opacity="0.86" stroke="#18141f" stroke-width="2.5"/>
+  <g stroke="#18141f" stroke-width="1.5" opacity="0.32" stroke-linecap="round">
+    <line x1="22" y1="74" x2="64" y2="66"/><line x1="88" y1="60" x2="122" y2="54"/>
+    <line x1="16" y1="114" x2="54" y2="106"/><line x1="78" y1="98" x2="118" y2="90"/>
+    <line x1="20" y1="158" x2="62" y2="148"/>
+  </g>
+
+  <!-- Right Angled Attic Wall (x: 782..1040, floor slopes from (782,250) to (1040,395)) -->
+  <polygon points="782,0 1040,0 1040,396 782,252" fill="url(#creamPlasterShadow)" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Right Wall Wood Wainscoting -->
+  <polygon points="782,196 1040,308 1040,396 782,252" fill="url(#wainscotWood)" stroke="#18141f" stroke-width="2.8"/>
+
+  <!-- Wide Unobstructed Warm Aged Walnut-Wood Attic Floor (y: 250..520) -->
+  <polygon points="136,250 782,250 1040,395 1040,520 0,520 0,475" fill="url(#walnutFloor)" stroke="#18141f" stroke-width="3"/>
+  <!-- Perspective Walnut Floor Plank Lines & Subtle Wood Grain -->
+  <g stroke="#18141f" stroke-width="2" opacity="0.48" stroke-linecap="round">
+    <!-- Converging Plank Seams -->
+    <line x1="184" y1="250" x2="48" y2="520"/>
+    <line x1="262" y1="250" x2="168" y2="520"/>
+    <line x1="340" y1="250" x2="294" y2="520"/>
+    <line x1="422" y1="250" x2="416" y2="520"/>
+    <line x1="504" y1="250" x2="538" y2="520"/>
+    <line x1="586" y1="250" x2="660" y2="520"/>
+    <line x1="668" y1="250" x2="788" y2="520"/>
+    <line x1="744" y1="250" x2="926" y2="520"/>
+    <!-- Horizontal Plank Butt-Joints & Nail Dots -->
+    <line x1="126" y1="304" x2="236" y2="304"/>
+    <line x1="322" y1="316" x2="418" y2="316"/>
+    <line x1="520" y1="296" x2="612" y2="296"/>
+    <line x1="696" y1="324" x2="808" y2="324"/>
+    <line x1="208" y1="388" x2="316" y2="388"/>
+    <line x1="418" y1="412" x2="528" y2="412"/>
+    <line x1="628" y1="396" x2="742" y2="396"/>
+    <line x1="798" y1="448" x2="934" y2="448"/>
+    <line x1="88" y1="452" x2="196" y2="452"/>
+  </g>
+  <!-- Soft Warm Hearth & Cool Moonlight Pools on Clean Floor -->
+  <ellipse cx="520" cy="316" rx="180" ry="54" fill="url(#floorHearthPool)"/>
+  <ellipse cx="790" cy="348" rx="135" ry="44" fill="url(#moonFloorPool)"/>
+
+  <!-- ==================== 2. CLEAN POLAROID WALL SECTION (370, 128) & WAINSCOTING ==================== -->
+  <!-- Back Wall Wainscoting Paneling (x: 136..782, y: 192..252) -->
+  <rect x="136" y="194" width="646" height="58" fill="url(#wainscotWood)" stroke="#18141f" stroke-width="2.8"/>
+  <rect x="136" y="190" width="646" height="8" fill="#7a4c39" stroke="#18141f" stroke-width="2.4"/>
+  <!-- Recessed Wainscot Panels -->
+  <g fill="#573426" stroke="#18141f" stroke-width="2">
+    <rect x="154" y="206" width="54" height="36" rx="2"/>
+    <rect x="220" y="206" width="68" height="36" rx="2"/>
+    <rect x="322" y="206" width="96" height="36" rx="2"/>
+    <rect x="614" y="206" width="72" height="36" rx="2"/>
+    <rect x="698" y="206" width="68" height="36" rx="2"/>
+  </g>
+
+  <!-- CLEAN UNCLUTTERED CREAM PLASTER SECTION AT (370, 128) FRAMED BY TIMBER BEAMS -->
+  <!-- Left Timber Post (x=302) & Right Timber Post (x=436) -->
+  <rect x="300" y="34" width="14" height="218" fill="url(#timberBeam)" stroke="#18141f" stroke-width="2.8"/>
+  <rect x="428" y="34" width="14" height="218" fill="url(#timberBeam)" stroke="#18141f" stroke-width="2.8"/>
+  <!-- Open Clean Aged Cream Plaster Canvas Centered at (370, 128) -->
+  <rect x="314" y="54" width="114" height="136" fill="url(#creamPlaster)" stroke="#18141f" stroke-width="2.2"/>
+  <!-- Subtle Plaster Hairline Cracks Around Edges Only (Center 370,128 Completely Clear!) -->
+  <path d="M 320 64 Q 326 70 322 78" fill="none" stroke="#8a7970" stroke-width="1.2" opacity="0.45"/>
+  <path d="M 418 176 Q 412 182 406 184" fill="none" stroke="#8a7970" stroke-width="1.2" opacity="0.45"/>
+
+  <!-- ==================== 3. LEFT-CENTER COZY CORNER ART NOOK (245, 245) ==================== -->
+  <g id="corner-art-nook">
+    <!-- Small Wooden Jar & Ink Shelf at y=166 (Above Wainscoting) -->
+    <rect x="178" y="164" width="108" height="10" rx="2" fill="#6e4332" stroke="#18141f" stroke-width="2.4"/>
+    <polygon points="188,174 198,174 188,186" fill="#47291e" stroke="#18141f" stroke-width="2"/>
+    <polygon points="274,174 264,174 274,186" fill="#47291e" stroke="#18141f" stroke-width="2"/>
+    <!-- Ceramic Brush Mug, Ink Bottles & Rolled Sketches on Shelf -->
+    <g stroke="#18141f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Ink Bottles -->
+      <rect x="190" y="148" width="12" height="16" rx="2" fill="#3c828c"/>
+      <rect x="193" y="143" width="6" height="5" fill="#18141f"/>
+      <rect x="206" y="151" width="10" height="13" rx="2" fill="#a83249"/>
+      <rect x="209" y="147" width="4" height="4" fill="#18141f"/>
+      <!-- Brush Jar -->
+      <rect x="224" y="146" width="16" height="18" rx="2" fill="#efe6d5"/>
+      <line x1="229" y1="146" x2="225" y2="132" stroke="#e5ae52" stroke-width="2.2"/>
+      <line x1="232" y1="146" x2="233" y2="130" stroke="#6e4332" stroke-width="2.2"/>
+      <line x1="236" y1="146" x2="241" y2="134" stroke="#a83249" stroke-width="2.2"/>
+      <!-- Rolled Canvas Tubes -->
+      <rect x="248" y="154" width="32" height="10" rx="3" fill="#efe6d5"/>
+      <ellipse cx="280" cy="159" rx="3" ry="5" fill="#c9bba8"/>
+    </g>
+
+    <!-- Low Wooden Paint Stool Tucked Tight at (245, 245) Leaving Floor Open for Easel -->
+    <g stroke="#18141f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="230" y1="228" x2="224" y2="254" stroke="#47291e" stroke-width="4.5"/>
+      <line x1="230" y1="228" x2="224" y2="254" stroke="#18141f" stroke-width="1.8"/>
+      <line x1="260" y1="228" x2="266" y2="254" stroke="#47291e" stroke-width="4.5"/>
+      <line x1="260" y1="228" x2="266" y2="254" stroke="#18141f" stroke-width="1.8"/>
+      <line x1="245" y1="228" x2="245" y2="253" stroke="#3b2219" stroke-width="4"/>
+      <line x1="227" y1="242" x2="263" y2="242" stroke="#47291e" stroke-width="3"/>
+      <ellipse cx="245" cy="226" rx="22" ry="6" fill="#7a4c39"/>
+      <!-- Paint Dab Rag / Palette Resting on Stool -->
+      <ellipse cx="248" cy="225" rx="9" ry="3.5" fill="#efe6d5" stroke-width="1.6"/>
+      <circle cx="244" cy="225" r="1.5" fill="#a83249" stroke="none"/>
+      <circle cx="251" cy="224" r="1.5" fill="#3c828c" stroke="none"/>
+    </g>
+  </g>
+
+  <!-- ==================== 4. BACK-CENTER WARM STONE FIREPLACE (520, 230) ==================== -->
+  <g id="fireplace-hearth">
+    <!-- Brick Chimney Breast Rising to Rafters -->
+    <rect x="464" y="0" width="112" height="170" fill="url(#brickAttic)" stroke="#18141f" stroke-width="3"/>
+    <g stroke="#18141f" stroke-width="1.6" opacity="0.35" stroke-linecap="round">
+      <line x1="478" y1="36" x2="516" y2="36"/><line x1="532" y1="54" x2="564" y2="54"/>
+      <line x1="482" y1="84" x2="524" y2="84"/><line x1="518" y1="116" x2="560" y2="116"/>
+      <line x1="476" y1="142" x2="512" y2="142"/>
+    </g>
+
+    <!-- Stone Hearth Surround (x: 448..592, y: 174..252) -->
+    <rect x="448" y="174" width="144" height="78" rx="3" fill="url(#hearthStone)" stroke="#18141f" stroke-width="3"/>
+    <!-- Individual River-Stone Blocks -->
+    <g fill="#4c4759" stroke="#18141f" stroke-width="2" stroke-linejoin="round">
+      <rect x="453" y="180" width="32" height="18" rx="4"/>
+      <rect x="488" y="180" width="34" height="16" rx="4"/>
+      <rect x="525" y="180" width="30" height="18" rx="4"/>
+      <rect x="558" y="180" width="29" height="18" rx="4"/>
+      <rect x="453" y="201" width="24" height="22" rx="4"/>
+      <rect x="453" y="226" width="24" height="22" rx="4"/>
+      <rect x="563" y="201" width="24" height="22" rx="4"/>
+      <rect x="563" y="226" width="24" height="22" rx="4"/>
+    </g>
+
+    <!-- Rough-Hewn Timber Mantel -->
+    <rect x="438" y="160" width="164" height="18" rx="3" fill="url(#timberBeam)" stroke="#18141f" stroke-width="3"/>
+    <line x1="446" y1="167" x2="594" y2="167" stroke="#7a4c39" stroke-width="1.8" opacity="0.55"/>
+
+    <!-- Cozy Candle & Vinyl Trinkets on Mantel (Zero Text) -->
+    <g stroke="#18141f" stroke-width="2">
+      <rect x="454" y="142" width="12" height="18" rx="1.5" fill="#efe6d5"/>
+      <circle cx="460" cy="136" r="14" fill="url(#fairyHalo)" stroke="none"/>
+      <path d="M 460 132 Q 464 137 460 141 Q 456 137 460 132 Z" fill="#f6d78b"/>
+      <rect x="470" y="148" width="10" height="12" rx="1.5" fill="#a83249"/>
+      <path d="M 475 140 Q 478 144 475 147 Q 472 144 475 140 Z" fill="#f6d78b"/>
+      <!-- Tiny Potted Trailing Ivy on Right of Mantel -->
+      <polygon points="562,146 580,146 577,160 565,160" fill="#8c473b"/>
+      <circle cx="566" cy="143" r="5" fill="#3c828c"/>
+      <circle cx="574" cy="141" r="6" fill="#3c828c"/>
+      <circle cx="578" cy="146" r="4" fill="#2c636b"/>
+    </g>
+
+    <!-- Recessed Arched Firebox Centered at (520, 230) -->
+    <path d="M 480 252 L 480 218 C 480 196, 560 196, 560 218 L 560 252 Z" fill="#18141f" stroke="#18141f" stroke-width="3"/>
+    <circle cx="520" cy="232" r="56" fill="url(#fireGlow)"/>
+    <!-- Charred Logs & Glowing Embers -->
+    <g stroke="#18141f" stroke-width="2" stroke-linejoin="round">
+      <rect x="492" y="236" width="56" height="11" rx="4" fill="#3b2219"/>
+      <rect x="498" y="228" width="44" height="10" rx="4" fill="#4f2d21" transform="rotate(-8 520 233)"/>
+      <!-- Glowing Embers -->
+      <circle cx="504" cy="244" r="3" fill="#a83249" stroke="none"/>
+      <circle cx="520" cy="243" r="3.5" fill="#e5ae52" stroke="none"/>
+      <circle cx="534" cy="244" r="3" fill="#a83249" stroke="none"/>
+      <!-- Stylized Storybook Hearth Flames -->
+      <path d="M 500 234 Q 508 210 518 228 Q 524 202 534 226 Q 542 214 542 234 Z" fill="#e5ae52"/>
+      <path d="M 508 234 Q 515 216 521 228 Q 526 212 534 234 Z" fill="#f6d78b" stroke="none"/>
+    </g>
+    <!-- Tight Low Stone Hearth Lip (y: 248..256 so floor y:255..495 stays clear) -->
+    <rect x="444" y="248" width="152" height="8" rx="2" fill="#4c4759" stroke="#18141f" stroke-width="2.4"/>
+  </g>
+
+  <!-- ==================== 5. RIGHT TALL RAIN-STREAKED WINDOW & WINDOW-SEAT NOOK (870, 290) ==================== -->
+  <g id="window-seat-nook">
+    <!-- Tall Arched Twilight Window Frame (x: 816..924, y: 82..262) -->
+    <path d="M 816 240 L 816 136 C 816 78, 924 88, 924 146 L 924 266 Z" fill="#3a231c" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Rain-Streaked Twilight Glass Panes -->
+    <g clip-path="url(#rightWindowClip)">
+      <rect x="820" y="90" width="102" height="172" fill="url(#windowSky)"/>
+      <!-- Faint Stars & Distant Pine Silhouettes Outside Window -->
+      <circle cx="848" cy="126" r="1.4" fill="#efe6d5" opacity="0.8"/>
+      <circle cx="888" cy="118" r="1.7" fill="#efe6d5" opacity="0.85"/>
+      <polygon points="822,232 842,174 862,238" fill="#161829"/>
+      <polygon points="866,246 890,180 916,256" fill="#161829"/>
+      <!-- Diagonal Rain Streaks & Droplets on Glass -->
+      <g stroke="#bfeef2" stroke-width="1.5" stroke-linecap="round" opacity="0.45">
+        <line x1="838" y1="118" x2="830" y2="144"/>
+        <line x1="868" y1="136" x2="860" y2="164"/>
+        <line x1="896" y1="146" x2="888" y2="176"/>
+        <line x1="848" y1="176" x2="840" y2="206"/>
+        <line x1="882" y1="188" x2="874" y2="220"/>
+        <line x1="904" y1="202" x2="896" y2="232"/>
+      </g>
+    </g>
+    <!-- Window Mullions -->
+    <g stroke="#18141f" stroke-width="2.6" fill="none">
+      <path d="M 822 232 L 822 138 C 822 86, 918 96, 918 148 L 918 258"/>
+      <line x1="870" y1="100" x2="870" y2="246"/>
+      <line x1="822" y1="158" x2="918" y2="174"/>
+      <line x1="822" y1="202" x2="918" y2="222"/>
+    </g>
+
+    <!-- Cozy Cushioned Window-Seat Nook Centered at (870, 290) -->
+    <!-- Built-In Wood Bench Base -->
+    <polygon points="794,252 952,324 952,366 794,294" fill="#4f2f24" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="794,294 794,252 782,258 782,298" fill="#3a2019" stroke="#18141f" stroke-width="2.5"/>
+    <!-- Recessed Wood Cubby Panels in Bench Front -->
+    <polygon points="810,270 860,292 860,318 810,296" fill="#3b221a" stroke="#18141f" stroke-width="2"/>
+    <polygon points="876,298 934,324 934,350 876,324" fill="#3b221a" stroke="#18141f" stroke-width="2"/>
+
+    <!-- Plush Teal-Velvet Seat Cushion -->
+    <polygon points="790,248 820,234 962,298 948,322" fill="#3c828c" stroke="#18141f" stroke-width="2.8" stroke-linejoin="round"/>
+    <polygon points="790,248 948,322 948,332 790,258" fill="#2b5f66" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+
+    <!-- Cozy Pillows & Folded Crimson Throw Blanket on Window Seat -->
+    <g stroke="#18141f" stroke-width="2.4" stroke-linejoin="round">
+      <!-- Left Cushion Pillow -->
+      <path d="M 806 244 Q 814 214 838 224 Q 844 246 826 254 Z" fill="#a83249"/>
+      <!-- Right Cushion Pillow -->
+      <path d="M 906 286 Q 920 256 942 268 Q 944 294 922 300 Z" fill="#e5ae52"/>
+      <!-- Folded Cozy Blanket Draped Over Bench Corner -->
+      <path d="M 848 264 Q 876 268 892 282 L 882 314 Q 858 300 840 288 Z" fill="#a83249"/>
+    </g>
+  </g>
+
+  <!-- ==================== 6. FAR-LEFT ARCHED EXIT DOOR & DOORMAT (72, 365) ==================== -->
+  <g id="exit-door">
+    <!-- Warm Iron Wall Sconce Beside Door -->
+    <circle cx="122" cy="242" r="34" fill="url(#fairyHalo)"/>
+    <rect x="116" y="232" width="12" height="16" rx="2" fill="#f6d78b" stroke="#18141f" stroke-width="2"/>
+    <path d="M 114 232 L 122 224 L 130 232 Z" fill="#18141f"/>
+
+    <!-- Heavy Arched Dark-Wood Frame (perspective along left wall) -->
+    <path d="M 22 440 L 22 270 C 22 212, 118 192, 118 250 L 118 292 Z" fill="#3a211a" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Dark-Wood Planks of Exit Door -->
+    <path d="M 30 426 L 30 274 C 30 226, 110 208, 110 256 L 110 302 Z" fill="#4f2f24" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+    <!-- Vertical Door Plank Grooves -->
+    <g stroke="#18141f" stroke-width="1.8" opacity="0.58">
+      <line x1="50" y1="242" x2="50" y2="394"/>
+      <line x1="70" y1="232" x2="70" y2="364"/>
+      <line x1="90" y1="229" x2="90" y2="332"/>
+    </g>
+    <!-- Upper Arched Twilight Peek Window in Door -->
+    <g clip-path="url(#doorPeekClip)">
+      <rect x="48" y="242" width="44" height="58" fill="#1b243b"/>
+      <circle cx="64" cy="264" r="1.4" fill="#efe6d5"/>
+      <circle cx="78" cy="256" r="1.2" fill="#efe6d5"/>
+    </g>
+    <path d="M 52 296 L 52 268 C 52 250, 88 242, 88 260 L 88 286 Z" fill="none" stroke="#18141f" stroke-width="2.4"/>
+    <!-- Brass Doorknob & Keyhole Plate -->
+    <rect x="94" y="302" width="8" height="22" rx="2" fill="#e5ae52" stroke="#18141f" stroke-width="1.8"/>
+    <circle cx="98" cy="309" r="4.5" fill="#f6d78b" stroke="#18141f" stroke-width="1.8"/>
+
+    <!-- Woven Coir & Crimson Border Doormat Tucked at Threshold (centered near 72, 365..385) -->
+    <polygon points="34,424 114,304 148,322 72,446" fill="#7a4c39" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+    <polygon points="46,418 114,316 136,328 70,432" fill="#a83249" stroke="#18141f" stroke-width="1.8" opacity="0.82"/>
+  </g>
+
+  <!-- ==================== 7. CURVED TIMBER RAFTERS & FAIRY STRING LIGHTS ==================== -->
+  <!-- Sloped Attic Ceiling & Timber Rafters (Kept High Above Polaroid Wall at 370,128) -->
+  <g stroke="#18141f" stroke-width="3" stroke-linejoin="round">
+    <!-- Top Horizontal Ridge Beam -->
+    <rect x="0" y="0" width="1040" height="24" fill="url(#timberBeam)"/>
+    <!-- Curved/Arched Knee-Brace Rafters Framing Bays -->
+    <path d="M 136 22 Q 210 24 302 68 L 302 44 Q 214 14 136 12 Z" fill="url(#timberBeam)"/>
+    <path d="M 440 44 Q 520 18 608 44 L 608 66 Q 520 34 440 66 Z" fill="url(#timberBeam)"/>
+    <path d="M 608 44 Q 700 20 782 64 L 782 40 Q 700 10 608 22 Z" fill="url(#timberBeam)"/>
+    <!-- Right Bay Rafter -->
+    <path d="M 782 22 L 1040 94 L 1040 116 L 782 46 Z" fill="url(#timberBeam)"/>
+  </g>
+
+  <!-- Warm Glowing String Fairy Lights Draped Across Rafters (Clear of 370,128!) -->
+  <g>
+    <!-- Left Bay Fairy Swag -->
+    <path d="M 136 24 Q 220 62 302 36" fill="none" stroke="#18141f" stroke-width="2"/>
+    <!-- Center-Top Swag (High above Polaroid Frame at y=28..42) -->
+    <path d="M 302 36 Q 370 46 440 34" fill="none" stroke="#18141f" stroke-width="2"/>
+    <!-- Fireplace Bay Swag -->
+    <path d="M 440 34 Q 524 64 608 32" fill="none" stroke="#18141f" stroke-width="2"/>
+    <!-- Right Bay Swag -->
+    <path d="M 608 32 Q 696 68 782 36 Q 890 88 996 92" fill="none" stroke="#18141f" stroke-width="2"/>
+
+    <!-- Fairy Light Bulbs & Soft Golden Halos -->
+    <circle cx="176" cy="39" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="222" cy="48" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="266" cy="44" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="338" cy="40" r="13" fill="url(#fairyHalo)"/>
+    <circle cx="404" cy="39" r="13" fill="url(#fairyHalo)"/>
+    <circle cx="482" cy="46" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="524" cy="51" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="568" cy="44" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="652" cy="46" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="702" cy="53" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="748" cy="46" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="842" cy="60" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="904" cy="77" r="14" fill="url(#fairyHalo)"/>
+    <circle cx="960" cy="88" r="14" fill="url(#fairyHalo)"/>
+
+    <g fill="#f6d78b" stroke="#18141f" stroke-width="1.3">
+      <circle cx="176" cy="39" r="3.4"/>
+      <circle cx="222" cy="48" r="3.4"/>
+      <circle cx="266" cy="44" r="3.4"/>
+      <circle cx="338" cy="40" r="3.2"/>
+      <circle cx="404" cy="39" r="3.2"/>
+      <circle cx="482" cy="46" r="3.4"/>
+      <circle cx="524" cy="51" r="3.4"/>
+      <circle cx="568" cy="44" r="3.4"/>
+      <circle cx="652" cy="46" r="3.4"/>
+      <circle cx="702" cy="53" r="3.4"/>
+      <circle cx="748" cy="46" r="3.4"/>
+      <circle cx="842" cy="60" r="3.4"/>
+      <circle cx="904" cy="77" r="3.4"/>
+      <circle cx="960" cy="88" r="3.4"/>
+    </g>
+  </g>
+
+  <!-- Atmospheric Vignette -->
+  <rect x="0" y="0" width="1040" height="520" fill="url(#vignetteDen)" pointer-events="none"/>
+</svg>

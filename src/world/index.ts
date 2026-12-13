@@ -16,6 +16,7 @@ import {
   findFurnitureAt,
   isFloorRug,
   preloadFurnitureImages,
+  renderDecorateBanner,
   renderFurnitureGhost,
 } from "./furniture";
 import {
@@ -95,6 +96,7 @@ export class WorldEngine {
   private callbacks: WorldCallbacks;
 
   private roomId: RoomId = "plaza";
+  private cameraX = 0;
   private player: Actor;
   private actors: Actor[] = []; // Local townsperson (public rooms) OR adopted squad (den)
   private particles: Particle[] = [];
@@ -149,6 +151,11 @@ export class WorldEngine {
     const room = this.getCurrentRoom();
 
     this.player = createPlayerActor(room);
+    this.cameraX = clamp(
+      this.player.x - CANVAS_W / 2,
+      0,
+      Math.max(0, room.worldWidth - CANVAS_W)
+    );
 
     preloadSpeciesImages();
     preloadFurnitureImages();
@@ -211,6 +218,11 @@ export class WorldEngine {
     this.player.targetX = room.spawn.x;
     this.player.targetY = room.spawn.y;
     this.player.isMoving = false;
+    this.cameraX = clamp(
+      this.player.x - CANVAS_W / 2,
+      0,
+      Math.max(0, room.worldWidth - CANVAS_W)
+    );
     this.pendingHotspot = null;
     this.pendingTalkActor = null;
     this.hoveredHotspot = null;
@@ -394,7 +406,7 @@ export class WorldEngine {
     const scaleX = CANVAS_W / (rect.width || CANVAS_W);
     const scaleY = CANVAS_H / (rect.height || CANVAS_H);
     return {
-      x: (e.clientX - rect.left) * scaleX,
+      x: (e.clientX - rect.left) * scaleX + Math.round(this.cameraX),
       y: (e.clientY - rect.top) * scaleY,
     };
   }
@@ -687,6 +699,11 @@ export class WorldEngine {
       this.stepRecordAccum
     );
 
+    // Smooth panoramic camera follow
+    const maxCam = Math.max(0, room.worldWidth - CANVAS_W);
+    const targetCam = clamp(this.player.x - CANVAS_W / 2, 0, maxCam);
+    this.cameraX += (targetCam - this.cameraX) * Math.min(1, dt * 6.5);
+
     // Check pending arrivals
     if (this.pendingHotspot && !this.player.isMoving) {
       const hs = this.pendingHotspot;
@@ -736,6 +753,12 @@ export class WorldEngine {
     const room = this.getCurrentRoom();
     const weatherKind: WeatherKind = store.getState().weather.kind;
     const isOutdoor = isOutdoorRoom(room.id);
+    const camX = Math.round(this.cameraX);
+    const maxCam = Math.max(0, room.worldWidth - CANVAS_W);
+
+    // === WORLD-SPACE LAYERS ===
+    ctx.save();
+    ctx.translate(-camX, 0);
 
     // 1. Background illustration (or moody fallback gradient) + weather lighting wash
     this.renderBackground(ctx, room, weatherKind);
@@ -789,13 +812,13 @@ export class WorldEngine {
 
     drawables.push({
       y: this.player.y,
-      draw: () => renderActor(ctx, this.player, hoveredActorId, this.elapsedTime),
+      draw: () => renderActor(ctx, this.player, room, hoveredActorId, this.elapsedTime),
     });
 
     for (const actor of this.actors) {
       drawables.push({
         y: actor.y,
-        draw: () => renderActor(ctx, actor, hoveredActorId, this.elapsedTime),
+        draw: () => renderActor(ctx, actor, room, hoveredActorId, this.elapsedTime),
       });
     }
 
@@ -804,7 +827,7 @@ export class WorldEngine {
       item.draw();
     }
 
-    // 7. Decorate mode placement preview & studio banner
+    // 7. Decorate mode placement preview (world-space)
     if (this.decorateMode && this.roomId === "den") {
       renderFurnitureGhost(
         ctx,
@@ -813,15 +836,23 @@ export class WorldEngine {
         this.draggingFurnitureUid,
         this.mouseX,
         this.mouseY,
-        this.elapsedTime,
-        CANVAS_W
+        this.elapsedTime
       );
     }
 
     // 8. Particles
     this.renderParticles(ctx);
 
-    // 9. Atmospheric weather (outdoor 5-mode weather + ambient bokeh/motes + indoor window-mood tint)
+    // 9. Speech / thought bubbles & floating emotes (clamped to visible viewport)
+    for (const actor of this.actors) {
+      renderActorOverlays(ctx, actor, camX, CANVAS_W, room);
+    }
+    renderActorOverlays(ctx, this.player, camX, CANVAS_W, room);
+
+    ctx.restore();
+
+    // === SCREEN-SPACE OVERLAYS ===
+    // 10. Atmospheric weather (outdoor 5-mode weather + ambient bokeh/motes + indoor window-mood tint)
     if (isOutdoor) {
       renderWeatherOverlay(ctx, this.atmosphere, weatherKind, this.elapsedTime);
     } else {
@@ -829,14 +860,46 @@ export class WorldEngine {
     }
     renderAmbientMotes(ctx, this.atmosphere, this.elapsedTime);
 
-    // 10. Analog film vignette
+    // 11. Analog film vignette
     renderFilmVignette(ctx);
 
-    // 11. Speech / thought bubbles & floating emotes (top-most, never obscured)
-    for (const actor of this.actors) {
-      renderActorOverlays(ctx, actor);
+    // 12. Studio decorate banner (centered on screen regardless of cameraX)
+    if (this.decorateMode && this.roomId === "den") {
+      renderDecorateBanner(ctx, CANVAS_W);
     }
-    renderActorOverlays(ctx, this.player);
+
+    // 13. Subtle panoramic edge scroll indicators
+    this.renderEdgeScrollIndicators(ctx, maxCam);
+  }
+
+  private renderEdgeScrollIndicators(ctx: CanvasRenderingContext2D, maxCam: number): void {
+    if (maxCam <= 0) return;
+    const showLeft = this.cameraX > 12;
+    const showRight = this.cameraX < maxCam - 12;
+    if (!showLeft && !showRight) return;
+
+    const pulse = 0.54 + 0.22 * Math.sin(this.elapsedTime * 2.6);
+    const drawChevron = (x: number, glyph: string) => {
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = "rgba(24, 21, 29, 0.72)";
+      ctx.strokeStyle = "rgba(244, 238, 223, 0.55)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(x, CANVAS_H / 2, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#f4eedf";
+      ctx.font = "700 18px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(glyph, x, CANVAS_H / 2 - 1);
+      ctx.restore();
+    };
+
+    if (showLeft) drawChevron(20, "‹");
+    if (showRight) drawChevron(CANVAS_W - 20, "›");
   }
 
   private renderBackground(
@@ -846,7 +909,7 @@ export class WorldEngine {
   ): void {
     const bg = this.getReadyImage(room.bgImage);
     if (bg) {
-      ctx.drawImage(bg, 0, 0, CANVAS_W, CANVAS_H);
+      ctx.drawImage(bg, 0, 0, room.worldWidth, CANVAS_H);
       renderBackgroundWeatherWash(ctx, room, weatherKind);
       return;
     }
@@ -858,11 +921,16 @@ export class WorldEngine {
     grad.addColorStop(0.55, botCol);
     grad.addColorStop(1, "#18151d");
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.fillRect(0, 0, room.worldWidth, CANVAS_H);
 
     // Subtle floor horizon band
     ctx.fillStyle = "rgba(24, 21, 29, 0.28)";
-    ctx.fillRect(0, room.walkBounds.minY - 12, CANVAS_W, CANVAS_H - room.walkBounds.minY + 12);
+    ctx.fillRect(
+      0,
+      room.walkBounds.minY - 12,
+      room.worldWidth,
+      CANVAS_H - room.walkBounds.minY + 12
+    );
 
     renderBackgroundWeatherWash(ctx, room, weatherKind);
   }

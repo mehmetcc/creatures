@@ -1,0 +1,718 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" width="1280" height="520">
+  <defs>
+    <!-- Twilight Sky & Atmospheric Gradients -->
+    <linearGradient id="skyTwilight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#121424"/>
+      <stop offset="48%" stop-color="#1c2038"/>
+      <stop offset="82%" stop-color="#2b2436"/>
+      <stop offset="100%" stop-color="#483044"/>
+    </linearGradient>
+    <linearGradient id="cloudBand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a2845"/>
+      <stop offset="100%" stop-color="#3e2d48"/>
+    </linearGradient>
+    <linearGradient id="harborSea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b2638"/>
+      <stop offset="100%" stop-color="#141826"/>
+    </linearGradient>
+
+    <!-- Brick & Architecture Gradients -->
+    <linearGradient id="brickWarm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7d3f35"/>
+      <stop offset="55%" stop-color="#6e4332"/>
+      <stop offset="100%" stop-color="#4d2c24"/>
+    </linearGradient>
+    <linearGradient id="brickRecord" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#944b3e"/>
+      <stop offset="60%" stop-color="#7a3b31"/>
+      <stop offset="100%" stop-color="#542823"/>
+    </linearGradient>
+    <linearGradient id="plumFacade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#382c45"/>
+      <stop offset="65%" stop-color="#2b2436"/>
+      <stop offset="100%" stop-color="#1f1a29"/>
+    </linearGradient>
+    <linearGradient id="laundromatFacade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#474354"/>
+      <stop offset="60%" stop-color="#373445"/>
+      <stop offset="100%" stop-color="#282633"/>
+    </linearGradient>
+    <linearGradient id="tricFacade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#332230"/>
+      <stop offset="55%" stop-color="#291b28"/>
+      <stop offset="100%" stop-color="#1c141f"/>
+    </linearGradient>
+    <linearGradient id="roofSlate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22253a"/>
+      <stop offset="100%" stop-color="#161829"/>
+    </linearGradient>
+
+    <!-- Storefront Interior & Glass Glows -->
+    <linearGradient id="warmInterior" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6d78b"/>
+      <stop offset="45%" stop-color="#e5ae52"/>
+      <stop offset="100%" stop-color="#8c473b"/>
+    </linearGradient>
+    <linearGradient id="velvetInterior" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5ae52"/>
+      <stop offset="50%" stop-color="#8c473b"/>
+      <stop offset="100%" stop-color="#3b1d2a"/>
+    </linearGradient>
+    <linearGradient id="tealFluorescent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dff6f5"/>
+      <stop offset="28%" stop-color="#7ec9cf"/>
+      <stop offset="72%" stop-color="#3c828c"/>
+      <stop offset="100%" stop-color="#234f57"/>
+    </linearGradient>
+    <linearGradient id="clubInterior" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5ae52"/>
+      <stop offset="45%" stop-color="#a83249"/>
+      <stop offset="100%" stop-color="#3d1726"/>
+    </linearGradient>
+    <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#efe6d5" stop-opacity="0.32"/>
+      <stop offset="45%" stop-color="#3c828c" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#f6d78b" stop-opacity="0.16"/>
+    </linearGradient>
+
+    <!-- Cobblestone Wet Street & Wood Boardwalk -->
+    <linearGradient id="curbStone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e4b5c"/>
+      <stop offset="55%" stop-color="#3b394a"/>
+      <stop offset="100%" stop-color="#252433"/>
+    </linearGradient>
+    <linearGradient id="wetStreet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22253a"/>
+      <stop offset="38%" stop-color="#1b1e30"/>
+      <stop offset="78%" stop-color="#171929"/>
+      <stop offset="100%" stop-color="#121421"/>
+    </linearGradient>
+    <linearGradient id="boardwalkWood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#784b38"/>
+      <stop offset="55%" stop-color="#5a3629"/>
+      <stop offset="100%" stop-color="#3b231b"/>
+    </linearGradient>
+
+    <!-- Radial Light Halos & Wet Street Reflections -->
+    <radialGradient id="amberHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.72"/>
+      <stop offset="42%" stop-color="#e5ae52" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="crimsonHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff5e7e" stop-opacity="0.62"/>
+      <stop offset="45%" stop-color="#a83249" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#a83249" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tealHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8ce0e6" stop-opacity="0.58"/>
+      <stop offset="50%" stop-color="#3c828c" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#3c828c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#efe6d5" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#7c87b5" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#7c87b5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignettePlaza" cx="50%" cy="52%" r="72%">
+      <stop offset="62%" stop-color="#10111f" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0d0e1a" stop-opacity="0.5"/>
+    </radialGradient>
+
+    <!-- Subtle Cobblestone Pattern -->
+    <pattern id="cobblePattern" width="56" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 4 12 C 4 5, 24 5, 24 12 C 24 17, 4 17, 4 12 Z" fill="#2a2d45" fill-opacity="0.36" stroke="#18141f" stroke-width="1.3" stroke-opacity="0.55"/>
+      <path d="M 30 11 C 30 4, 52 4, 52 11 C 52 16, 30 16, 30 11 Z" fill="#24273d" fill-opacity="0.32" stroke="#18141f" stroke-width="1.3" stroke-opacity="0.55"/>
+      <path d="M 16 25 C 16 19, 39 19, 39 25 C 39 29, 16 29, 16 25 Z" fill="#282b42" fill-opacity="0.34" stroke="#18141f" stroke-width="1.3" stroke-opacity="0.55"/>
+      <path d="M -10 25 C -10 19, 11 19, 11 25 C 11 29, -10 29, -10 25 Z" fill="#24273d" fill-opacity="0.3" stroke="#18141f" stroke-width="1.3" stroke-opacity="0.55"/>
+      <path d="M 44 25 C 44 19, 65 19, 65 25 C 65 29, 44 29, 44 25 Z" fill="#24273d" fill-opacity="0.3" stroke="#18141f" stroke-width="1.3" stroke-opacity="0.55"/>
+    </pattern>
+
+    <!-- Clip for Archway Door on Far Left -->
+    <clipPath id="leftArchClip">
+      <path d="M 38 425 L 38 312 C 38 268, 126 268, 126 312 L 126 404 Z"/>
+    </clipPath>
+    <!-- Clip for Laundromat Window -->
+    <clipPath id="laundryWindowClip">
+      <rect x="664" y="176" width="110" height="66" rx="3"/>
+    </clipPath>
+  </defs>
+
+  <!-- ==================== 1. TWILIGHT SKY & PINE RIDGE ==================== -->
+  <rect x="0" y="0" width="1280" height="260" fill="url(#skyTwilight)"/>
+
+  <!-- Stars & Sparkles -->
+  <g fill="#efe6d5">
+    <circle cx="212" cy="24" r="1.4" opacity="0.75"/>
+    <circle cx="386" cy="19" r="1.8" opacity="0.85"/>
+    <circle cx="430" cy="48" r="1.2" opacity="0.65"/>
+    <circle cx="650" cy="26" r="1.6" opacity="0.8"/>
+    <circle cx="712" cy="40" r="1.3" opacity="0.7"/>
+    <circle cx="848" cy="24" r="1.8" opacity="0.85"/>
+    <circle cx="942" cy="30" r="1.4" opacity="0.75"/>
+    <circle cx="1182" cy="28" r="1.7" opacity="0.85"/>
+    <circle cx="1238" cy="52" r="1.3" opacity="0.7"/>
+    <path d="M 848 18 L 849.4 22.6 L 854 24 L 849.4 25.4 L 848 30 L 846.6 25.4 L 842 24 L 846.6 22.6 Z" opacity="0.82"/>
+    <path d="M 1182 22 L 1183.2 26.8 L 1188 28 L 1183.2 29.2 L 1182 34 L 1180.8 29.2 L 1176 28 L 1180.8 26.8 Z" opacity="0.82"/>
+  </g>
+
+  <!-- Crescent Moon over Mid-Sky -->
+  <circle cx="688" cy="42" r="38" fill="url(#moonHalo)"/>
+  <path d="M 694 27 A 15 15 0 1 0 694 57 A 11.5 11.5 0 1 1 694 27 Z" fill="#efe6d5" stroke="#18141f" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Soft Twilight Cloud Banks -->
+  <g fill="url(#cloudBand)" stroke="#18141f" stroke-width="2" opacity="0.72">
+    <path d="M 140 58 Q 210 38 285 52 Q 350 38 415 58 L 415 74 L 140 74 Z"/>
+    <path d="M 790 66 Q 860 44 930 58 Q 985 48 1030 68 L 1030 82 L 790 82 Z"/>
+    <path d="M 1125 82 Q 1190 66 1280 78 L 1280 96 L 1125 96 Z"/>
+  </g>
+
+  <!-- Far Pine Ridge Silhouette & Harbor Horizon -->
+  <path d="M 0 175 L 220 162 L 420 156 L 660 150 L 820 144 L 860 112 L 905 94 L 948 112 L 995 148 L 1165 170 L 1280 182 L 1280 262 L 0 262 Z" fill="#181b2e"/>
+
+  <!-- Distant Pine Tree Silhouettes Along Ridge -->
+  <g fill="#161829" stroke="#18141f" stroke-width="2" stroke-linejoin="round">
+    <polygon points="842,158 854,116 866,158"/>
+    <polygon points="856,152 868,108 880,152"/>
+    <polygon points="928,154 940,110 952,154"/>
+    <polygon points="944,160 956,118 968,160"/>
+    <polygon points="1164,196 1178,152 1192,196"/>
+    <polygon points="1186,200 1200,162 1214,200"/>
+  </g>
+
+  <!-- Distant Harbor Water on Far Right (behind Pier) -->
+  <rect x="1152" y="186" width="128" height="82" fill="url(#harborSea)"/>
+  <g stroke="#3c828c" stroke-width="1.6" stroke-linecap="round" opacity="0.35">
+    <line x1="1168" y1="202" x2="1220" y2="202"/>
+    <line x1="1205" y1="216" x2="1268" y2="216"/>
+    <line x1="1174" y1="232" x2="1238" y2="232"/>
+    <line x1="1224" y1="246" x2="1272" y2="246"/>
+  </g>
+
+  <!-- ==================== 2. SILHOUETTED WATER TOWER ON RIDGE (above x=905) ==================== -->
+  <g id="water-tower" stroke="#18141f" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Steel legs & cross bracing -->
+    <g stroke-width="2.6" fill="none">
+      <line x1="887" y1="90" x2="878" y2="146"/>
+      <line x1="923" y1="90" x2="932" y2="146"/>
+      <line x1="905" y1="92" x2="905" y2="144"/>
+      <line x1="884" y1="112" x2="926" y2="112" stroke-width="2"/>
+      <line x1="881" y1="130" x2="929" y2="130" stroke-width="2"/>
+      <line x1="884" y1="112" x2="928" y2="130" stroke-width="1.6"/>
+      <line x1="926" y1="112" x2="882" y2="130" stroke-width="1.6"/>
+    </g>
+    <!-- Tank & conical cap -->
+    <rect x="881" y="60" width="48" height="32" rx="4" fill="#22253a" stroke-width="2.5"/>
+    <line x1="881" y1="71" x2="929" y2="71" stroke-width="1.8"/>
+    <line x1="881" y1="81" x2="929" y2="81" stroke-width="1.8"/>
+    <polygon points="877,60 905,40 933,60" fill="#2b2436" stroke-width="2.5"/>
+    <!-- Beacon spire -->
+    <line x1="905" y1="40" x2="905" y2="30" stroke-width="2.2"/>
+    <circle cx="905" cy="29" r="9" fill="url(#crimsonHalo)" stroke="none"/>
+    <circle cx="905" cy="29" r="2.6" fill="#ff5e7e" stroke="#18141f" stroke-width="1.3"/>
+  </g>
+
+  <!-- ==================== 3. WET COBBLESTONE STREET & CURBS (y: 250..520) ==================== -->
+  <!-- Raised Sidewalk / Curb Strip -->
+  <rect x="0" y="244" width="1280" height="22" fill="url(#curbStone)" stroke="#18141f" stroke-width="2.8"/>
+  <!-- Curb Stone Joints -->
+  <g stroke="#18141f" stroke-width="2" opacity="0.7">
+    <line x1="168" y1="244" x2="164" y2="266"/>
+    <line x1="238" y1="244" x2="234" y2="266"/>
+    <line x1="312" y1="244" x2="310" y2="266"/>
+    <line x1="396" y1="244" x2="394" y2="266"/>
+    <line x1="478" y1="244" x2="476" y2="266"/>
+    <line x1="560" y1="244" x2="558" y2="266"/>
+    <line x1="646" y1="244" x2="646" y2="266"/>
+    <line x1="732" y1="244" x2="732" y2="266"/>
+    <line x1="824" y1="244" x2="826" y2="266"/>
+    <line x1="974" y1="244" x2="976" y2="266"/>
+    <line x1="1064" y1="244" x2="1068" y2="266"/>
+    <line x1="1152" y1="244" x2="1158" y2="266"/>
+  </g>
+
+  <!-- Main Wet Cobblestone Street (Unobstructed Walkable Floor y: 266..520) -->
+  <rect x="0" y="266" width="1280" height="254" fill="url(#wetStreet)"/>
+  <rect x="0" y="266" width="1280" height="254" fill="url(#cobblePattern)" opacity="0.72"/>
+
+  <!-- Subtle Wet Puddle Reflections & Amber/Crimson/Teal Sheen -->
+  <g opacity="0.45">
+    <ellipse cx="122" cy="402" rx="68" ry="26" fill="url(#amberHalo)"/>
+    <ellipse cx="285" cy="316" rx="95" ry="28" fill="url(#amberHalo)"/>
+    <ellipse cx="254" cy="355" rx="64" ry="18" fill="url(#crimsonHalo)"/>
+    <ellipse cx="525" cy="318" rx="96" ry="26" fill="url(#amberHalo)"/>
+    <ellipse cx="745" cy="328" rx="108" ry="34" fill="url(#tealHalo)"/>
+    <ellipse cx="742" cy="396" rx="74" ry="19" fill="url(#tealHalo)"/>
+    <ellipse cx="1065" cy="326" rx="106" ry="34" fill="url(#crimsonHalo)"/>
+    <ellipse cx="1065" cy="384" rx="78" ry="22" fill="url(#amberHalo)"/>
+  </g>
+  <!-- Crisp Wet Shimmer Streaks -->
+  <g stroke-linecap="round" opacity="0.28">
+    <line x1="226" y1="296" x2="292" y2="296" stroke="#f6d78b" stroke-width="2.5"/>
+    <line x1="248" y1="312" x2="318" y2="312" stroke="#a83249" stroke-width="2"/>
+    <line x1="478" y1="298" x2="564" y2="298" stroke="#f6d78b" stroke-width="2.2"/>
+    <line x1="686" y1="292" x2="788" y2="292" stroke="#8ce0e6" stroke-width="3"/>
+    <line x1="704" y1="314" x2="776" y2="314" stroke="#3c828c" stroke-width="2.2"/>
+    <line x1="1014" y1="294" x2="1116" y2="294" stroke="#ff5e7e" stroke-width="2.8"/>
+    <line x1="1032" y1="314" x2="1098" y2="314" stroke="#f6d78b" stroke-width="2"/>
+  </g>
+
+  <!-- ==================== 4. ENTRANCE #5: HILLSIDE TRAILHEAD (905, 215) ==================== -->
+  <g id="trailhead-overlook">
+    <!-- Winding dirt & moss hillside behind steps -->
+    <path d="M 836 250 Q 875 210 905 164 Q 935 210 976 250 Z" fill="#1e2b33" stroke="#18141f" stroke-width="2.5"/>
+    <!-- Flanking Pine Trees Framing Trailhead -->
+    <g fill="#1b3036" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round">
+      <polygon points="834,232 854,142 874,232"/>
+      <polygon points="839,192 854,126 869,192"/>
+      <polygon points="936,232 956,144 976,232"/>
+      <polygon points="941,192 956,128 971,192"/>
+    </g>
+    <!-- Ascending Layered Stone Steps centered at x=905, y=215 -->
+    <g stroke="#18141f" stroke-width="2.4" stroke-linejoin="round">
+      <!-- Top winding steps -->
+      <path d="M 884 184 L 926 184 L 930 194 L 880 194 Z" fill="#464254"/>
+      <path d="M 877 195 L 933 195 L 937 206 L 873 206 Z" fill="#4f4b5e"/>
+      <!-- Mid steps right at (905, 215) -->
+      <path d="M 870 207 L 940 207 L 945 219 L 865 219 Z" fill="#5b566b"/>
+      <path d="M 863 220 L 947 220 L 953 233 L 857 233 Z" fill="#4e495c"/>
+      <path d="M 855 234 L 955 234 L 962 248 L 848 248 Z" fill="#5e596e"/>
+    </g>
+    <!-- Low Stone Retaining Posts & Timber Trailhead Lantern -->
+    <rect x="846" y="218" width="16" height="32" rx="2" fill="#433e4f" stroke="#18141f" stroke-width="2.5"/>
+    <rect x="948" y="218" width="16" height="32" rx="2" fill="#433e4f" stroke="#18141f" stroke-width="2.5"/>
+    <!-- Wooden Trail Signpost & Warm Lantern -->
+    <line x1="864" y1="224" x2="864" y2="162" stroke="#6e4332" stroke-width="5" stroke-linecap="round"/>
+    <line x1="864" y1="224" x2="864" y2="162" stroke="#18141f" stroke-width="2" stroke-linecap="round"/>
+    <line x1="862" y1="168" x2="882" y2="168" stroke="#18141f" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="880" cy="180" r="20" fill="url(#amberHalo)"/>
+    <rect x="874" y="172" width="12" height="15" rx="2" fill="#f6d78b" stroke="#18141f" stroke-width="2"/>
+  </g>
+
+  <!-- ==================== 5. ENTRANCE #2: RECORD STORE (285, 222) ==================== -->
+  <g id="record-store">
+    <!-- Brick Building Shell -->
+    <rect x="174" y="46" width="222" height="202" fill="url(#brickRecord)" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Stepped Roof Cornice & Chimney -->
+    <rect x="168" y="36" width="234" height="16" rx="2" fill="url(#roofSlate)" stroke="#18141f" stroke-width="3"/>
+    <rect x="206" y="14" width="28" height="24" fill="#542823" stroke="#18141f" stroke-width="2.6"/>
+    <rect x="202" y="10" width="36" height="6" fill="#22253a" stroke="#18141f" stroke-width="2.2"/>
+
+    <!-- Subtle Hand-Inked Brick Courses -->
+    <g stroke="#18141f" stroke-width="1.5" opacity="0.32" stroke-linecap="round">
+      <line x1="186" y1="74" x2="218" y2="74"/><line x1="258" y1="74" x2="294" y2="74"/><line x1="342" y1="74" x2="380" y2="74"/>
+      <line x1="196" y1="98" x2="226" y2="98"/><line x1="300" y1="98" x2="334" y2="98"/><line x1="358" y1="118" x2="386" y2="118"/>
+      <line x1="182" y1="138" x2="214" y2="138"/><line x1="274" y1="138" x2="312" y2="138"/>
+    </g>
+
+    <!-- Upper Story Warm Windows -->
+    <g stroke="#18141f" stroke-width="2.6">
+      <rect x="204" y="70" width="46" height="58" rx="3" fill="#2b2436"/>
+      <rect x="209" y="75" width="36" height="48" fill="url(#warmInterior)" opacity="0.55"/>
+      <line x1="227" y1="75" x2="227" y2="123" stroke-width="2"/>
+      <line x1="209" y1="99" x2="245" y2="99" stroke-width="2"/>
+
+      <rect x="320" y="70" width="46" height="58" rx="3" fill="#2b2436"/>
+      <rect x="325" y="75" width="36" height="48" fill="#1e2236"/>
+      <line x1="343" y1="75" x2="343" y2="123" stroke-width="2"/>
+      <line x1="325" y1="99" x2="361" y2="99" stroke-width="2"/>
+    </g>
+
+    <!-- Decorative Hanging Vinyl LP Emblem Above Awning (Zero Text) -->
+    <circle cx="285" cy="126" r="19" fill="#161829" stroke="#18141f" stroke-width="2.8"/>
+    <circle cx="285" cy="126" r="13" fill="none" stroke="#efe6d5" stroke-width="1" opacity="0.4"/>
+    <circle cx="285" cy="126" r="7" fill="#a83249" stroke="#18141f" stroke-width="1.8"/>
+    <circle cx="285" cy="126" r="2" fill="#efe6d5"/>
+
+    <!-- Storefront Dark Wood Frame -->
+    <rect x="190" y="176" width="190" height="72" fill="#3a201b" stroke="#18141f" stroke-width="3"/>
+
+    <!-- Vinyl LP Display Window (Left/Center) -->
+    <rect x="200" y="184" width="114" height="56" rx="2" fill="url(#warmInterior)" stroke="#18141f" stroke-width="2.6"/>
+    <!-- Interior LP Crates & Vinyl Discs in Window -->
+    <g stroke="#18141f" stroke-width="1.8">
+      <!-- Hanging Vinyls -->
+      <circle cx="228" cy="204" r="11" fill="#161829"/>
+      <circle cx="228" cy="204" r="3.5" fill="#e5ae52"/>
+      <circle cx="256" cy="201" r="11" fill="#161829"/>
+      <circle cx="256" cy="201" r="3.5" fill="#a83249"/>
+      <circle cx="284" cy="204" r="11" fill="#161829"/>
+      <circle cx="284" cy="204" r="3.5" fill="#3c828c"/>
+      <!-- LP Crate Shelves -->
+      <rect x="206" y="222" width="102" height="16" fill="#593325"/>
+      <rect x="212" y="216" width="18" height="14" fill="#efe6d5"/>
+      <rect x="234" y="216" width="18" height="14" fill="#a83249"/>
+      <rect x="256" y="216" width="18" height="14" fill="#3c828c"/>
+      <rect x="278" y="216" width="18" height="14" fill="#e5ae52"/>
+    </g>
+    <rect x="200" y="184" width="114" height="56" fill="url(#glassSheen)"/>
+
+    <!-- Shop Entry Door (Center-Right, together centered at 285, 222) -->
+    <rect x="322" y="184" width="46" height="64" fill="#542823" stroke="#18141f" stroke-width="2.6"/>
+    <rect x="328" y="190" width="34" height="32" fill="url(#warmInterior)" stroke="#18141f" stroke-width="2"/>
+    <circle cx="328" cy="230" r="2.6" fill="#e5ae52" stroke="#18141f" stroke-width="1.4"/>
+
+    <!-- Red-and-Cream Striped Awning -->
+    <g stroke="#18141f" stroke-width="2.5" stroke-linejoin="round">
+      <polygon points="184,176 196,150 374,150 386,176" fill="#a83249"/>
+      <!-- Cream Stripes -->
+      <polygon points="212,150 230,150 222,176 202,176" fill="#efe6d5"/>
+      <polygon points="248,150 266,150 264,176 244,176" fill="#efe6d5"/>
+      <polygon points="285,150 303,150 305,176 285,176" fill="#efe6d5"/>
+      <polygon points="322,150 340,150 346,176 326,176" fill="#efe6d5"/>
+      <polygon points="356,150 372,150 382,176 364,176" fill="#efe6d5"/>
+      <!-- Scalloped Valance -->
+      <path d="M 184 176 Q 198 186 212 176 Q 226 186 240 176 Q 254 186 268 176 Q 282 186 296 176 Q 310 186 324 176 Q 338 186 352 176 Q 366 186 386 176 Z" fill="#822236"/>
+    </g>
+
+    <!-- Peeled Wheatpaste Zine Posters on Side Brick -->
+    <g stroke="#18141f" stroke-width="1.8">
+      <polygon points="178,192 192,190 190,214 177,212" fill="#efe6d5" opacity="0.88"/>
+      <circle cx="184" cy="201" r="3" fill="#a83249" stroke="none"/>
+      <polygon points="376,204 392,206 390,228 375,224" fill="#e5ae52" opacity="0.85"/>
+    </g>
+  </g>
+
+  <!-- ==================== 6. ENTRANCE #3: VELVET BOUTIQUE (525, 222) ==================== -->
+  <g id="velvet-boutique">
+    <!-- Moody Plum-Slate Townhouse Facade -->
+    <rect x="406" y="34" width="238" height="214" fill="url(#plumFacade)" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Ornate Mansard Roof & Cornice -->
+    <polygon points="400,34 420,10 630,10 650,34" fill="url(#roofSlate)" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="402" y="32" width="246" height="10" fill="#2b2436" stroke="#18141f" stroke-width="2.5"/>
+
+    <!-- Upper Story Arched Windows with Brass Trim -->
+    <g stroke="#18141f" stroke-width="2.5">
+      <path d="M 442 126 L 442 82 C 442 64, 488 64, 488 82 L 488 126 Z" fill="#181526"/>
+      <path d="M 447 122 L 447 84 C 447 71, 483 71, 483 84 L 483 122 Z" fill="url(#velvetInterior)" opacity="0.48"/>
+      <path d="M 562 126 L 562 82 C 562 64, 608 64, 608 82 L 608 126 Z" fill="#181526"/>
+      <path d="M 567 122 L 567 84 C 567 71, 603 71, 603 84 L 603 122 Z" fill="url(#velvetInterior)" opacity="0.65"/>
+    </g>
+
+    <!-- Brass Coat Hanger Crest Above Awning (Icon Only) -->
+    <g stroke="#18141f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="525" cy="118" r="17" fill="#2b2436" stroke="#e5ae52" stroke-width="2.5"/>
+      <path d="M 525 109 C 525 106, 528 106, 528 109 C 528 111, 525 112, 525 114 L 514 123 L 536 123 Z" fill="none" stroke="#f6d78b" stroke-width="2.2"/>
+    </g>
+
+    <!-- Storefront Wood & Brass Frame -->
+    <rect x="422" y="176" width="206" height="72" fill="#211824" stroke="#18141f" stroke-width="3"/>
+    <rect x="425" y="179" width="200" height="66" fill="none" stroke="#e5ae52" stroke-width="1.8" opacity="0.8"/>
+
+    <!-- Vintage Coat Display Window (Centered Left/Mid) -->
+    <rect x="434" y="184" width="112" height="56" rx="2" fill="url(#velvetInterior)" stroke="#18141f" stroke-width="2.6"/>
+    <!-- Velvet Curtain Swag Inside Window -->
+    <path d="M 434 184 L 460 184 Q 448 214 434 236 Z" fill="#5e1b2d" stroke="#18141f" stroke-width="1.8"/>
+    <!-- Two Vintage Coats on Brass Dress Stands (No People) -->
+    <g stroke="#18141f" stroke-width="2" stroke-linejoin="round">
+      <!-- Coat 1: Teal Trench -->
+      <line x1="472" y1="194" x2="472" y2="238" stroke="#e5ae52" stroke-width="2"/>
+      <path d="M 462 198 L 482 198 L 486 226 L 458 226 Z" fill="#3c828c"/>
+      <path d="M 467 198 L 472 206 L 477 198" fill="none" stroke="#efe6d5" stroke-width="1.5"/>
+      <!-- Coat 2: Burgundy Velvet Jacket -->
+      <line x1="512" y1="192" x2="512" y2="238" stroke="#e5ae52" stroke-width="2"/>
+      <path d="M 501 196 L 523 196 L 526 223 L 498 223 Z" fill="#a83249"/>
+      <line x1="512" y1="196" x2="512" y2="223" stroke="#18141f" stroke-width="1.5"/>
+    </g>
+    <rect x="434" y="184" width="112" height="56" fill="url(#glassSheen)"/>
+
+    <!-- Brass-Trimmed Boutique Entry Door -->
+    <rect x="556" y="184" width="58" height="64" fill="#3a202d" stroke="#18141f" stroke-width="2.6"/>
+    <rect x="564" y="191" width="42" height="33" fill="url(#velvetInterior)" stroke="#e5ae52" stroke-width="1.8"/>
+    <rect x="564" y="238" width="42" height="7" fill="#e5ae52" stroke="#18141f" stroke-width="1.4"/>
+    <circle cx="566" cy="229" r="2.6" fill="#f6d78b" stroke="#18141f" stroke-width="1.4"/>
+
+    <!-- Burgundy Velvet Awning with Brass Trim -->
+    <g stroke="#18141f" stroke-width="2.5" stroke-linejoin="round">
+      <polygon points="416,176 430,148 620,148 634,176" fill="#751f36"/>
+      <line x1="458" y1="148" x2="452" y2="176" stroke="#18141f" stroke-width="1.8" opacity="0.6"/>
+      <line x1="492" y1="148" x2="490" y2="176" stroke="#18141f" stroke-width="1.8" opacity="0.6"/>
+      <line x1="525" y1="148" x2="525" y2="176" stroke="#18141f" stroke-width="1.8" opacity="0.6"/>
+      <line x1="558" y1="148" x2="560" y2="176" stroke="#18141f" stroke-width="1.8" opacity="0.6"/>
+      <line x1="592" y1="148" x2="598" y2="176" stroke="#18141f" stroke-width="1.8" opacity="0.6"/>
+      <!-- Brass Fringe Trim Band -->
+      <rect x="416" y="172" width="218" height="6" fill="#e5ae52"/>
+    </g>
+  </g>
+
+  <!-- ==================== 7. ENTRANCE #4: 24H LAUNDROMAT (745, 222) ==================== -->
+  <g id="laundromat">
+    <!-- Commercial Slate-Brick Storefront -->
+    <rect x="654" y="64" width="182" height="184" fill="url(#laundromatFacade)" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <rect x="648" y="56" width="194" height="14" rx="2" fill="#22253a" stroke="#18141f" stroke-width="2.8"/>
+
+    <!-- Rooftop Teal Bubble & Wave Lightbox Sign (Icon Only, No Text) -->
+    <circle cx="745" cy="96" r="36" fill="url(#tealHalo)"/>
+    <rect x="688" y="84" width="114" height="36" rx="6" fill="#182a33" stroke="#18141f" stroke-width="2.8"/>
+    <rect x="694" y="89" width="102" height="26" rx="4" fill="#3c828c" stroke="#8ce0e6" stroke-width="1.8"/>
+    <!-- Soap Bubble & Wave Icons -->
+    <g fill="#efe6d5" stroke="#18141f" stroke-width="1.6">
+      <circle cx="718" cy="102" r="7" fill="#bfeef2"/>
+      <circle cx="732" cy="96" r="4.5" fill="#bfeef2"/>
+      <path d="M 744 104 Q 752 94 760 104 Q 768 112 776 102" fill="none" stroke="#efe6d5" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Teal Storefront Awning Strip -->
+    <rect x="658" y="152" width="174" height="20" rx="2" fill="#3c828c" stroke="#18141f" stroke-width="2.6"/>
+    <line x1="664" y1="158" x2="826" y2="158" stroke="#efe6d5" stroke-width="2" opacity="0.65"/>
+
+    <!-- Glowing Vintage-Teal Fluorescent Window (Centered at x=719, door at 802 -> unit at 745, 222) -->
+    <rect x="664" y="176" width="110" height="66" rx="3" fill="url(#tealFluorescent)" stroke="#18141f" stroke-width="2.8"/>
+    <g clip-path="url(#laundryWindowClip)">
+      <!-- Ceiling Fluorescent Light Tubes -->
+      <rect x="674" y="180" width="38" height="4" rx="2" fill="#ffffff" opacity="0.9"/>
+      <rect x="724" y="180" width="38" height="4" rx="2" fill="#ffffff" opacity="0.9"/>
+
+      <!-- Row of 4 Round Spinning Washer Portholes Visible Inside -->
+      <g stroke="#18141f" stroke-width="2">
+        <!-- Washer 1 -->
+        <rect x="666" y="202" width="24" height="40" fill="#d8cfc4"/>
+        <circle cx="678" cy="220" r="8.5" fill="#3c828c"/>
+        <path d="M 672 220 Q 678 214 684 220 Q 678 226 672 220" fill="#bfeef2" stroke="none"/>
+        <!-- Washer 2 -->
+        <rect x="692" y="202" width="24" height="40" fill="#efe6d5"/>
+        <circle cx="704" cy="220" r="8.5" fill="#2d6670"/>
+        <path d="M 698 222 Q 704 215 710 220" fill="none" stroke="#efe6d5" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Washer 3 -->
+        <rect x="718" y="202" width="24" height="40" fill="#d8cfc4"/>
+        <circle cx="730" cy="220" r="8.5" fill="#3c828c"/>
+        <path d="M 724 218 Q 730 225 736 218" fill="none" stroke="#efe6d5" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Washer 4 -->
+        <rect x="744" y="202" width="24" height="40" fill="#efe6d5"/>
+        <circle cx="756" cy="220" r="8.5" fill="#2d6670"/>
+        <circle cx="754" cy="218" r="2.2" fill="#bfeef2" stroke="none"/>
+        <circle cx="759" cy="222" r="1.8" fill="#bfeef2" stroke="none"/>
+      </g>
+    </g>
+
+    <!-- Laundromat Glass Door -->
+    <rect x="780" y="176" width="46" height="72" fill="#253640" stroke="#18141f" stroke-width="2.6"/>
+    <rect x="786" y="182" width="34" height="42" fill="url(#tealFluorescent)" stroke="#18141f" stroke-width="2"/>
+    <rect x="788" y="216" width="4" height="12" rx="1" fill="#efe6d5" stroke="#18141f" stroke-width="1.2"/>
+  </g>
+
+  <!-- ==================== 8. ENTRANCE #6: TRIC CLUB (1065, 220) ==================== -->
+  <g id="tric-club">
+    <!-- Dark-Brick All-Ages Venue Facade -->
+    <rect x="976" y="26" width="178" height="222" fill="url(#tricFacade)" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <rect x="970" y="18" width="190" height="14" rx="2" fill="#161829" stroke="#18141f" stroke-width="3"/>
+
+    <!-- Brick Course Accents -->
+    <g stroke="#18141f" stroke-width="1.6" opacity="0.4" stroke-linecap="round">
+      <line x1="988" y1="54" x2="1024" y2="54"/><line x1="1104" y1="54" x2="1140" y2="54"/>
+      <line x1="988" y1="86" x2="1018" y2="86"/><line x1="1112" y1="86" x2="1142" y2="86"/>
+    </g>
+
+    <!-- Upper Fire Escape Balcony & Window -->
+    <rect x="1038" y="54" width="54" height="58" rx="2" fill="#161829" stroke="#18141f" stroke-width="2.6"/>
+    <rect x="1044" y="60" width="42" height="46" fill="#2b2436" stroke="#18141f" stroke-width="1.8"/>
+    <!-- Iron Balcony Railing -->
+    <g stroke="#18141f" stroke-width="2.4">
+      <line x1="1020" y1="112" x2="1110" y2="112"/>
+      <line x1="1022" y1="94" x2="1108" y2="94"/>
+      <line x1="1024" y1="94" x2="1024" y2="112"/><line x1="1045" y1="94" x2="1045" y2="112"/>
+      <line x1="1065" y1="94" x2="1065" y2="112"/><line x1="1085" y1="94" x2="1085" y2="112"/>
+      <line x1="1106" y1="94" x2="1106" y2="112"/>
+    </g>
+
+    <!-- Glowing Neon Heart & Guitar-Icon Marquee -->
+    <circle cx="1065" cy="144" r="76" fill="url(#crimsonHalo)"/>
+    <!-- Marquee Canopy Box -->
+    <polygon points="984,168 998,134 1132,134 1146,168" fill="#2b2436" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="996" y="138" width="138" height="24" rx="4" fill="#18141f" stroke="#a83249" stroke-width="2.2"/>
+    <!-- Warm Marquee Trim Bulbs -->
+    <g fill="#f6d78b" stroke="#18141f" stroke-width="1">
+      <circle cx="994" cy="164" r="3"/><circle cx="1012" cy="164" r="3"/><circle cx="1030" cy="164" r="3"/>
+      <circle cx="1048" cy="164" r="3"/><circle cx="1065" cy="164" r="3"/><circle cx="1082" cy="164" r="3"/>
+      <circle cx="1100" cy="164" r="3"/><circle cx="1118" cy="164" r="3"/><circle cx="1136" cy="164" r="3"/>
+    </g>
+    <!-- Neon Heart Icon (Left of Marquee Center) -->
+    <path d="M 1038 145 C 1033 139, 1024 142, 1026 149 C 1028 154, 1038 159, 1038 159 C 1038 159, 1048 154, 1050 149 C 1052 142, 1043 139, 1038 145 Z" fill="#a83249" stroke="#ff7a96" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Neon Guitar Icon (Right of Marquee Center) -->
+    <g stroke="#f6d78b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 1072 156 C 1068 156, 1066 151, 1070 147 C 1073 144, 1078 145, 1081 148 L 1098 142 L 1103 144" fill="#e5ae52"/>
+      <circle cx="1074" cy="151" r="2.2" fill="#3c828c" stroke="none"/>
+    </g>
+
+    <!-- Double Club Doors Centered at (1065, 220) -->
+    <rect x="1018" y="176" width="94" height="72" fill="#18141f" stroke="#18141f" stroke-width="3"/>
+    <rect x="1022" y="180" width="42" height="68" fill="#5e1f30" stroke="#18141f" stroke-width="2.5"/>
+    <rect x="1066" y="180" width="42" height="68" fill="#5e1f30" stroke="#18141f" stroke-width="2.5"/>
+    <!-- Porthole Windows in Club Doors -->
+    <circle cx="1043" cy="204" r="10" fill="url(#clubInterior)" stroke="#18141f" stroke-width="2.2"/>
+    <circle cx="1087" cy="204" r="10" fill="url(#clubInterior)" stroke="#18141f" stroke-width="2.2"/>
+    <!-- Brass Push Bars -->
+    <rect x="1028" y="220" width="30" height="4" rx="1.5" fill="#e5ae52" stroke="#18141f" stroke-width="1.3"/>
+    <rect x="1072" y="220" width="30" height="4" rx="1.5" fill="#e5ae52" stroke="#18141f" stroke-width="1.3"/>
+
+    <!-- Flanking Zine Flyer Cases & Velvet Stanchions -->
+    <rect x="986" y="184" width="24" height="36" fill="#22253a" stroke="#18141f" stroke-width="2.2"/>
+    <rect x="990" y="188" width="16" height="28" fill="#efe6d5" stroke="#18141f" stroke-width="1.5"/>
+    <circle cx="998" cy="198" r="4" fill="#a83249"/>
+    <rect x="1120" y="184" width="24" height="36" fill="#22253a" stroke="#18141f" stroke-width="2.2"/>
+    <rect x="1124" y="188" width="16" height="28" fill="#e5ae52" stroke="#18141f" stroke-width="1.5"/>
+    <polygon points="1127,208 1132,196 1137,208" fill="#18141f"/>
+  </g>
+
+  <!-- ==================== 9. ENTRANCE #1: FAR-LEFT BRICK LOFT STAIRWELL ARCHWAY (82, 355) ==================== -->
+  <g id="loft-stairwell">
+    <!-- Angled Left Brick Wall -->
+    <polygon points="0,0 164,34 164,264 0,438" fill="url(#brickWarm)" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Dark Slate Roof Cornice -->
+    <polygon points="0,0 172,30 166,46 0,20" fill="url(#roofSlate)" stroke="#18141f" stroke-width="3"/>
+
+    <!-- Perspective Brick Courses on Left Wall -->
+    <g stroke="#18141f" stroke-width="1.6" opacity="0.34" stroke-linecap="round">
+      <line x1="14" y1="68" x2="62" y2="79"/>
+      <line x1="92" y1="86" x2="144" y2="98"/>
+      <line x1="18" y1="128" x2="68" y2="140"/>
+      <line x1="108" y1="152" x2="152" y2="162"/>
+      <line x1="12" y1="210" x2="48" y2="218"/>
+      <line x1="128" y1="224" x2="158" y2="232"/>
+    </g>
+
+    <!-- Upper Attic Gable Window Glowing Warm Amber -->
+    <polygon points="60,96 106,105 106,162 60,154" fill="#2b2436" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+    <polygon points="65,102 101,109 101,156 65,149" fill="url(#warmInterior)" opacity="0.72" stroke="#18141f" stroke-width="1.8"/>
+    <line x1="83" y1="106" x2="83" y2="153" stroke="#18141f" stroke-width="2"/>
+
+    <!-- Arched Stone/Brick Stairwell Entrance Centered at (82, 355) -->
+    <!-- Outer Stone Arch Voussoir Frame -->
+    <path d="M 30 434 L 30 310 C 30 256, 134 256, 134 310 L 134 402 Z" fill="#464052" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Inner Stairwell Recess -->
+    <g clip-path="url(#leftArchClip)">
+      <rect x="36" y="268" width="92" height="162" fill="#261822"/>
+      <!-- Warm Interior Amber Glow -->
+      <ellipse cx="82" cy="316" rx="54" ry="62" fill="url(#amberHalo)"/>
+      <!-- Rising Stone Stairs to Attic Studio -->
+      <g fill="#5c4038" stroke="#18141f" stroke-width="2.2">
+        <polygon points="36,412 126,396 126,414 36,430"/>
+        <polygon points="40,392 122,378 122,394 40,408"/>
+        <polygon points="44,373 118,360 118,376 44,389"/>
+        <polygon points="48,354 114,342 114,358 48,370"/>
+        <polygon points="52,336 110,326 110,340 52,351"/>
+        <polygon points="56,318 106,310 106,323 56,333"/>
+      </g>
+      <!-- Wrought-Iron Handrail -->
+      <line x1="48" y1="382" x2="62" y2="306" stroke="#18141f" stroke-width="3" stroke-linecap="round"/>
+      <line x1="116" y1="364" x2="104" y2="298" stroke="#18141f" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- Arch Inner Outline -->
+    <path d="M 38 425 L 38 312 C 38 268, 126 268, 126 312 L 126 404" fill="none" stroke="#18141f" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Glowing Warm Iron Lantern Hanging Above Archway -->
+    <circle cx="82" cy="276" r="46" fill="url(#amberHalo)"/>
+    <path d="M 82 246 L 82 262" stroke="#18141f" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="73,262 91,262 88,284 76,284" fill="#f6d78b" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="70,262 82,254 94,262" fill="#18141f"/>
+
+    <!-- Peeled Wheatpaste Zine Flyers on Brick Pillar -->
+    <g stroke="#18141f" stroke-width="1.8">
+      <polygon points="136,288 156,284 154,316 135,319" fill="#efe6d5"/>
+      <line x1="140" y1="297" x2="151" y2="295" stroke="#a83249" stroke-width="2.2"/>
+      <circle cx="145" cy="308" r="3.5" fill="#18141f" stroke="none"/>
+      <polygon points="140,326 158,324 156,346 138,348" fill="#e5ae52" opacity="0.9"/>
+    </g>
+  </g>
+
+  <!-- ==================== 10. ENTRANCE #7: FAR-RIGHT COASTAL BOARDWALK (1220, 385) ==================== -->
+  <g id="coastal-boardwalk">
+    <!-- Distant Pier Pilings in Mist -->
+    <g fill="#2b2436" stroke="#18141f" stroke-width="2.2">
+      <rect x="1196" y="218" width="10" height="44" rx="2"/>
+      <rect x="1238" y="214" width="10" height="48" rx="2"/>
+      <rect x="1266" y="224" width="10" height="40" rx="2"/>
+    </g>
+
+    <!-- Main Weathered Wooden Coastal Boardwalk Ramp Centered at (1220, 385) -->
+    <polygon points="1162,480 1192,292 1280,280 1280,492" fill="url(#boardwalkWood)" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Weathered Plank Seams -->
+    <g stroke="#18141f" stroke-width="2.2" stroke-linecap="round">
+      <line x1="1189" y1="312" x2="1280" y2="302"/>
+      <line x1="1186" y1="334" x2="1280" y2="324"/>
+      <line x1="1182" y1="358" x2="1280" y2="348"/>
+      <line x1="1178" y1="384" x2="1280" y2="374"/>
+      <line x1="1174" y1="410" x2="1280" y2="402"/>
+      <line x1="1170" y1="438" x2="1280" y2="430"/>
+      <line x1="1166" y1="464" x2="1280" y2="458"/>
+    </g>
+
+    <!-- Timber Boardwalk Railings & Pilings -->
+    <g stroke="#18141f" stroke-width="2.8" stroke-linejoin="round">
+      <!-- Left railing posts -->
+      <rect x="1186" y="250" width="12" height="58" rx="2" fill="#5a3629"/>
+      <rect x="1168" y="340" width="14" height="68" rx="2" fill="#6e4332"/>
+      <rect x="1152" y="424" width="16" height="72" rx="2" fill="#5a3629"/>
+      <!-- Right edge posts -->
+      <rect x="1264" y="246" width="12" height="52" rx="2" fill="#5a3629"/>
+      <!-- Coiled Hemp Rope on Front Piling -->
+      <ellipse cx="1175" cy="368" rx="10" ry="5" fill="#c9a875" stroke-width="2"/>
+      <ellipse cx="1175" cy="374" rx="10" ry="5" fill="#b39260" stroke-width="2"/>
+      <!-- Railing Rope / Crossbar -->
+      <path d="M 1192 262 Q 1184 316 1175 352 Q 1168 398 1160 438" fill="none" stroke="#c9a875" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M 1192 262 Q 1184 316 1175 352 Q 1168 398 1160 438" fill="none" stroke="#18141f" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Midnight Pier String Lights Draped Along Boardwalk -->
+    <path d="M 1192 254 Q 1230 278 1270 250" fill="none" stroke="#18141f" stroke-width="2"/>
+    <path d="M 1175 344 Q 1228 312 1278 294" fill="none" stroke="#18141f" stroke-width="2"/>
+    <g>
+      <circle cx="1210" cy="264" r="14" fill="url(#amberHalo)"/>
+      <circle cx="1232" cy="267" r="14" fill="url(#amberHalo)"/>
+      <circle cx="1254" cy="262" r="14" fill="url(#amberHalo)"/>
+      <circle cx="1205" cy="326" r="16" fill="url(#amberHalo)"/>
+      <circle cx="1240" cy="312" r="16" fill="url(#amberHalo)"/>
+      <g fill="#f6d78b" stroke="#18141f" stroke-width="1.5">
+        <circle cx="1210" cy="264" r="4"/>
+        <circle cx="1232" cy="267" r="4"/>
+        <circle cx="1254" cy="262" r="4"/>
+        <circle cx="1205" cy="326" r="4.5"/>
+        <circle cx="1240" cy="312" r="4.5"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ==================== 11. OVERHEAD FAIRY STRING LIGHTS & RAIN ==================== -->
+  <!-- Catenary Overhead Street Fairy String Lights -->
+  <g>
+    <path d="M 156 54 Q 260 96 392 48" fill="none" stroke="#18141f" stroke-width="2"/>
+    <path d="M 392 48 Q 520 96 650 62" fill="none" stroke="#18141f" stroke-width="2"/>
+    <path d="M 650 62 Q 815 110 976 42" fill="none" stroke="#18141f" stroke-width="2"/>
+    <!-- Bulbs & Halos -->
+    <g>
+      <circle cx="204" cy="70" r="14" fill="url(#amberHalo)"/>
+      <circle cx="272" cy="79" r="14" fill="url(#amberHalo)"/>
+      <circle cx="338" cy="68" r="14" fill="url(#amberHalo)"/>
+      <circle cx="456" cy="72" r="14" fill="url(#amberHalo)"/>
+      <circle cx="524" cy="80" r="14" fill="url(#amberHalo)"/>
+      <circle cx="592" cy="74" r="14" fill="url(#amberHalo)"/>
+      <circle cx="722" cy="82" r="14" fill="url(#amberHalo)"/>
+      <circle cx="814" cy="91" r="14" fill="url(#amberHalo)"/>
+      <circle cx="904" cy="74" r="14" fill="url(#amberHalo)"/>
+      <g fill="#f6d78b" stroke="#18141f" stroke-width="1.4">
+        <circle cx="204" cy="70" r="3.5"/>
+        <circle cx="272" cy="79" r="3.5"/>
+        <circle cx="338" cy="68" r="3.5"/>
+        <circle cx="456" cy="72" r="3.5"/>
+        <circle cx="524" cy="80" r="3.5"/>
+        <circle cx="592" cy="74" r="3.5"/>
+        <circle cx="722" cy="82" r="3.5"/>
+        <circle cx="814" cy="91" r="3.5"/>
+        <circle cx="904" cy="74" r="3.5"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Subtle Slanted Rain Streaks & Street Ripples -->
+  <g stroke="#efe6d5" stroke-width="1.2" stroke-linecap="round" opacity="0.16">
+    <line x1="184" y1="36" x2="174" y2="74"/><line x1="342" y1="22" x2="332" y2="62"/>
+    <line x1="518" y1="30" x2="508" y2="68"/><line x1="762" y1="28" x2="752" y2="66"/>
+    <line x1="948" y1="42" x2="938" y2="80"/><line x1="1142" y1="34" x2="1132" y2="72"/>
+    <line x1="264" y1="336" x2="256" y2="368"/><line x1="482" y1="378" x2="474" y2="410"/>
+    <line x1="686" y1="344" x2="678" y2="376"/><line x1="896" y1="364" x2="888" y2="396"/>
+    <line x1="1044" y1="352" x2="1036" y2="384"/><line x1="1202" y1="336" x2="1194" y2="368"/>
+  </g>
+
+  <!-- Atmospheric Vignette -->
+  <rect x="0" y="0" width="1280" height="520" fill="url(#vignettePlaza)" pointer-events="none"/>
+</svg>

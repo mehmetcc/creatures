@@ -1,0 +1,522 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520">
+  <defs>
+    <!-- Wall & Ceiling Gradients -->
+    <linearGradient id="laundroBackWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e2236"/>
+      <stop offset="55%" stop-color="#2b2436"/>
+      <stop offset="100%" stop-color="#221e30"/>
+    </linearGradient>
+    <linearGradient id="laundroSideWall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#161829"/>
+      <stop offset="100%" stop-color="#2b2436"/>
+    </linearGradient>
+    <linearGradient id="brickWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6e4332"/>
+      <stop offset="55%" stop-color="#8c473b"/>
+      <stop offset="100%" stop-color="#583329"/>
+    </linearGradient>
+    <linearGradient id="creamFloorBase" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cfc3ae"/>
+      <stop offset="45%" stop-color="#efe6d5"/>
+      <stop offset="100%" stop-color="#bfb39d"/>
+    </linearGradient>
+    <linearGradient id="tealTileGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#326c75"/>
+      <stop offset="55%" stop-color="#3c828c"/>
+      <stop offset="100%" stop-color="#2b5c63"/>
+    </linearGradient>
+    <linearGradient id="rainNightGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#161829"/>
+      <stop offset="60%" stop-color="#22253a"/>
+      <stop offset="100%" stop-color="#2b3d4f"/>
+    </linearGradient>
+    <linearGradient id="tubeGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.48"/>
+      <stop offset="45%" stop-color="#efe6d5" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#3c828c" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="portholeGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#b8f0f2" stop-opacity="0.92"/>
+      <stop offset="52%" stop-color="#3c828c" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#1e444a" stop-opacity="0.9"/>
+    </radialGradient>
+    <radialGradient id="vendingGlow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.62"/>
+      <stop offset="45%" stop-color="#e5ae52" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="neonDoorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a83249" stop-opacity="0.65"/>
+      <stop offset="55%" stop-color="#3c828c" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#161829" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="xeroxLight" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.78"/>
+      <stop offset="55%" stop-color="#e5ae52" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteLaundro" cx="50%" cy="54%" r="68%">
+      <stop offset="58%" stop-color="#161829" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f101c" stop-opacity="0.54"/>
+    </radialGradient>
+    <!-- Brick course pattern for side & trim walls -->
+    <pattern id="brickCourses" width="36" height="18" patternUnits="userSpaceOnUse">
+      <rect width="36" height="18" fill="none"/>
+      <line x1="0" y1="9" x2="36" y2="9" stroke="#18141f" stroke-width="1.3" opacity="0.45"/>
+      <line x1="0" y1="18" x2="36" y2="18" stroke="#18141f" stroke-width="1.3" opacity="0.45"/>
+      <line x1="18" y1="0" x2="18" y2="9" stroke="#18141f" stroke-width="1.2" opacity="0.45"/>
+      <line x1="0" y1="9" x2="0" y2="18" stroke="#18141f" stroke-width="1.2" opacity="0.45"/>
+      <line x1="36" y1="9" x2="36" y2="18" stroke="#18141f" stroke-width="1.2" opacity="0.45"/>
+    </pattern>
+    <!-- Floor clip path -->
+    <clipPath id="laundroFloorClip">
+      <polygon points="0,344 118,248 842,248 960,344 960,520 0,520"/>
+    </clipPath>
+    <!-- Rainy glass door clip path -->
+    <clipPath id="exitDoorGlassClip">
+      <polygon points="24,254 98,236 98,342 24,378"/>
+    </clipPath>
+    <!-- Transom window clip path -->
+    <clipPath id="transomWindowClip">
+      <rect x="150" y="34" width="440" height="68" rx="3"/>
+    </clipPath>
+  </defs>
+
+  <!-- ==================== ROOM SHELL & BRICK SIDE TRIM ==================== -->
+  <!-- Back Wall -->
+  <rect x="118" y="0" width="724" height="248" fill="url(#laundroBackWall)"/>
+  <!-- Left & Right Angled Walls -->
+  <polygon points="0,0 118,0 118,248 0,344" fill="url(#laundroSideWall)" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="842,0 960,0 960,344 842,248" fill="url(#laundroSideWall)" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Brick Side Trim & Back Pilasters -->
+  <polygon points="0,124 118,92 118,248 0,344" fill="url(#brickWall)" stroke="#18141f" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="0,124 118,92 118,248 0,344" fill="url(#brickCourses)"/>
+  <polygon points="842,92 960,124 960,344 842,248" fill="url(#brickWall)" stroke="#18141f" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="842,92 960,124 960,344 842,248" fill="url(#brickCourses)"/>
+
+  <!-- Back Wall Brick Wainscot Trim & Timber Rail -->
+  <rect x="118" y="164" width="724" height="84" fill="url(#brickWall)" stroke="#18141f" stroke-width="2.8"/>
+  <rect x="118" y="164" width="724" height="84" fill="url(#brickCourses)"/>
+  <rect x="118" y="158" width="724" height="10" fill="#6e4332" stroke="#18141f" stroke-width="2.5"/>
+
+  <!-- Dark Ceiling Timber Beams & Corner Posts -->
+  <rect x="0" y="0" width="960" height="20" fill="#2b1b17" stroke="#18141f" stroke-width="3"/>
+  <rect x="110" y="18" width="16" height="230" fill="#523226" stroke="#18141f" stroke-width="2.8"/>
+  <rect x="834" y="18" width="16" height="230" fill="#523226" stroke="#18141f" stroke-width="2.8"/>
+  <rect x="606" y="18" width="18" height="230" fill="url(#brickWall)" stroke="#18141f" stroke-width="2.6"/>
+  <rect x="606" y="18" width="18" height="230" fill="url(#brickCourses)"/>
+
+  <!-- ==================== CHECKERED SEAFOAM-TEAL & CREAM LINOLEUM FLOOR (WALKABLE y: 260..495) ==================== -->
+  <polygon points="0,344 118,248 842,248 960,344 960,520 0,520" fill="url(#creamFloorBase)" stroke="#18141f" stroke-width="3"/>
+
+  <g clip-path="url(#laundroFloorClip)">
+    <!-- Perspective Seafoam-Teal Checkered Tiles (Vanishing point 480, 30) -->
+    <!-- Row 0 (y: 248..267) -->
+    <g fill="url(#tealTileGrad)">
+      <polygon points="116,248 168,248 141,267 84,267"/>
+      <polygon points="220,248 272,248 254,267 197,267"/>
+      <polygon points="324,248 376,248 367,267 310,267"/>
+      <polygon points="428,248 480,248 480,267 423,267"/>
+      <polygon points="532,248 584,248 593,267 537,267"/>
+      <polygon points="636,248 688,248 706,267 650,267"/>
+      <polygon points="740,248 792,248 819,267 763,267"/>
+      <polygon points="844,248 896,248 932,267 876,267"/>
+    </g>
+    <!-- Row 1 (y: 267..288) -->
+    <g fill="url(#tealTileGrad)">
+      <polygon points="28,267 84,267 45,288 -17,288"/>
+      <polygon points="141,267 197,267 172,288 111,288"/>
+      <polygon points="254,267 310,267 295,288 234,288"/>
+      <polygon points="367,267 423,267 418,288 357,288"/>
+      <polygon points="480,267 537,267 542,288 480,288"/>
+      <polygon points="593,267 650,267 665,288 603,288"/>
+      <polygon points="706,267 763,267 788,288 726,288"/>
+      <polygon points="819,267 876,267 911,288 849,288"/>
+    </g>
+    <!-- Row 2 (y: 288..311) -->
+    <g fill="url(#tealTileGrad)">
+      <polygon points="45,288 111,288 79,311 7,311"/>
+      <polygon points="172,288 234,288 212,311 145,311"/>
+      <polygon points="295,288 357,288 346,311 279,311"/>
+      <polygon points="418,288 480,288 480,311 413,311"/>
+      <polygon points="542,288 603,288 614,311 547,311"/>
+      <polygon points="665,288 726,288 748,311 681,311"/>
+      <polygon points="788,288 849,288 881,311 815,311"/>
+      <polygon points="911,288 972,288 1015,311 948,311"/>
+    </g>
+    <!-- Row 3 (y: 311..337) -->
+    <g fill="url(#tealTileGrad)">
+      <polygon points="-60,311 7,311 -31,337 -104,337"/>
+      <polygon points="79,311 145,311 116,337 42,337"/>
+      <polygon points="212,311 279,311 262,337 189,337"/>
+      <polygon points="346,311 413,311 408,337 335,337"/>
+      <polygon points="480,311 547,311 553,337 480,337"/>
+      <polygon points="614,311 681,311 699,337 626,337"/>
+      <polygon points="748,311 815,311 845,337 772,337"/>
+      <polygon points="881,311 948,311 991,337 918,337"/>
+    </g>
+    <!-- Row 4 (y: 337..366) -->
+    <g fill="url(#tealTileGrad)">
+      <polygon points="42,337 116,337 81,366 1,366"/>
+      <polygon points="189,337 262,337 240,366 160,366"/>
+      <polygon points="335,337 408,337 400,366 320,366"/>
+      <polygon points="480,337 553,337 560,366 480,366"/>
+      <polygon points="626,337 699,337 720,366 640,366"/>
+      <polygon points="772,337 845,337 880,366 800,366"/>
+      <polygon points="918,337 991,337 1040,366 960,366"/>
+    </g>
+    <!-- Row 5 (y: 366..398) -->
+    <g fill="url(#tealTileGrad)">
+      <polygon points="-79,366 1,366 -44,398 -132,398"/>
+      <polygon points="81,366 160,366 125,398 37,398"/>
+      <polygon points="240,366 320,366 302,398 214,398"/>
+      <polygon points="400,366 480,366 480,398 391,398"/>
+      <polygon points="560,366 640,366 658,398 569,398"/>
+      <polygon points="720,366 800,366 835,398 746,398"/>
+      <polygon points="880,366 960,366 1012,398 923,398"/>
+    </g>
+    <!-- Row 6 (y: 398..434) -->
+    <g fill="url(#tealTileGrad)">
+      <polygon points="37,398 125,398 83,434 -14,434"/>
+      <polygon points="214,398 302,398 282,434 185,434"/>
+      <polygon points="391,398 480,398 480,434 383,434"/>
+      <polygon points="569,398 658,398 677,434 577,434"/>
+      <polygon points="746,398 835,398 872,434 775,434"/>
+      <polygon points="923,398 1012,398 1068,434 971,434"/>
+    </g>
+    <!-- Row 7 (y: 434..474) -->
+    <g fill="url(#tealTileGrad)">
+      <polygon points="-111,434 -14,434 -68,474 -175,474"/>
+      <polygon points="83,434 185,434 146,474 39,474"/>
+      <polygon points="282,434 383,434 373,474 266,474"/>
+      <polygon points="480,434 577,434 587,474 480,474"/>
+      <polygon points="677,434 775,434 801,474 694,474"/>
+      <polygon points="872,434 971,434 1015,474 908,474"/>
+    </g>
+    <!-- Row 8 (y: 474..520) -->
+    <g fill="url(#tealTileGrad)">
+      <polygon points="39,474 146,474 101,520 -17,520"/>
+      <polygon points="266,474 373,474 362,520 244,520"/>
+      <polygon points="480,474 587,474 598,520 480,520"/>
+      <polygon points="694,474 801,474 834,520 716,520"/>
+      <polygon points="908,474 1015,474 1070,520 952,520"/>
+    </g>
+
+    <!-- Grout Seam Grid Lines -->
+    <g stroke="#18141f" stroke-width="1.6" opacity="0.52">
+      <line x1="0" y1="267" x2="960" y2="267"/>
+      <line x1="0" y1="288" x2="960" y2="288"/>
+      <line x1="0" y1="311" x2="960" y2="311"/>
+      <line x1="0" y1="337" x2="960" y2="337"/>
+      <line x1="0" y1="366" x2="960" y2="366"/>
+      <line x1="0" y1="398" x2="960" y2="398"/>
+      <line x1="0" y1="434" x2="960" y2="434"/>
+      <line x1="0" y1="474" x2="960" y2="474"/>
+      <line x1="116" y1="248" x2="-17" y2="520"/>
+      <line x1="168" y1="248" x2="101" y2="520"/>
+      <line x1="220" y1="248" x2="244" y2="520"/>
+      <line x1="272" y1="248" x2="362" y2="520"/>
+      <line x1="324" y1="248" x2="480" y2="520"/>
+      <line x1="376" y1="248" x2="598" y2="520"/>
+      <line x1="428" y1="248" x2="716" y2="520"/>
+      <line x1="480" y1="248" x2="834" y2="520"/>
+      <line x1="532" y1="248" x2="952" y2="520"/>
+      <line x1="584" y1="248" x2="1070" y2="520"/>
+      <line x1="636" y1="248" x2="834" y2="474"/>
+      <line x1="688" y1="248" x2="948" y2="474"/>
+      <line x1="740" y1="248" x2="1015" y2="434"/>
+      <line x1="792" y1="248" x2="1068" y2="398"/>
+      <line x1="844" y1="248" x2="1012" y2="337"/>
+    </g>
+
+    <!-- Subtle Linoleum Scuff Marks & Warm Floor Sheen -->
+    <g stroke="#18141f" stroke-width="1.4" opacity="0.18" stroke-linecap="round">
+      <path d="M 310 388 Q 326 392 338 384"/>
+      <path d="M 612 422 Q 624 416 640 424"/>
+      <path d="M 455 346 Q 470 350 482 344"/>
+    </g>
+    <ellipse cx="480" cy="342" rx="340" ry="96" fill="#f6d78b" opacity="0.09"/>
+  </g>
+  <!-- Crisp Floor Wall Baseboard Line -->
+  <polyline points="0,344 118,248 842,248 960,344" fill="none" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- ==================== BACK WALL TRANSOM WINDOW & PEELED ZINE POSTERS ==================== -->
+  <!-- Rainy Late-Night Transom Street Window -->
+  <rect x="144" y="28" width="452" height="80" rx="4" fill="#2b2436" stroke="#18141f" stroke-width="3"/>
+  <rect x="150" y="34" width="440" height="68" rx="2" fill="url(#rainNightGlass)" stroke="#18141f" stroke-width="2.2"/>
+  <g clip-path="url(#transomWindowClip)">
+    <!-- Distant Streetlights & Building Silhouettes -->
+    <rect x="150" y="70" width="90" height="36" fill="#161829"/>
+    <rect x="260" y="64" width="110" height="42" fill="#1b1d30"/>
+    <rect x="410" y="68" width="120" height="38" fill="#161829"/>
+    <circle cx="230" cy="54" r="14" fill="#e5ae52" opacity="0.28"/>
+    <circle cx="230" cy="54" r="3" fill="#f6d78b" opacity="0.88"/>
+    <circle cx="486" cy="52" r="16" fill="#3c828c" opacity="0.28"/>
+    <circle cx="486" cy="52" r="3" fill="#efe6d5" opacity="0.85"/>
+    <!-- Rain Streaks on Glass -->
+    <g stroke="#efe6d5" stroke-width="1.4" opacity="0.28" stroke-linecap="round">
+      <line x1="176" y1="40" x2="168" y2="62"/>
+      <line x1="212" y1="44" x2="202" y2="74"/>
+      <line x1="288" y1="38" x2="278" y2="66"/>
+      <line x1="344" y1="46" x2="334" y2="78"/>
+      <line x1="422" y1="40" x2="412" y2="68"/>
+      <line x1="518" y1="44" x2="508" y2="72"/>
+      <line x1="564" y1="38" x2="554" y2="64"/>
+    </g>
+    <!-- Window Mullions -->
+    <line x1="296" y1="34" x2="296" y2="102" stroke="#18141f" stroke-width="4"/>
+    <line x1="444" y1="34" x2="444" y2="102" stroke="#18141f" stroke-width="4"/>
+  </g>
+
+  <!-- Peeled Wheatpaste Flyers & Indie Corkboard (No Readable Text) -->
+  <g transform="translate(502, 114)">
+    <rect x="0" y="0" width="84" height="44" rx="2" fill="#6e4332" stroke="#18141f" stroke-width="2.4"/>
+    <rect x="6" y="6" width="22" height="28" fill="#efe6d5" stroke="#18141f" stroke-width="1.6" transform="rotate(-4 17 20)"/>
+    <circle cx="17" cy="17" r="5" fill="#a83249"/>
+    <line x1="10" y1="27" x2="24" y2="27" stroke="#18141f" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="33" y="8" width="20" height="24" fill="#3c828c" stroke="#18141f" stroke-width="1.6" transform="rotate(3 43 20)"/>
+    <polygon points="43,13 48,22 38,22" fill="#f6d78b"/>
+    <rect x="58" y="6" width="18" height="26" fill="#e5ae52" stroke="#18141f" stroke-width="1.6" transform="rotate(-2 67 19)"/>
+    <path d="M 67 12 L 64 20 L 69 20 L 66 27" fill="none" stroke="#18141f" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- ==================== LEFT-CENTER GLOWING TEAL PORTHOLE WASHING MACHINES & XEROX / ZINE TABLE (AT 295, 238) ==================== -->
+  <!-- Row of 3 Front-Loading Vintage Teal & Cream Washing Machines -->
+  <g transform="translate(142, 128)">
+    <!-- Soft Shadow Base -->
+    <rect x="-4" y="114" width="228" height="10" rx="4" fill="#161829" opacity="0.48"/>
+    <!-- Machine 1 -->
+    <g transform="translate(0, 0)">
+      <rect x="0" y="0" width="70" height="118" rx="4" fill="#3c828c" stroke="#18141f" stroke-width="2.8"/>
+      <rect x="0" y="0" width="70" height="24" rx="4" fill="#efe6d5" stroke="#18141f" stroke-width="2.6"/>
+      <!-- Dials & Dispenser -->
+      <rect x="8" y="6" width="18" height="10" rx="2" fill="#2b2436" stroke="#18141f" stroke-width="1.6"/>
+      <circle cx="44" cy="11" r="4.5" fill="#a83249" stroke="#18141f" stroke-width="1.6"/>
+      <circle cx="58" cy="11" r="3.5" fill="#e5ae52" stroke="#18141f" stroke-width="1.5"/>
+      <!-- Glowing Porthole Drum -->
+      <circle cx="35" cy="64" r="23" fill="#22253a" stroke="#18141f" stroke-width="2.6"/>
+      <circle cx="35" cy="64" r="18" fill="url(#portholeGlow)" stroke="#18141f" stroke-width="2"/>
+      <!-- Swirling Suds & Glass Glint -->
+      <path d="M 21 66 Q 29 58 36 66 Q 43 72 49 62" fill="none" stroke="#efe6d5" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+      <path d="M 23 54 A 12 12 0 0 1 38 50" fill="none" stroke="#efe6d5" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+      <rect x="8" y="96" width="54" height="14" rx="2" fill="#2d636b" stroke="#18141f" stroke-width="1.8"/>
+    </g>
+    <!-- Machine 2 -->
+    <g transform="translate(75, 0)">
+      <rect x="0" y="0" width="70" height="118" rx="4" fill="#3c828c" stroke="#18141f" stroke-width="2.8"/>
+      <rect x="0" y="0" width="70" height="24" rx="4" fill="#efe6d5" stroke="#18141f" stroke-width="2.6"/>
+      <rect x="8" y="6" width="18" height="10" rx="2" fill="#2b2436" stroke="#18141f" stroke-width="1.6"/>
+      <circle cx="44" cy="11" r="4.5" fill="#e5ae52" stroke="#18141f" stroke-width="1.6"/>
+      <circle cx="58" cy="11" r="3.5" fill="#3c828c" stroke="#18141f" stroke-width="1.5"/>
+      <circle cx="35" cy="64" r="23" fill="#22253a" stroke="#18141f" stroke-width="2.6"/>
+      <circle cx="35" cy="64" r="18" fill="url(#portholeGlow)" stroke="#18141f" stroke-width="2"/>
+      <path d="M 22 62 Q 30 70 38 62 Q 44 56 49 66" fill="none" stroke="#efe6d5" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+      <path d="M 23 54 A 12 12 0 0 1 38 50" fill="none" stroke="#efe6d5" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+      <rect x="8" y="96" width="54" height="14" rx="2" fill="#2d636b" stroke="#18141f" stroke-width="1.8"/>
+    </g>
+    <!-- Machine 3 -->
+    <g transform="translate(150, 0)">
+      <rect x="0" y="0" width="70" height="118" rx="4" fill="#3c828c" stroke="#18141f" stroke-width="2.8"/>
+      <rect x="0" y="0" width="70" height="24" rx="4" fill="#efe6d5" stroke="#18141f" stroke-width="2.6"/>
+      <rect x="8" y="6" width="18" height="10" rx="2" fill="#2b2436" stroke="#18141f" stroke-width="1.6"/>
+      <circle cx="44" cy="11" r="4.5" fill="#a83249" stroke="#18141f" stroke-width="1.6"/>
+      <circle cx="58" cy="11" r="3.5" fill="#e5ae52" stroke="#18141f" stroke-width="1.5"/>
+      <circle cx="35" cy="64" r="23" fill="#22253a" stroke="#18141f" stroke-width="2.6"/>
+      <circle cx="35" cy="64" r="18" fill="url(#portholeGlow)" stroke="#18141f" stroke-width="2"/>
+      <path d="M 21 67 Q 28 59 35 65 Q 42 71 49 63" fill="none" stroke="#efe6d5" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+      <path d="M 23 54 A 12 12 0 0 1 38 50" fill="none" stroke="#efe6d5" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+      <rect x="8" y="96" width="54" height="14" rx="2" fill="#2d636b" stroke="#18141f" stroke-width="1.8"/>
+    </g>
+    <!-- Detergent Bottles & Dryer Sheets Resting on Top -->
+    <g transform="translate(16, -24)">
+      <rect x="0" y="4" width="16" height="20" rx="3" fill="#a83249" stroke="#18141f" stroke-width="2.2"/>
+      <rect x="4" y="0" width="8" height="5" rx="1" fill="#efe6d5" stroke="#18141f" stroke-width="1.6"/>
+      <rect x="24" y="8" width="18" height="16" rx="2" fill="#e5ae52" stroke="#18141f" stroke-width="2.2"/>
+      <rect x="164" y="2" width="16" height="22" rx="3" fill="#efe6d5" stroke="#18141f" stroke-width="2.2"/>
+      <rect x="168" y="-2" width="8" height="5" rx="1" fill="#3c828c" stroke="#18141f" stroke-width="1.6"/>
+    </g>
+  </g>
+
+  <!-- Warm-Lit Xerox Photocopier (Center-Left, Flanking Washers) -->
+  <circle cx="424" cy="148" r="70" fill="url(#xeroxLight)"/>
+  <g transform="translate(376, 126)">
+    <rect x="-4" y="114" width="102" height="10" rx="4" fill="#161829" opacity="0.48"/>
+    <!-- Copier Cabinet -->
+    <rect x="0" y="34" width="94" height="86" rx="4" fill="#cfc3ae" stroke="#18141f" stroke-width="2.8"/>
+    <rect x="8" y="64" width="54" height="44" rx="2" fill="#2b2436" stroke="#18141f" stroke-width="2.2"/>
+    <line x1="14" y1="86" x2="56" y2="86" stroke="#18141f" stroke-width="2.2"/>
+    <!-- Paper Tray & Output Sheets -->
+    <polygon points="74,48 104,44 104,54 74,56" fill="#efe6d5" stroke="#18141f" stroke-width="2"/>
+    <rect x="6" y="40" width="56" height="16" rx="2" fill="#22253a" stroke="#18141f" stroke-width="2"/>
+    <circle cx="20" cy="48" r="4" fill="#3c828c" stroke="#18141f" stroke-width="1.4"/>
+    <circle cx="34" cy="48" r="3" fill="#e5ae52"/>
+    <circle cx="46" cy="48" r="3" fill="#a83249"/>
+    <!-- Scanner Bed Warm Glow & Ajar Lid -->
+    <rect x="4" y="28" width="86" height="8" rx="1" fill="#f6d78b" stroke="#18141f" stroke-width="2"/>
+    <polygon points="4,28 88,28 76,6 -2,12" fill="#efe6d5" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Zine-Stapling & Folding Table (Beside Copier) -->
+  <g transform="translate(490, 168)">
+    <ellipse cx="52" cy="80" rx="54" ry="7" fill="#161829" opacity="0.48"/>
+    <!-- Steel Legs -->
+    <line x1="10" y1="22" x2="10" y2="78" stroke="#18141f" stroke-width="4" stroke-linecap="round"/>
+    <line x1="94" y1="22" x2="94" y2="78" stroke="#18141f" stroke-width="4" stroke-linecap="round"/>
+    <!-- Wood Tabletop -->
+    <rect x="0" y="14" width="104" height="12" rx="2" fill="#6e4332" stroke="#18141f" stroke-width="2.6"/>
+    <!-- Stacked Cream Zines, Crimson Stapler & Detergent Jug -->
+    <rect x="10" y="2" width="26" height="12" rx="1" fill="#efe6d5" stroke="#18141f" stroke-width="2"/>
+    <line x1="12" y1="7" x2="34" y2="7" stroke="#18141f" stroke-width="1.4"/>
+    <rect x="42" y="6" width="18" height="8" rx="2" fill="#a83249" stroke="#18141f" stroke-width="1.8"/>
+    <rect x="74" y="-6" width="18" height="20" rx="3" fill="#3c828c" stroke="#18141f" stroke-width="2"/>
+    <rect x="79" y="-11" width="8" height="5" rx="1" fill="#e5ae52" stroke="#18141f" stroke-width="1.5"/>
+  </g>
+
+  <!-- ==================== RIGHT-CENTER RETRO GLOWING SNACK & SODA VENDING MACHINE + STACKED LAUNDRY BASKETS (AT 705, 238) ==================== -->
+  <!-- Warm Vending Halo -->
+  <circle cx="705" cy="146" r="96" fill="url(#vendingGlow)"/>
+
+  <!-- Retro Glowing Snack & Soda Vending Machine (Centered at x=705) -->
+  <g transform="translate(642, 62)">
+    <rect x="-4" y="182" width="134" height="12" rx="5" fill="#161829" opacity="0.52"/>
+    <!-- Main Crimson & Plum Cabinet -->
+    <rect x="0" y="0" width="126" height="186" rx="6" fill="#a83249" stroke="#18141f" stroke-width="3.2"/>
+    <rect x="6" y="6" width="114" height="174" rx="4" fill="#2b2436" stroke="#18141f" stroke-width="2"/>
+    <!-- Top Marquee Header Bar (Abstract Retro Stripes, No Text) -->
+    <rect x="12" y="12" width="102" height="18" rx="2" fill="#e5ae52" stroke="#18141f" stroke-width="2"/>
+    <line x1="22" y1="21" x2="72" y2="21" stroke="#a83249" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="96" cy="21" r="4.5" fill="#3c828c" stroke="#18141f" stroke-width="1.5"/>
+    <!-- Glowing Glass Snack & Soda Window -->
+    <rect x="12" y="36" width="76" height="96" rx="3" fill="#f6d78b" stroke="#18141f" stroke-width="2.4"/>
+    <!-- Shelf 1: Soda Cans -->
+    <line x1="14" y1="62" x2="86" y2="62" stroke="#18141f" stroke-width="2"/>
+    <rect x="18" y="44" width="10" height="17" rx="2" fill="#a83249" stroke="#18141f" stroke-width="1.6"/>
+    <rect x="33" y="44" width="10" height="17" rx="2" fill="#3c828c" stroke="#18141f" stroke-width="1.6"/>
+    <rect x="48" y="44" width="10" height="17" rx="2" fill="#e5ae52" stroke="#18141f" stroke-width="1.6"/>
+    <rect x="63" y="44" width="10" height="17" rx="2" fill="#22253a" stroke="#18141f" stroke-width="1.6"/>
+    <!-- Shelf 2: Chip Bags -->
+    <line x1="14" y1="94" x2="86" y2="94" stroke="#18141f" stroke-width="2"/>
+    <rect x="18" y="72" width="14" height="20" rx="2" fill="#e5ae52" stroke="#18141f" stroke-width="1.6"/>
+    <rect x="38" y="72" width="14" height="20" rx="2" fill="#a83249" stroke="#18141f" stroke-width="1.6"/>
+    <rect x="58" y="72" width="14" height="20" rx="2" fill="#3c828c" stroke="#18141f" stroke-width="1.6"/>
+    <!-- Shelf 3: Candy & Soda Bottles -->
+    <line x1="14" y1="124" x2="86" y2="124" stroke="#18141f" stroke-width="2"/>
+    <rect x="20" y="103" width="12" height="19" rx="3" fill="#3c828c" stroke="#18141f" stroke-width="1.6"/>
+    <rect x="39" y="103" width="12" height="19" rx="3" fill="#efe6d5" stroke="#18141f" stroke-width="1.6"/>
+    <rect x="58" y="103" width="12" height="19" rx="3" fill="#a83249" stroke="#18141f" stroke-width="1.6"/>
+    <!-- Glass Diagonal Highlight -->
+    <polygon points="18,38 36,38 18,74" fill="#efe6d5" opacity="0.35"/>
+
+    <!-- Right Keypad & Coin Return Column -->
+    <rect x="94" y="38" width="20" height="90" rx="2" fill="#161829" stroke="#18141f" stroke-width="2"/>
+    <g fill="#efe6d5">
+      <rect x="98" y="44" width="5" height="5" rx="1"/>
+      <rect x="105" y="44" width="5" height="5" rx="1"/>
+      <rect x="98" y="53" width="5" height="5" rx="1"/>
+      <rect x="105" y="53" width="5" height="5" rx="1"/>
+      <rect x="98" y="62" width="5" height="5" rx="1"/>
+      <rect x="105" y="62" width="5" height="5" rx="1"/>
+    </g>
+    <rect x="99" y="80" width="10" height="14" rx="1" fill="#e5ae52" stroke="#18141f" stroke-width="1.3"/>
+    <rect x="99" y="104" width="10" height="12" rx="1" fill="#3c828c" stroke="#18141f" stroke-width="1.3"/>
+
+    <!-- Bottom Push-Flap Dispense Bin -->
+    <rect x="14" y="142" width="98" height="28" rx="3" fill="#161829" stroke="#18141f" stroke-width="2.4"/>
+    <rect x="20" y="148" width="86" height="14" rx="2" fill="#4e5970" stroke="#18141f" stroke-width="1.8"/>
+  </g>
+
+  <!-- Stacked Laundry Baskets Beside Vending Machine -->
+  <g transform="translate(778, 174)">
+    <ellipse cx="26" cy="76" rx="28" ry="6" fill="#161829" opacity="0.48"/>
+    <!-- Bottom Teal Basket with Folded Clothes -->
+    <polygon points="4,44 48,44 42,74 10,74" fill="#3c828c" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+    <line x1="12" y1="54" x2="40" y2="54" stroke="#18141f" stroke-width="1.8"/>
+    <line x1="14" y1="64" x2="38" y2="64" stroke="#18141f" stroke-width="1.8"/>
+    <!-- Top Cream Basket Stacked Slightly Askew with Clothes -->
+    <g transform="translate(2, 10) rotate(-5 26 24)">
+      <path d="M 8 10 Q 18 2 28 8 Q 38 0 44 10 Z" fill="#a83249" stroke="#18141f" stroke-width="2.2"/>
+      <path d="M 14 10 Q 24 3 34 10 Z" fill="#f6d78b" stroke="#18141f" stroke-width="2"/>
+      <polygon points="4,10 48,10 42,38 10,38" fill="#efe6d5" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+      <line x1="12" y1="19" x2="40" y2="19" stroke="#18141f" stroke-width="1.8"/>
+      <line x1="14" y1="28" x2="38" y2="28" stroke="#18141f" stroke-width="1.8"/>
+    </g>
+  </g>
+
+  <!-- ==================== RIGHT WALL PEELED POSTER & UTILITY DETAIL ==================== -->
+  <g transform="translate(866, 134)">
+    <polygon points="0,10 64,26 64,98 0,78" fill="#2b2436" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="6,18 56,31 56,88 6,72" fill="#efe6d5" stroke="#18141f" stroke-width="2"/>
+    <circle cx="31" cy="48" r="10" fill="#a83249"/>
+    <line x1="14" y1="66" x2="48" y2="76" stroke="#18141f" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- ==================== BOTTOM-LEFT RAINY STREET GLASS EXIT DOOR WITH NEON ICON (AT 74, 395) ==================== -->
+  <circle cx="66" cy="316" r="68" fill="url(#neonDoorGlow)"/>
+  <g>
+    <!-- Door Timber/Teal Outer Frame Along Left Angled Wall -->
+    <polygon points="14,242 108,220 108,438 14,492" fill="#3c828c" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <polygon points="20,248 102,228 102,432 20,482" fill="#2b2436" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+
+    <!-- Upper Rainy Street Glass Pane -->
+    <polygon points="24,254 98,236 98,342 24,378" fill="url(#rainNightGlass)" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+    <g clip-path="url(#exitDoorGlassClip)">
+      <!-- Wet Cobblestone Glints & Rainy Street Outside -->
+      <polygon points="24,332 98,312 98,348 24,378" fill="#161829"/>
+      <ellipse cx="52" cy="348" rx="14" ry="4" fill="#e5ae52" opacity="0.34"/>
+      <ellipse cx="78" cy="336" rx="10" ry="3" fill="#3c828c" opacity="0.34"/>
+      <circle cx="44" cy="268" r="14" fill="#e5ae52" opacity="0.24"/>
+      <circle cx="44" cy="268" r="3" fill="#f6d78b" opacity="0.88"/>
+      <!-- Diagonal Rain Streaks -->
+      <g stroke="#efe6d5" stroke-width="1.5" opacity="0.32" stroke-linecap="round">
+        <line x1="36" y1="256" x2="28" y2="284"/>
+        <line x1="58" y1="248" x2="48" y2="282"/>
+        <line x1="82" y1="244" x2="72" y2="278"/>
+        <line x1="46" y1="292" x2="36" y2="322"/>
+        <line x1="76" y1="286" x2="66" y2="318"/>
+      </g>
+      <!-- Glowing Neon Open Icon (Crescent Moon + Star Loop, NO Text!) -->
+      <rect x="34" y="274" width="54" height="40" rx="5" fill="#161829" fill-opacity="0.72" stroke="#3c828c" stroke-width="2.6"/>
+      <path d="M 58 283 A 10 10 0 1 0 58 304 A 7.5 7.5 0 1 1 58 283 Z" fill="none" stroke="#a83249" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="72" cy="292" r="4.5" fill="none" stroke="#f6d78b" stroke-width="2.4"/>
+    </g>
+
+    <!-- Brass Push Bar & Lower Door Kickplate -->
+    <polygon points="24,394 98,358 98,426 24,472" fill="#6e4332" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+    <line x1="26" y1="386" x2="96" y2="352" stroke="#18141f" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="26" y1="386" x2="96" y2="352" stroke="#e5ae52" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- ==================== CEILING FLUORESCENT TUBES & HANGING FAIRY LIGHTS ==================== -->
+  <!-- Two Vintage Fluorescent Ceiling Fixtures -->
+  <g>
+    <polygon points="196,26 420,26 460,126 156,126" fill="url(#tubeGlow)"/>
+    <line x1="226" y1="16" x2="226" y2="28" stroke="#18141f" stroke-width="2.6"/>
+    <line x1="390" y1="16" x2="390" y2="28" stroke="#18141f" stroke-width="2.6"/>
+    <rect x="202" y="24" width="212" height="10" rx="3" fill="#2b2436" stroke="#18141f" stroke-width="2.5"/>
+    <rect x="208" y="29" width="200" height="6" rx="2" fill="#efe6d5" stroke="#18141f" stroke-width="1.6"/>
+
+    <polygon points="566,26 790,26 830,126 526,126" fill="url(#tubeGlow)"/>
+    <line x1="596" y1="16" x2="596" y2="28" stroke="#18141f" stroke-width="2.6"/>
+    <line x1="760" y1="16" x2="760" y2="28" stroke="#18141f" stroke-width="2.6"/>
+    <rect x="572" y="24" width="212" height="10" rx="3" fill="#2b2436" stroke="#18141f" stroke-width="2.5"/>
+    <rect x="578" y="29" width="200" height="6" rx="2" fill="#f6d78b" stroke="#18141f" stroke-width="1.6"/>
+  </g>
+
+  <!-- Hanging Fairy String Lights Along Back Beam -->
+  <path d="M 118 22 Q 240 52 362 24 Q 486 52 610 24 Q 726 52 842 22" fill="none" stroke="#18141f" stroke-width="2.2" stroke-linecap="round"/>
+  <g>
+    <circle cx="158" cy="33" r="3" fill="#f6d78b" stroke="#18141f" stroke-width="1.2"/>
+    <circle cx="218" cy="39" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="1.2"/>
+    <circle cx="282" cy="38" r="3" fill="#f6d78b" stroke="#18141f" stroke-width="1.2"/>
+    <circle cx="424" cy="37" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="1.2"/>
+    <circle cx="486" cy="40" r="3" fill="#f6d78b" stroke="#18141f" stroke-width="1.2"/>
+    <circle cx="548" cy="37" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="1.2"/>
+    <circle cx="672" cy="36" r="3" fill="#f6d78b" stroke="#18141f" stroke-width="1.2"/>
+    <circle cx="730" cy="39" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="1.2"/>
+    <circle cx="788" cy="34" r="3" fill="#f6d78b" stroke="#18141f" stroke-width="1.2"/>
+  </g>
+
+  <!-- ==================== ATMOSPHERIC VIGNETTE ==================== -->
+  <rect x="0" y="0" width="960" height="520" fill="url(#vignetteLaundro)" pointer-events="none"/>
+</svg>

@@ -41,6 +41,14 @@ const WISH_FORTUNES: string[] = [
   "Not everyone leaves. Some people just sit quietly on the pier.",
 ];
 
+const DRIVEIN_REELS: string[] = [
+  "Reel #1: 'Rainchecks on 4th Street' — two insomniacs share headphones in an all-night diner.",
+  "Reel #2: 'Static Over Cedar Point' — an indie band loses their tour van and records in a laundromat.",
+  "Reel #3: 'October Polaroids' — grainy Super-8 footage of boardwalk arcades after closing time.",
+  "Reel #4: 'Side B Forever' — a projectionist leaves love notes spliced between midnight trailers.",
+  "Reel #5: 'The Last Payphone on Harbor Ave' — three friends wait out a storm with burnt coffee.",
+];
+
 type StateListener = (state: GameState) => void;
 type ToastListener = (toast: ToastMessage) => void;
 type WearableSlot = "hat" | "eyewear" | "neck";
@@ -60,6 +68,9 @@ export class GameStore {
   private lastPetAt = 0;
   private lastDigAt = 0;
   private lastWishAt = 0;
+  private lastTeaAt = 0;
+  private lastMovieAt = 0;
+  private movieReelIndex = 0;
 
   constructor() {
     this.state = loadPersistedState();
@@ -473,7 +484,7 @@ export class GameStore {
     const placed: PlacedFurniture = {
       uid: makeId("furn"),
       itemId,
-      x: clamp(Math.round(x), 48, 752),
+      x: clamp(Math.round(x), 48, 992),
       y: clamp(Math.round(y), 140, 480),
     };
 
@@ -486,7 +497,7 @@ export class GameStore {
   moveFurniture(uid: string, x: number, y: number): boolean {
     const target = this.state.denFurniture.find((f) => f.uid === uid);
     if (!target) return false;
-    target.x = clamp(Math.round(x), 48, 752);
+    target.x = clamp(Math.round(x), 48, 992);
     target.y = clamp(Math.round(y), 140, 480);
     this.emit();
     return true;
@@ -707,6 +718,89 @@ export class GameStore {
     });
 
     return { gp, message };
+  }
+
+  brewConservatoryTea(): { ok: boolean; gp: number; message: string } {
+    const now = Date.now();
+    const cooldownMs = 12_000;
+    if (now - this.lastTeaAt < cooldownMs) {
+      const waitSec = Math.ceil((cooldownMs - (now - this.lastTeaAt)) / 1000);
+      const message = `Let the cedar & chamomile steep for ${waitSec}s more.`;
+      this.pushToast({
+        title: "Moonlight Tea Fountain",
+        body: message,
+        icon: "🍵",
+        kind: "info",
+      });
+      return { ok: false, gp: 0, message };
+    }
+    this.lastTeaAt = now;
+
+    const gp = 8 + Math.floor(Math.random() * 7); // 8..14 GP
+    this.state.gp += gp;
+
+    const critter = this.getActiveCritter();
+    if (critter) {
+      critter.happiness = clamp(critter.happiness + 20, 0, 100);
+      critter.energy = clamp(critter.energy + 20, 0, 100);
+      this.grantXp(critter, 14);
+    }
+
+    this.checkStamps();
+    this.emit();
+
+    const message = `Poured a warm mug from the porcelain fountain. (+${gp} GP)`;
+    this.pushToast({
+      title: "Moonlight Tea Fountain",
+      body: message,
+      icon: "🍵",
+      kind: "reward",
+    });
+
+    return { ok: true, gp, message };
+  }
+
+  watchDriveInMovie(): { ok: boolean; gp: number; message: string } {
+    const now = Date.now();
+    const cooldownMs = 15_000;
+    if (now - this.lastMovieAt < cooldownMs) {
+      const waitSec = Math.ceil((cooldownMs - (now - this.lastMovieAt)) / 1000);
+      const message = `Mina's threading the next 16mm reel—check back in ${waitSec}s.`;
+      this.pushToast({
+        title: "Starlight Drive-In",
+        body: message,
+        icon: "🎞️",
+        kind: "info",
+      });
+      return { ok: false, gp: 0, message };
+    }
+    this.lastMovieAt = now;
+
+    const reelLine = DRIVEIN_REELS[this.movieReelIndex % DRIVEIN_REELS.length];
+    this.movieReelIndex = (this.movieReelIndex + 1) % DRIVEIN_REELS.length;
+
+    const gp = 10 + Math.floor(Math.random() * 7); // 10..16 GP
+    this.state.gp += gp;
+
+    const critter = this.getActiveCritter();
+    if (critter) {
+      critter.happiness = clamp(critter.happiness + 24, 0, 100);
+      critter.energy = clamp(critter.energy + 15, 0, 100);
+      this.grantXp(critter, 16);
+    }
+
+    this.checkStamps();
+    this.emit();
+
+    const message = `${reelLine} (+${gp} GP)`;
+    this.pushToast({
+      title: "Midnight Reel",
+      body: message,
+      icon: "🎞️",
+      kind: "reward",
+    });
+
+    return { ok: true, gp, message };
   }
 
   recordStep(): void {

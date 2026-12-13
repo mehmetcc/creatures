@@ -648,7 +648,11 @@ export class CritterCoveUI {
     backdrop?.classList.remove("is-hidden");
     box?.classList.toggle(
       "is-wide",
-      kind === "adopt" || kind === "sketch" || kind === "shop" || kind === "bag"
+      kind === "adopt" ||
+        kind === "sketch" ||
+        kind === "shop" ||
+        kind === "bag" ||
+        kind === "map"
     );
 
     this.renderModalContent();

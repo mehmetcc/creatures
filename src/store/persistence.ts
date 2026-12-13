@@ -134,9 +134,9 @@ export function createDefaultState(): GameState {
     ownedWearables: ["striped-scarf", "indie-beanie"],
     ownedBrushes: ["classic", "sketch"],
     denFurniture: [
-      { uid: "starter_rug", itemId: "persian-rug", x: 400, y: 395 },
-      { uid: "starter_turntable", itemId: "turntable", x: 205, y: 295 },
-      { uid: "starter_bed", itemId: "canopy-bed", x: 615, y: 310 },
+      { uid: "starter_rug", itemId: "persian-rug", x: 520, y: 395 },
+      { uid: "starter_turntable", itemId: "turntable", x: 245, y: 300 },
+      { uid: "starter_bed", itemId: "canopy-bed", x: 785, y: 315 },
     ],
     sketches: [],
     activeSketchId: null,
@@ -218,8 +218,8 @@ export function hydrateFurniture(raw: unknown): PlacedFurniture | null {
     itemId: f.itemId,
     x:
       typeof f.x === "number" && Number.isFinite(f.x)
-        ? clamp(Math.round(f.x), 40, 760)
-        : 400,
+        ? clamp(Math.round(f.x), 40, 1000)
+        : 520,
     y:
       typeof f.y === "number" && Number.isFinite(f.y)
         ? clamp(Math.round(f.y), 140, 480)

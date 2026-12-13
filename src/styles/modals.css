@@ -653,9 +653,12 @@
   padding: 6px 9px;
 }
 
-/* --- 4. 7-LOCATION SKETCHBOOK MAP --- */
-.cc-map-frame {
+/* --- 4. 10-LOCATION SKETCHBOOK MAP --- */
+.cc-map-frame,
+.cc-map-stage {
   position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
   border: 2px solid var(--cream);
   background: var(--ink-deep);
   overflow: hidden;
@@ -663,7 +666,8 @@
 }
 .cc-map-img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   display: block;
   filter: contrast(1.04) saturate(0.84);
 }
@@ -678,10 +682,12 @@
   font-family: var(--font-zine);
   font-size: 11px;
   font-weight: 700;
+  line-height: 1.15;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   white-space: nowrap;
+  z-index: 2;
   transition: transform 0.1s ease, background 0.1s ease;
 }
 .cc-map-pin:hover {
@@ -694,6 +700,9 @@
   color: var(--cream-paper);
   border-color: var(--cream);
   z-index: 3;
+}
+.cc-map-pin.is-here:hover {
+  z-index: 4;
 }
 
 /* --- 5. STAMPS --- */

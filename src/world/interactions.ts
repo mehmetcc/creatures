@@ -242,5 +242,47 @@ export function executeHotspot(ctx: InteractionContext, hs: Hotspot): void {
       };
       break;
     }
+    case "tea": {
+      const res = store.brewConservatoryTea();
+      ctx.triggerCritterJump();
+      player.emote = { icon: "🍵", timer: EMOTE_DURATION, maxTimer: EMOTE_DURATION };
+      ctx.spawnBurst(hs.x, hs.y - 14, "#2dd4bf", "🌿");
+      ctx.spawnBurst(player.x, player.y - 48, "#86efac", "🍵");
+      sfx.pet();
+      const teaMessage =
+        typeof res === "string"
+          ? res
+          : res && typeof res === "object" && "message" in res && typeof res.message === "string"
+            ? res.message
+            : "steeped a warm pot of conservatory chamomile & mint~";
+      player.speech = {
+        text: teaMessage.slice(0, 110),
+        timer: SPEECH_DURATION + 1.2,
+        maxTimer: SPEECH_DURATION + 1.2,
+        isThought: false,
+      };
+      break;
+    }
+    case "movie": {
+      const res = store.watchDriveInMovie();
+      ctx.triggerCritterJump();
+      player.emote = { icon: "🎞️", timer: EMOTE_DURATION, maxTimer: EMOTE_DURATION };
+      ctx.spawnBurst(hs.x, hs.y - 14, "#fbbf24", "✦");
+      ctx.spawnBurst(player.x, player.y - 48, "#fde68a", "★");
+      sfx.emote();
+      const movieMessage =
+        typeof res === "string"
+          ? res
+          : res && typeof res === "object" && "message" in res && typeof res.message === "string"
+            ? res.message
+            : "catching a grainy 16mm midnight reel under the stars~";
+      player.speech = {
+        text: movieMessage.slice(0, 110),
+        timer: SPEECH_DURATION + 1.2,
+        maxTimer: SPEECH_DURATION + 1.2,
+        isThought: false,
+      };
+      break;
+    }
   }
 }

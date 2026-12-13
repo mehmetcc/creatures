@@ -1,0 +1,732 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <defs>
+    <!-- Deep Twilight Ocean & Atmosphere Gradients -->
+    <linearGradient id="oceanBg" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#121424"/>
+      <stop offset="38%" stop-color="#161829"/>
+      <stop offset="72%" stop-color="#1c243b"/>
+      <stop offset="100%" stop-color="#141828"/>
+    </linearGradient>
+
+    <radialGradient id="oceanMoonPool" cx="56%" cy="54%" r="54%">
+      <stop offset="0%" stop-color="#3c828c" stop-opacity="0.32"/>
+      <stop offset="48%" stop-color="#22253a" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#161829" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="coveShallows" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#3c828c" stop-opacity="0.58"/>
+      <stop offset="60%" stop-color="#29525e" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#161829" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Peninsula Land & Terrain Gradients -->
+    <linearGradient id="cliffBase" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b2436"/>
+      <stop offset="55%" stop-color="#221c2d"/>
+      <stop offset="100%" stop-color="#18141f"/>
+    </linearGradient>
+
+    <linearGradient id="landGrad" x1="0.1" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#293944"/>
+      <stop offset="42%" stop-color="#23303b"/>
+      <stop offset="78%" stop-color="#2b2436"/>
+      <stop offset="100%" stop-color="#22253a"/>
+    </linearGradient>
+
+    <linearGradient id="northRidgeGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2b3d47"/>
+      <stop offset="65%" stop-color="#22313b"/>
+      <stop offset="100%" stop-color="#1c2633"/>
+    </linearGradient>
+
+    <radialGradient id="townCobbleGrad" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#3d354a"/>
+      <stop offset="65%" stop-color="#2e2738"/>
+      <stop offset="100%" stop-color="#242233" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="sandBeach" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c6c63"/>
+      <stop offset="55%" stop-color="#a8947d"/>
+      <stop offset="100%" stop-color="#695a55"/>
+    </linearGradient>
+
+    <!-- Warm & Cool Glows -->
+    <radialGradient id="amberGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6d78b" stop-opacity="0.82"/>
+      <stop offset="45%" stop-color="#e5ae52" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#e5ae52" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="tealGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7be0e8" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#3c828c" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#3c828c" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="crimsonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6b82" stop-opacity="0.78"/>
+      <stop offset="48%" stop-color="#a83249" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#a83249" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="mistRibbon" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#efe6d5" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#7ba3ad" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#3c828c" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="cinemaScreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#efe6d5"/>
+      <stop offset="55%" stop-color="#f6d78b"/>
+      <stop offset="100%" stop-color="#7ec4cc"/>
+    </linearGradient>
+
+    <linearGradient id="glassPane" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#72bfc7" stop-opacity="0.86"/>
+      <stop offset="52%" stop-color="#3c828c" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#224a54" stop-opacity="0.88"/>
+    </linearGradient>
+
+    <linearGradient id="tapeGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#efe6d5" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#dfd0b6" stop-opacity="0.86"/>
+      <stop offset="100%" stop-color="#c9b697" stop-opacity="0.88"/>
+    </linearGradient>
+
+    <radialGradient id="mapVignette" cx="50%" cy="50%" r="66%">
+      <stop offset="62%" stop-color="#161829" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0d0d17" stop-opacity="0.58"/>
+    </radialGradient>
+
+    <!-- Subtle Sketchbook Hatch Pattern -->
+    <pattern id="zineHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#18141f" stroke-width="0.9" opacity="0.14"/>
+      <line x1="6" y1="0" x2="6" y2="12" stroke="#efe6d5" stroke-width="0.6" opacity="0.06"/>
+    </pattern>
+
+    <!-- Reusable Pine Cluster Symbols (No text) -->
+    <g id="pineSingle">
+      <path d="M 0 -22 L -10 -5 L -5 -5 L -13 9 L -7 9 L -15 20 L 15 20 L 7 9 L 13 9 L 5 -5 L 10 -5 Z" fill="#1b2c36" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M 0 -20 L 7 -6 L 3 -6 L 10 8 L 4 8 L 11 18 L 0 18 Z" fill="#27404c" opacity="0.75"/>
+      <line x1="0" y1="20" x2="0" y2="26" stroke="#18141f" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+
+    <g id="pineSmall">
+      <path d="M 0 -15 L -7 -3 L -3 -3 L -9 7 L -4 7 L -10 15 L 10 15 L 4 7 L 9 7 L 3 -3 L 7 -3 Z" fill="#1e313b" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M 0 -13 L 5 -3 L 2 -3 L 7 6 L 3 6 L 7 13 L 0 13 Z" fill="#2d4957" opacity="0.7"/>
+    </g>
+  </defs>
+
+  <!-- ==================== 1. DEEP TWILIGHT OCEAN ==================== -->
+  <rect x="0" y="0" width="960" height="600" fill="url(#oceanBg)"/>
+  <rect x="0" y="0" width="960" height="600" fill="url(#oceanMoonPool)"/>
+  <rect x="0" y="0" width="960" height="600" fill="url(#zineHatch)"/>
+
+  <!-- Subtle Nautical Grid / Latitude Ink Lines -->
+  <g stroke="#3c828c" stroke-width="0.9" opacity="0.16" stroke-dasharray="4 10">
+    <line x1="24" y1="150" x2="936" y2="150"/>
+    <line x1="24" y1="300" x2="936" y2="300"/>
+    <line x1="24" y1="450" x2="936" y2="450"/>
+    <line x1="240" y1="24" x2="240" y2="576"/>
+    <line x1="480" y1="24" x2="480" y2="576"/>
+    <line x1="720" y1="24" x2="720" y2="576"/>
+  </g>
+
+  <!-- Twinkling Twilight Stars in Upper Corners -->
+  <g fill="#f6d78b" opacity="0.72">
+    <circle cx="64" cy="48" r="1.6"/>
+    <circle cx="118" cy="76" r="1.2"/>
+    <circle cx="186" cy="44" r="1.8"/>
+    <circle cx="242" cy="84" r="1.2"/>
+    <circle cx="312" cy="52" r="1.5"/>
+    <circle cx="888" cy="54" r="1.7"/>
+    <circle cx="916" cy="112" r="1.3"/>
+    <circle cx="48" cy="128" r="1.4"/>
+    <path d="M 186 36 L 187.6 42.4 L 194 44 L 187.6 45.6 L 186 52 L 184.4 45.6 L 178 44 L 184.4 42.4 Z"/>
+    <path d="M 888 46 L 889.4 52.6 L 896 54 L 889.4 55.4 L 888 62 L 886.6 55.4 L 880 54 L 886.6 52.6 Z"/>
+  </g>
+
+  <!-- Crescent Moon Reflection & Hand-Inked Ocean Wave Crests -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Far North-West & West Bay Waves -->
+    <path d="M 48 168 Q 74 160 98 168 Q 122 176 146 168" stroke="#3c828c" stroke-width="2" opacity="0.38"/>
+    <path d="M 182 118 Q 204 111 226 118 Q 248 125 270 118" stroke="#3c828c" stroke-width="2" opacity="0.32"/>
+    <path d="M 60 390 Q 86 382 112 390 Q 138 398 164 390" stroke="#3c828c" stroke-width="2.2" opacity="0.42"/>
+    <path d="M 218 444 Q 246 435 274 444 Q 302 453 330 444" stroke="#efe6d5" stroke-width="1.8" opacity="0.28"/>
+    <path d="M 294 526 Q 324 516 354 526 Q 384 536 414 526" stroke="#3c828c" stroke-width="2.2" opacity="0.42"/>
+    <path d="M 432 496 Q 458 487 484 496 Q 510 505 536 496" stroke="#efe6d5" stroke-width="1.8" opacity="0.34"/>
+    <path d="M 550 544 Q 582 534 614 544 Q 646 554 678 544" stroke="#3c828c" stroke-width="2.4" opacity="0.46"/>
+    <path d="M 718 538 Q 746 529 774 538 Q 802 547 830 538" stroke="#3c828c" stroke-width="2.1" opacity="0.38"/>
+    <path d="M 848 272 Q 874 264 900 272 Q 922 279 938 272" stroke="#3c828c" stroke-width="2" opacity="0.36"/>
+    <path d="M 862 338 Q 888 330 914 338" stroke="#efe6d5" stroke-width="1.6" opacity="0.25"/>
+    <!-- Dark Inked Wave Troughs -->
+    <path d="M 74 176 Q 98 183 122 176" stroke="#18141f" stroke-width="2.5" opacity="0.5"/>
+    <path d="M 232 452 Q 262 460 292 452" stroke="#18141f" stroke-width="2.5" opacity="0.5"/>
+    <path d="M 456 534 Q 486 542 516 534" stroke="#18141f" stroke-width="2.5" opacity="0.5"/>
+    <path d="M 656 516 Q 684 524 712 516" stroke="#18141f" stroke-width="2.5" opacity="0.5"/>
+  </g>
+
+  <!-- Tiny Distant Sailboats (Zero characters) -->
+  <g transform="translate(116, 422)">
+    <ellipse cx="0" cy="11" rx="22" ry="4" fill="#3c828c" opacity="0.24"/>
+    <path d="M -14 4 L 14 4 L 10 10 L -10 10 Z" fill="#6e4332" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="0" y1="4" x2="0" y2="-18" stroke="#18141f" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 1 -16 L 12 2 L 1 2 Z" fill="#efe6d5" stroke="#18141f" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M -1 -13 L -9 2 L -1 2 Z" fill="#d9cbb4" stroke="#18141f" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="0" cy="-19" r="2.2" fill="#f6d78b"/>
+  </g>
+
+  <g transform="translate(278, 492) scale(0.84)">
+    <ellipse cx="0" cy="11" rx="22" ry="4" fill="#3c828c" opacity="0.22"/>
+    <path d="M -14 4 L 14 4 L 10 10 L -10 10 Z" fill="#8c473b" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+    <line x1="0" y1="4" x2="0" y2="-18" stroke="#18141f" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 1 -16 L 12 2 L 1 2 Z" fill="#efe6d5" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="0" cy="-19" r="2.2" fill="#f6d78b"/>
+  </g>
+
+  <g transform="translate(894, 238) scale(0.88)">
+    <ellipse cx="0" cy="11" rx="22" ry="4" fill="#3c828c" opacity="0.22"/>
+    <path d="M -14 4 L 14 4 L 10 10 L -10 10 Z" fill="#2b2436" stroke="#18141f" stroke-width="2.4" stroke-linejoin="round"/>
+    <line x1="0" y1="4" x2="0" y2="-18" stroke="#18141f" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 1 -16 L -11 2 L 1 2 Z" fill="#efe6d5" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="0" cy="-19" r="2.2" fill="#f6d78b"/>
+  </g>
+
+  <!-- Coastal Sea Foam Halo & Cove Shallows -->
+  <ellipse cx="586" cy="466" rx="145" ry="68" fill="url(#coveShallows)"/>
+
+  <!-- ==================== 2. COASTAL PENINSULA LANDMASS ==================== -->
+  <!-- Seafoam Outer Ripple Ring -->
+  <path d="M 64 268 Q 76 196 164 190 Q 282 184 374 158 Q 422 86 508 62 Q 598 64 684 88 Q 782 62 854 106 Q 886 154 834 226 Q 788 264 762 308 Q 814 352 874 402 Q 900 462 832 508 Q 758 514 706 462 Q 642 424 584 432 Q 510 448 424 424 Q 332 426 254 388 Q 186 352 104 336 Q 58 314 64 268 Z"
+        fill="none" stroke="#3c828c" stroke-width="6" opacity="0.34" stroke-linejoin="round"/>
+  <path d="M 56 266 Q 70 188 164 182 Q 282 176 368 150 Q 418 76 508 54 Q 600 56 686 80 Q 786 54 862 100 Q 896 152 842 230 Q 796 268 772 308 Q 824 352 882 402 Q 910 468 836 516 Q 758 522 702 468 Q 640 432 584 440 Q 508 456 420 432 Q 328 434 248 394 Q 180 358 98 342 Q 48 318 56 266 Z"
+        fill="none" stroke="#efe6d5" stroke-width="1.8" opacity="0.22" stroke-dasharray="12 10" stroke-linecap="round"/>
+
+  <!-- Extruded Coastal Cliff Skirt (Depth Shadow) -->
+  <path d="M 70 278 Q 78 326 112 342 Q 190 358 258 394 Q 334 434 422 430 Q 508 456 584 444 Q 642 434 704 470 Q 758 522 832 512 Q 894 470 874 416 L 866 398 Q 810 352 754 304 Q 782 260 828 220 Q 876 156 846 112 Q 778 72 684 96 Q 598 72 508 68 Q 426 94 378 166 Q 286 192 168 198 Q 84 204 70 278 Z"
+        fill="url(#cliffBase)" stroke="#18141f" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Cliff Striations & Ink Cracks -->
+  <g stroke="#18141f" stroke-width="2" stroke-linecap="round" opacity="0.65">
+    <line x1="112" y1="318" x2="114" y2="338"/>
+    <line x1="158" y1="328" x2="160" y2="348"/>
+    <line x1="226" y1="358" x2="228" y2="380"/>
+    <line x1="292" y1="392" x2="294" y2="414"/>
+    <line x1="364" y1="408" x2="366" y2="426"/>
+    <line x1="448" y1="412" x2="450" y2="430"/>
+    <line x1="744" y1="478" x2="746" y2="498"/>
+    <line x1="802" y1="490" x2="804" y2="510"/>
+    <line x1="854" y1="470" x2="858" y2="492"/>
+  </g>
+
+  <!-- Main Peninsula Plateau -->
+  <path d="M 74 264 Q 84 196 168 192 Q 286 186 380 158 Q 428 88 508 66 Q 598 68 684 92 Q 778 68 844 108 Q 872 152 824 218 Q 778 256 750 302 Q 804 346 864 396 Q 888 452 826 494 Q 758 500 708 452 Q 644 416 584 424 Q 510 438 424 414 Q 334 416 258 380 Q 190 344 110 328 Q 70 308 74 264 Z"
+        fill="url(#landGrad)" stroke="#18141f" stroke-width="3.6" stroke-linejoin="round"/>
+
+  <!-- Subtle Zine Hatching on Land -->
+  <path d="M 74 264 Q 84 196 168 192 Q 286 186 380 158 Q 428 88 508 66 Q 598 68 684 92 Q 778 68 844 108 Q 872 152 824 218 Q 778 256 750 302 Q 804 346 864 396 Q 888 452 826 494 Q 758 500 708 452 Q 644 416 584 424 Q 510 438 424 414 Q 334 416 258 380 Q 190 344 110 328 Q 70 308 74 264 Z"
+        fill="url(#zineHatch)" opacity="0.6"/>
+
+  <!-- North Pine Ridge Elevation Terrace -->
+  <path d="M 388 164 Q 428 96 508 72 Q 596 74 684 98 Q 774 74 838 112 Q 856 146 822 186 Q 748 188 672 178 Q 586 172 496 184 Q 428 190 388 164 Z"
+        fill="url(#northRidgeGrad)" stroke="#18141f" stroke-width="2.4" opacity="0.85"/>
+
+  <!-- South-East Rocky Headland Shelf -->
+  <path d="M 728 432 Q 768 382 842 396 Q 878 440 824 486 Q 764 490 728 432 Z"
+        fill="#2b2436" stroke="#18141f" stroke-width="2.2" opacity="0.72"/>
+
+  <!-- Town District Cobblestone Apron -->
+  <ellipse cx="468" cy="296" rx="224" ry="104" fill="url(#townCobbleGrad)"/>
+
+  <!-- Moonlit Sandy Beach Crescent at Cove -->
+  <path d="M 488 418 Q 542 404 592 406 Q 646 408 692 436 Q 658 446 616 440 Q 574 434 532 440 Q 502 442 488 418 Z"
+        fill="url(#sandBeach)" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Wet Shoreline Foam -->
+  <path d="M 498 436 Q 550 426 604 432 Q 648 438 684 442" fill="none" stroke="#efe6d5" stroke-width="2" opacity="0.48" stroke-linecap="round"/>
+
+  <!-- ==================== 3. HAND-INKED DOTTED FOOTPATHS ==================== -->
+  <!-- Soft Path Dirt/Cobble Beds Underlay -->
+  <g fill="none" stroke="#18141f" stroke-width="11" stroke-linecap="round" opacity="0.28">
+    <path d="M 134 276 Q 230 304 316 298 Q 372 294 422 294"/>
+    <path d="M 422 294 Q 362 260 298 246"/>
+    <path d="M 422 294 Q 392 334 346 354"/>
+    <path d="M 422 294 Q 478 260 538 240"/>
+    <path d="M 422 294 Q 540 310 653 282"/>
+    <path d="M 422 294 Q 446 196 509 114"/>
+    <path d="M 422 294 Q 505 376 586 456"/>
+    <path d="M 509 114 Q 638 148 768 126"/>
+    <path d="M 586 456 Q 696 420 806 444"/>
+  </g>
+
+  <g fill="none" stroke="#8c473b" stroke-width="6.5" stroke-linecap="round" opacity="0.26">
+    <path d="M 134 276 Q 230 304 316 298 Q 372 294 422 294"/>
+    <path d="M 422 294 Q 362 260 298 246"/>
+    <path d="M 422 294 Q 392 334 346 354"/>
+    <path d="M 422 294 Q 478 260 538 240"/>
+    <path d="M 422 294 Q 540 310 653 282"/>
+    <path d="M 422 294 Q 446 196 509 114"/>
+    <path d="M 422 294 Q 505 376 586 456"/>
+    <path d="M 509 114 Q 638 148 768 126"/>
+    <path d="M 586 456 Q 696 420 806 444"/>
+  </g>
+
+  <!-- Thick Hand-Inked Dotted Footpaths (Outer Ink + Aged Cream Dots) -->
+  <g fill="none" stroke="#18141f" stroke-width="4.4" stroke-dasharray="1 10" stroke-linecap="round">
+    <!-- den <-> plaza -->
+    <path d="M 134 276 Q 230 304 316 298 Q 372 294 422 294"/>
+    <!-- plaza <-> shop -->
+    <path d="M 422 294 Q 362 260 298 246"/>
+    <!-- plaza <-> thrift -->
+    <path d="M 422 294 Q 392 334 346 354"/>
+    <!-- plaza <-> laundromat -->
+    <path d="M 422 294 Q 478 260 538 240"/>
+    <!-- plaza <-> arcade -->
+    <path d="M 422 294 Q 540 310 653 282"/>
+    <!-- plaza <-> overlook -->
+    <path d="M 422 294 Q 446 196 509 114"/>
+    <!-- plaza <-> cove -->
+    <path d="M 422 294 Q 505 376 586 456"/>
+    <!-- overlook <-> drivein -->
+    <path d="M 509 114 Q 638 148 768 126"/>
+    <!-- cove <-> greenhouse -->
+    <path d="M 586 456 Q 696 420 806 444"/>
+  </g>
+
+  <g fill="none" stroke="#efe6d5" stroke-width="2.1" stroke-dasharray="1 10" stroke-linecap="round" opacity="0.88">
+    <path d="M 134 276 Q 230 304 316 298 Q 372 294 422 294"/>
+    <path d="M 422 294 Q 362 260 298 246"/>
+    <path d="M 422 294 Q 392 334 346 354"/>
+    <path d="M 422 294 Q 478 260 538 240"/>
+    <path d="M 422 294 Q 540 310 653 282"/>
+    <path d="M 422 294 Q 446 196 509 114"/>
+    <path d="M 422 294 Q 505 376 586 456"/>
+    <path d="M 509 114 Q 638 148 768 126"/>
+    <path d="M 586 456 Q 696 420 806 444"/>
+  </g>
+
+  <!-- ==================== 4. BACKGROUND PINE CLUSTERS & MIST ==================== -->
+  <!-- West Hillside Pines behind Attic Studio -->
+  <use href="#pineSingle" transform="translate(106, 224) scale(0.92)"/>
+  <use href="#pineSmall" transform="translate(174, 214) scale(1.05)"/>
+  <use href="#pineSmall" transform="translate(202, 232) scale(0.88)"/>
+  <use href="#pineSmall" transform="translate(94, 302) scale(0.85)"/>
+
+  <!-- North Ridge Pines framing Water Tower & Drive-In -->
+  <use href="#pineSingle" transform="translate(432, 134) scale(0.9)"/>
+  <use href="#pineSmall" transform="translate(460, 114) scale(0.95)"/>
+  <use href="#pineSingle" transform="translate(568, 108) scale(0.96)"/>
+  <use href="#pineSmall" transform="translate(604, 124) scale(0.9)"/>
+  <use href="#pineSingle" transform="translate(656, 112) scale(0.88)"/>
+  <use href="#pineSmall" transform="translate(698, 128) scale(0.92)"/>
+  <use href="#pineSingle" transform="translate(822, 136) scale(0.98)"/>
+  <use href="#pineSmall" transform="translate(838, 174) scale(0.9)"/>
+
+  <!-- Mid-East & Cove Bluff Pines -->
+  <use href="#pineSmall" transform="translate(744, 238) scale(0.95)"/>
+  <use href="#pineSingle" transform="translate(772, 210) scale(0.86)"/>
+  <use href="#pineSmall" transform="translate(254, 344) scale(0.9)"/>
+  <use href="#pineSmall" transform="translate(446, 386) scale(0.84)"/>
+  <use href="#pineSingle" transform="translate(742, 376) scale(0.86)"/>
+
+  <!-- Moonlit Mist Ribbons -->
+  <ellipse cx="320" cy="176" rx="115" ry="26" fill="url(#mistRibbon)"/>
+  <ellipse cx="645" cy="178" rx="135" ry="28" fill="url(#mistRibbon)"/>
+  <ellipse cx="585" cy="492" rx="145" ry="30" fill="url(#mistRibbon)"/>
+  <ellipse cx="145" cy="364" rx="90" ry="22" fill="url(#mistRibbon)"/>
+
+  <!-- ==================== 5. THE 10 EXACT LANDMARKS ==================== -->
+
+  <!-- 1. DEN (Attic Studio) centered at (134, 276) -->
+  <g id="landmark-den" transform="translate(134, 276)">
+    <!-- Ground Shadow & Warm Glow -->
+    <ellipse cx="0" cy="24" rx="38" ry="12" fill="#18141f" opacity="0.58"/>
+    <circle cx="0" cy="-10" r="34" fill="url(#amberGlow)" opacity="0.45"/>
+    <!-- Chimney & Smoke -->
+    <rect x="14" y="-36" width="10" height="22" rx="1.5" fill="#8c473b" stroke="#18141f" stroke-width="2.6"/>
+    <path d="M 19 -40 Q 25 -47 20 -53 Q 16 -58 23 -63" fill="none" stroke="#efe6d5" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+    <!-- Cottage Base Walls -->
+    <rect x="-26" y="-4" width="52" height="28" rx="2" fill="#6e4332" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Cel-shaded Right Wall -->
+    <rect x="6" y="-4" width="20" height="28" fill="#4f2e24" stroke="#18141f" stroke-width="2.5"/>
+    <!-- Timber Framing Beams -->
+    <line x1="-26" y1="8" x2="26" y2="8" stroke="#18141f" stroke-width="2.2"/>
+    <line x1="-14" y1="-4" x2="-14" y2="24" stroke="#2b2436" stroke-width="2.2"/>
+    <!-- Steep Gables & Roof -->
+    <polygon points="-33,-2 0,-34 33,-2" fill="#2b2436" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <polygon points="0,-34 33,-2 16,-2" fill="#1e1928" opacity="0.55"/>
+    <polygon points="-24,-2 0,-26 24,-2" fill="#8c473b" stroke="#18141f" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Glowing Round Attic Window -->
+    <circle cx="0" cy="-13" r="9.5" fill="#f6d78b" stroke="#18141f" stroke-width="2.6"/>
+    <line x1="-9" y1="-13" x2="9" y2="-13" stroke="#18141f" stroke-width="2"/>
+    <line x1="0" y1="-22" x2="0" y2="-4" stroke="#18141f" stroke-width="2"/>
+    <!-- Cozy Wooden Door & Side Window -->
+    <rect x="-7" y="7" width="13" height="17" rx="6" fill="#2b2436" stroke="#18141f" stroke-width="2.4"/>
+    <circle cx="3" cy="16" r="1.4" fill="#e5ae52"/>
+    <rect x="-21" y="9" width="9" height="8" rx="1" fill="#e5ae52" stroke="#18141f" stroke-width="2"/>
+    <rect x="12" y="9" width="9" height="8" rx="1" fill="#f6d78b" stroke="#18141f" stroke-width="2"/>
+    <!-- Tiny Stone Porch Steps -->
+    <rect x="-11" y="23" width="22" height="5" rx="1.5" fill="#efe6d5" stroke="#18141f" stroke-width="2.2" opacity="0.85"/>
+  </g>
+
+  <!-- 2. SHOP (Barnaby's Vinyl) centered at (298, 246) -->
+  <g id="landmark-shop" transform="translate(298, 246)">
+    <ellipse cx="0" cy="25" rx="38" ry="11" fill="#18141f" opacity="0.6"/>
+    <circle cx="0" cy="4" r="32" fill="url(#amberGlow)" opacity="0.42"/>
+    <!-- Main Brick Storefront -->
+    <rect x="-28" y="-22" width="56" height="46" rx="2" fill="#8c473b" stroke="#18141f" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Stepped Roof Cornice -->
+    <rect x="-31" y="-27" width="62" height="7" rx="1.5" fill="#2b2436" stroke="#18141f" stroke-width="2.8"/>
+    <!-- Subtle Brick Courses -->
+    <g stroke="#18141f" stroke-width="1.3" opacity="0.42">
+      <line x1="-24" y1="-12" x2="-12" y2="-12"/>
+      <line x1="10" y1="-15" x2="22" y2="-15"/>
+      <line x1="-22" y1="-6" x2="-14" y2="-6"/>
+    </g>
+    <!-- Upper Story Windows -->
+    <rect x="-20" y="-16" width="11" height="10" rx="1" fill="#e5ae52" stroke="#18141f" stroke-width="2.2"/>
+    <rect x="9" y="-16" width="11" height="10" rx="1" fill="#22253a" stroke="#18141f" stroke-width="2.2"/>
+    <!-- Hanging Vinyl Disc Sign Bracket -->
+    <line x1="28" y1="-14" x2="36" y2="-14" stroke="#18141f" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="36" cy="-7" r="6.5" fill="#18141f" stroke="#efe6d5" stroke-width="1.4"/>
+    <circle cx="36" cy="-7" r="2.2" fill="#a83249"/>
+    <!-- Striped Crimson & Cream Awning -->
+    <path d="M -31 -2 L 31 -2 L 34 8 L -34 8 Z" fill="#efe6d5" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M -31 -2 L -20 -2 L -22 8 L -34 8 Z" fill="#a83249" stroke="#18141f" stroke-width="1.8"/>
+    <path d="M -10 -2 L 2 -2 L 1 8 L -11 8 Z" fill="#a83249" stroke="#18141f" stroke-width="1.8"/>
+    <path d="M 12 -2 L 24 -2 L 25 8 L 13 8 Z" fill="#a83249" stroke="#18141f" stroke-width="1.8"/>
+    <!-- Warm Glowing Vinyl Display Window + Door -->
+    <rect x="-22" y="9" width="25" height="14" rx="1" fill="#f6d78b" stroke="#18141f" stroke-width="2.4"/>
+    <circle cx="-10" cy="16" r="5" fill="#18141f"/>
+    <circle cx="-10" cy="16" r="1.8" fill="#a83249"/>
+    <rect x="8" y="9" width="12" height="15" rx="1" fill="#6e4332" stroke="#18141f" stroke-width="2.4"/>
+    <rect x="11" y="12" width="6" height="5" fill="#f6d78b" stroke="#18141f" stroke-width="1.5"/>
+  </g>
+
+  <!-- 3. PLAZA (Record Row) centered at (422, 294) -->
+  <g id="landmark-plaza" transform="translate(422, 294)">
+    <!-- Rain-lit Cobble Plaza Base -->
+    <ellipse cx="0" cy="4" rx="44" ry="26" fill="#2b2436" stroke="#18141f" stroke-width="3"/>
+    <ellipse cx="0" cy="4" rx="36" ry="20" fill="#372f46" stroke="#18141f" stroke-width="1.8"/>
+    <!-- Wet Cobble Puddle Glints -->
+    <ellipse cx="-19" cy="11" rx="9" ry="4" fill="#3c828c" opacity="0.55"/>
+    <ellipse cx="21" cy="-6" rx="8" ry="3.5" fill="#e5ae52" opacity="0.48"/>
+    <ellipse cx="14" cy="15" rx="6" ry="2.5" fill="#3c828c" opacity="0.45"/>
+    <!-- Cobble Stones Detail -->
+    <g stroke="#18141f" stroke-width="1.4" opacity="0.55">
+      <line x1="-26" y1="0" x2="-18" y2="0"/>
+      <line x1="18" y1="6" x2="27" y2="6"/>
+      <line x1="-10" y1="18" x2="2" y2="18"/>
+    </g>
+    <!-- Vintage Fountain Stone Rim -->
+    <ellipse cx="0" cy="5" rx="18" ry="10" fill="#5e5368" stroke="#18141f" stroke-width="2.6"/>
+    <ellipse cx="0" cy="4" rx="13" ry="6.5" fill="#3c828c" stroke="#18141f" stroke-width="2"/>
+    <path d="M -8 4 Q 0 1 8 4" fill="none" stroke="#efe6d5" stroke-width="1.5" opacity="0.65" stroke-linecap="round"/>
+    <!-- Central Pedestal & Ornate Double-Lantern Post -->
+    <rect x="-4" y="-8" width="8" height="14" rx="2" fill="#4e4459" stroke="#18141f" stroke-width="2.4"/>
+    <line x1="0" y1="-8" x2="0" y2="-32" stroke="#18141f" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M -11 -26 Q 0 -30 11 -26" fill="none" stroke="#18141f" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- Lantern Glow Halos -->
+    <circle cx="-11" cy="-22" r="16" fill="url(#amberGlow)" opacity="0.72"/>
+    <circle cx="11" cy="-22" r="16" fill="url(#amberGlow)" opacity="0.72"/>
+    <!-- Lantern Globes -->
+    <circle cx="-11" cy="-22" r="4.5" fill="#f6d78b" stroke="#18141f" stroke-width="2"/>
+    <circle cx="11" cy="-22" r="4.5" fill="#f6d78b" stroke="#18141f" stroke-width="2"/>
+    <circle cx="0" cy="-35" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="2"/>
+    <!-- Small Wheatpaste Poster Kiosk on Right Edge -->
+    <rect x="20" y="-12" width="11" height="16" rx="1" fill="#6e4332" stroke="#18141f" stroke-width="2.2"/>
+    <rect x="22" y="-10" width="4" height="5" fill="#efe6d5"/>
+    <rect x="25" y="-5" width="4" height="5" fill="#a83249"/>
+  </g>
+
+  <!-- 4. THRIFT (Velvet & Ink) centered at (346, 354) -->
+  <g id="landmark-thrift" transform="translate(346, 354)">
+    <ellipse cx="0" cy="25" rx="34" ry="11" fill="#18141f" opacity="0.6"/>
+    <circle cx="0" cy="5" r="28" fill="url(#amberGlow)" opacity="0.38"/>
+    <!-- Tall Narrow Vintage Boutique Facade -->
+    <rect x="-24" y="-24" width="48" height="48" rx="2" fill="#2b2436" stroke="#18141f" stroke-width="3.2"/>
+    <!-- Ornate Mansard Roof -->
+    <polygon points="-27,-24 -20,-34 20,-34 27,-24" fill="#6e4332" stroke="#18141f" stroke-width="2.8" stroke-linejoin="round"/>
+    <circle cx="0" cy="-34" r="3" fill="#e5ae52" stroke="#18141f" stroke-width="2"/>
+    <!-- Arched Upper Windows -->
+    <path d="M -16 -8 L -16 -17 A 4.5 4.5 0 0 1 -7 -17 L -7 -8 Z" fill="#f6d78b" stroke="#18141f" stroke-width="2.2"/>
+    <path d="M 7 -8 L 7 -17 A 4.5 4.5 0 0 1 16 -17 L 16 -8 Z" fill="#e5ae52" stroke="#18141f" stroke-width="2.2"/>
+    <!-- Burgundy Velvet Scalloped Awning -->
+    <path d="M -27 -3 L 27 -3 L 30 6 Q 22 10 15 6 Q 7 10 0 6 Q -7 10 -15 6 Q -22 10 -30 6 Z"
+          fill="#a83249" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+    <line x1="-27" y1="2" x2="27" y2="2" stroke="#e5ae52" stroke-width="1.3" stroke-dasharray="3 3"/>
+    <!-- Boutique Display Window + Door -->
+    <rect x="-19" y="8" width="21" height="14" rx="1.5" fill="#f6d78b" stroke="#18141f" stroke-width="2.3"/>
+    <!-- Dress Silhouette in Window -->
+    <path d="M -9 11 L -12 18 L -6 18 Z" fill="#2b2436"/>
+    <circle cx="-9" cy="10" r="1.4" fill="#2b2436"/>
+    <rect x="6" y="8" width="12" height="16" rx="1" fill="#6e4332" stroke="#18141f" stroke-width="2.3"/>
+    <!-- Peeled Wheatpaste Posters on Side -->
+    <rect x="-22" y="-19" width="4" height="6" fill="#efe6d5" stroke="#18141f" stroke-width="1"/>
+  </g>
+
+  <!-- 5. LAUNDROMAT (24h Laundromat) centered at (538, 240) -->
+  <g id="landmark-laundromat" transform="translate(538, 240)">
+    <ellipse cx="0" cy="24" rx="38" ry="11" fill="#18141f" opacity="0.6"/>
+    <circle cx="0" cy="4" r="36" fill="url(#tealGlow)" opacity="0.62"/>
+    <!-- Corner Mid-Century Building -->
+    <rect x="-30" y="-18" width="60" height="40" rx="2" fill="#efe6d5" stroke="#18141f" stroke-width="3.2"/>
+    <rect x="-30" y="14" width="60" height="8" fill="#2b2436" stroke="#18141f" stroke-width="2.4"/>
+    <!-- Retro Angled Teal Canopy -->
+    <polygon points="-34,-18 34,-18 30,-26 -30,-26" fill="#3c828c" stroke="#18141f" stroke-width="2.8" stroke-linejoin="round"/>
+    <!-- Neon Bubble / Star Roof Motif (NO text) -->
+    <circle cx="-8" cy="-31" r="4.5" fill="#7be0e8" stroke="#18141f" stroke-width="2"/>
+    <circle cx="3" cy="-33" r="6" fill="#3c828c" stroke="#18141f" stroke-width="2.2"/>
+    <circle cx="13" cy="-30" r="3.5" fill="#f6d78b" stroke="#18141f" stroke-width="1.8"/>
+    <!-- Glowing Teal Storefront Glass -->
+    <rect x="-25" y="-13" width="38" height="24" rx="1.5" fill="#22253a" stroke="#18141f" stroke-width="2.5"/>
+    <rect x="-23" y="-11" width="34" height="20" fill="#3c828c" opacity="0.5"/>
+    <!-- Three Round Washer Portholes -->
+    <g>
+      <circle cx="-16" cy="-1" r="5" fill="#7be0e8" stroke="#efe6d5" stroke-width="1.8"/>
+      <path d="M -19 -1 Q -16 -4 -13 -1" fill="none" stroke="#18141f" stroke-width="1.4"/>
+      <circle cx="-5" cy="-1" r="5" fill="#7be0e8" stroke="#efe6d5" stroke-width="1.8"/>
+      <path d="M -8 -1 Q -5 2 -2 -1" fill="none" stroke="#18141f" stroke-width="1.4"/>
+      <circle cx="6" cy="-1" r="5" fill="#f6d78b" stroke="#efe6d5" stroke-width="1.8"/>
+      <path d="M 3 -1 Q 6 -4 9 -1" fill="none" stroke="#18141f" stroke-width="1.4"/>
+    </g>
+    <!-- Glass Corner Door -->
+    <rect x="16" y="-12" width="10" height="28" rx="1" fill="#7be0e8" stroke="#18141f" stroke-width="2.3"/>
+    <line x1="16" y1="2" x2="26" y2="2" stroke="#18141f" stroke-width="1.8"/>
+  </g>
+
+  <!-- 6. ARCADE (TRIC Club) centered at (653, 282) -->
+  <g id="landmark-arcade" transform="translate(653, 282)">
+    <ellipse cx="0" cy="26" rx="40" ry="12" fill="#18141f" opacity="0.62"/>
+    <circle cx="0" cy="-6" r="36" fill="url(#crimsonGlow)" opacity="0.58"/>
+    <!-- Industrial Brick & Slate Music Venue -->
+    <rect x="-31" y="-24" width="62" height="48" rx="2" fill="#2b2436" stroke="#18141f" stroke-width="3.2"/>
+    <rect x="-31" y="-24" width="62" height="10" fill="#6e4332" stroke="#18141f" stroke-width="2.5"/>
+    <!-- Rooftop Vent & Conduit -->
+    <rect x="-22" y="-32" width="12" height="8" rx="1" fill="#22253a" stroke="#18141f" stroke-width="2.2"/>
+    <!-- Projecting Neon Marquee Canopy (Symbol-only, zero text) -->
+    <polygon points="-25,-12 25,-12 29,2 -29,2" fill="#18141f" stroke="#a83249" stroke-width="2.6" stroke-linejoin="round"/>
+    <rect x="-22" y="-9" width="44" height="8" rx="1" fill="#22253a"/>
+    <!-- Glowing Marquee Bulb Row -->
+    <g fill="#f6d78b">
+      <circle cx="-18" cy="-5" r="1.7"/>
+      <circle cx="-11" cy="-5" r="1.7"/>
+      <circle cx="-4" cy="-5" r="1.7"/>
+      <circle cx="4" cy="-5" r="1.7"/>
+      <circle cx="11" cy="-5" r="1.7"/>
+      <circle cx="18" cy="-5" r="1.7"/>
+    </g>
+    <!-- Rooftop Neon Lightning / Guitar-Pick Emblem -->
+    <polygon points="0,-39 10,-28 3,-28 6,-19 -7,-29 0,-29" fill="#f6d78b" stroke="#18141f" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Club Double Doors & Spill Light -->
+    <polygon points="-11,24 11,24 18,32 -18,32" fill="#a83249" opacity="0.38"/>
+    <rect x="-11" y="5" width="22" height="19" rx="1" fill="#a83249" stroke="#18141f" stroke-width="2.5"/>
+    <line x1="0" y1="5" x2="0" y2="24" stroke="#18141f" stroke-width="2.2"/>
+    <circle cx="-3" cy="14" r="1.6" fill="#f6d78b"/>
+    <circle cx="3" cy="14" r="1.6" fill="#f6d78b"/>
+    <!-- Peeled Gig Wheatpaste Posters -->
+    <rect x="-26" y="6" width="9" height="11" fill="#efe6d5" stroke="#18141f" stroke-width="1.6"/>
+    <rect x="-24" y="10" width="7" height="8" fill="#e5ae52" stroke="#18141f" stroke-width="1.4"/>
+    <rect x="16" y="7" width="9" height="10" fill="#3c828c" stroke="#18141f" stroke-width="1.6"/>
+  </g>
+
+  <!-- 7. OVERLOOK (Water Tower) centered at (509, 114) -->
+  <g id="landmark-overlook" transform="translate(509, 114)">
+    <ellipse cx="0" cy="30" rx="28" ry="8" fill="#18141f" opacity="0.58"/>
+    <!-- Aviation Beacon Glow at Top -->
+    <circle cx="0" cy="-42" r="18" fill="url(#crimsonGlow)" opacity="0.78"/>
+    <!-- Steel Lattice Legs & Cross-Bracing -->
+    <g stroke="#18141f" stroke-width="3.2" stroke-linecap="round">
+      <line x1="-15" y1="-6" x2="-21" y2="28"/>
+      <line x1="15" y1="-6" x2="21" y2="28"/>
+      <line x1="-5" y1="-4" x2="-8" y2="28"/>
+      <line x1="5" y1="-4" x2="8" y2="28"/>
+    </g>
+    <g stroke="#4b556e" stroke-width="1.6" stroke-linecap="round">
+      <line x1="-16" y1="6" x2="17" y2="18"/>
+      <line x1="16" y1="6" x2="-17" y2="18"/>
+      <line x1="-19" y1="18" x2="20" y2="27"/>
+      <line x1="19" y1="18" x2="-20" y2="27"/>
+      <line x1="-16" y1="7" x2="16" y2="7"/>
+    </g>
+    <!-- Catwalk Ring -->
+    <rect x="-21" y="-8" width="42" height="4" rx="1.5" fill="#22253a" stroke="#18141f" stroke-width="2.2"/>
+    <!-- Riveted Steel Tank & Conical Roof -->
+    <path d="M -17 -26 L 17 -26 L 17 -9 Q 0 -3 -17 -9 Z" fill="#22253a" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M -14 -25 L -6 -25 L -6 -8 Q -11 -7 -14 -9 Z" fill="#3c828c" opacity="0.32"/>
+    <polygon points="-20,-26 0,-38 20,-26" fill="#2b2436" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Blinking Beacon -->
+    <line x1="0" y1="-38" x2="0" y2="-43" stroke="#18141f" stroke-width="2.4"/>
+    <circle cx="0" cy="-43" r="3.2" fill="#ff6b82" stroke="#18141f" stroke-width="1.6"/>
+  </g>
+
+  <!-- 8. DRIVEIN (Starlight Drive-In) centered at (768, 126) -->
+  <g id="landmark-drivein" transform="translate(768, 126)">
+    <!-- Gravel Clearing -->
+    <ellipse cx="0" cy="14" rx="42" ry="20" fill="#2b2436" stroke="#18141f" stroke-width="2.4" opacity="0.9"/>
+    <circle cx="-4" cy="-12" r="38" fill="url(#amberGlow)" opacity="0.36"/>
+    <!-- Projection Light Cone -->
+    <polygon points="18,12 -22,-22 14,-22" fill="#f6d78b" opacity="0.16"/>
+    <!-- Tall Outdoor Cinema Screen Frame -->
+    <line x1="-18" y1="-2" x2="-18" y2="10" stroke="#18141f" stroke-width="3.6" stroke-linecap="round"/>
+    <line x1="10" y1="-2" x2="10" y2="10" stroke="#18141f" stroke-width="3.6" stroke-linecap="round"/>
+    <rect x="-26" y="-32" width="44" height="30" rx="2.5" fill="#6e4332" stroke="#18141f" stroke-width="3.2"/>
+    <!-- Glowing Cinema Screen (Crescent & Star Scene, NO text) -->
+    <rect x="-22" y="-28" width="36" height="22" rx="1" fill="url(#cinemaScreen)" stroke="#18141f" stroke-width="2"/>
+    <path d="M -22 -12 Q -10 -18 2 -13 Q 10 -15 14 -11 L 14 -6 L -22 -6 Z" fill="#22253a" opacity="0.72"/>
+    <circle cx="4" cy="-21" r="3.5" fill="#a83249" opacity="0.75"/>
+    <!-- Tiny Drive-In Speaker Posts & Projector Booth -->
+    <rect x="14" y="8" width="14" height="12" rx="1.5" fill="#8c473b" stroke="#18141f" stroke-width="2.4"/>
+    <rect x="17" y="11" width="5" height="4" fill="#f6d78b" stroke="#18141f" stroke-width="1.4"/>
+    <g stroke="#18141f" stroke-width="2" stroke-linecap="round">
+      <line x1="-22" y1="18" x2="-22" y2="13"/>
+      <line x1="-10" y1="21" x2="-10" y2="16"/>
+      <line x1="2" y1="22" x2="2" y2="17"/>
+    </g>
+    <circle cx="-22" cy="12" r="1.8" fill="#e5ae52"/>
+    <circle cx="-10" cy="15" r="1.8" fill="#e5ae52"/>
+    <circle cx="2" cy="16" r="1.8" fill="#e5ae52"/>
+  </g>
+
+  <!-- 9. COVE (Midnight Pier) centered at (586, 456) -->
+  <g id="landmark-cove" transform="translate(586, 456)">
+    <!-- Pier Lantern Glows on Water -->
+    <circle cx="-16" cy="-12" r="20" fill="url(#amberGlow)" opacity="0.55"/>
+    <circle cx="16" cy="-12" r="20" fill="url(#amberGlow)" opacity="0.55"/>
+    <circle cx="0" cy="14" r="26" fill="url(#amberGlow)" opacity="0.45"/>
+    <!-- Water Ripples Around Pilings -->
+    <g fill="none" stroke="#efe6d5" stroke-width="1.6" opacity="0.48" stroke-linecap="round">
+      <ellipse cx="-14" cy="22" rx="10" ry="3"/>
+      <ellipse cx="14" cy="22" rx="10" ry="3"/>
+      <path d="M -28 32 Q 0 38 28 32"/>
+    </g>
+    <!-- Wooden Pilings -->
+    <g stroke="#18141f" stroke-width="3.2" stroke-linecap="round">
+      <line x1="-13" y1="-20" x2="-13" y2="22"/>
+      <line x1="13" y1="-20" x2="13" y2="22"/>
+      <line x1="-15" y1="4" x2="-15" y2="26"/>
+      <line x1="15" y1="4" x2="15" y2="26"/>
+    </g>
+    <!-- Weathered Wooden Pier Deck -->
+    <polygon points="-14,-24 14,-24 18,22 -18,22" fill="#6e4332" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Plank Ink Lines -->
+    <g stroke="#18141f" stroke-width="1.8" opacity="0.72">
+      <line x1="-14" y1="-15" x2="14" y2="-15"/>
+      <line x1="-15" y1="-6" x2="15" y2="-6"/>
+      <line x1="-16" y1="3" x2="16" y2="3"/>
+      <line x1="-17" y1="12" x2="17" y2="12"/>
+    </g>
+    <!-- Pier Lantern Posts & Hanging Fairy Lights -->
+    <line x1="-15" y1="-22" x2="-15" y2="-34" stroke="#18141f" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="15" y1="-22" x2="15" y2="-34" stroke="#18141f" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="-17" y1="18" x2="-17" y2="5" stroke="#18141f" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="17" y1="18" x2="17" y2="5" stroke="#18141f" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- String Fairy Lights -->
+    <path d="M -15 -33 Q 0 -24 15 -33" fill="none" stroke="#18141f" stroke-width="1.6"/>
+    <path d="M -17 6 Q 0 14 17 6" fill="none" stroke="#18141f" stroke-width="1.6"/>
+    <g fill="#f6d78b" stroke="#18141f" stroke-width="1.1">
+      <circle cx="-15" cy="-33" r="2.4"/>
+      <circle cx="-5" cy="-28" r="2"/>
+      <circle cx="5" cy="-28" r="2"/>
+      <circle cx="15" cy="-33" r="2.4"/>
+      <circle cx="-17" cy="6" r="2.4"/>
+      <circle cx="-6" cy="10" r="2"/>
+      <circle cx="6" cy="10" r="2"/>
+      <circle cx="17" cy="6" r="2.4"/>
+    </g>
+    <!-- Tiny Moored Rowboat Beside Pier -->
+    <g transform="translate(29, 8) rotate(-14)">
+      <path d="M -10 -3 Q 0 -6 10 -3 Q 12 4 0 5 Q -12 4 -10 -3 Z" fill="#8c473b" stroke="#18141f" stroke-width="2.2"/>
+      <line x1="-4" y1="-3" x2="-4" y2="3" stroke="#18141f" stroke-width="1.5"/>
+    </g>
+  </g>
+
+  <!-- 10. GREENHOUSE (Conservatory) centered at (806, 444) -->
+  <g id="landmark-greenhouse" transform="translate(806, 444)">
+    <ellipse cx="0" cy="24" rx="40" ry="12" fill="#18141f" opacity="0.62"/>
+    <circle cx="0" cy="0" r="36" fill="url(#tealGlow)" opacity="0.56"/>
+    <circle cx="0" cy="2" r="22" fill="url(#amberGlow)" opacity="0.42"/>
+    <!-- Stone Headland Foundation -->
+    <rect x="-32" y="10" width="64" height="12" rx="2" fill="#2b2436" stroke="#18141f" stroke-width="2.8"/>
+    <!-- Left & Right Arched Glass Wings -->
+    <path d="M -31 11 L -31 -4 Q -31 -14 -14 -14 L -14 11 Z" fill="url(#glassPane)" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M 14 11 L 14 -14 Q 31 -14 31 -4 L 31 11 Z" fill="url(#glassPane)" stroke="#18141f" stroke-width="2.6" stroke-linejoin="round"/>
+    <!-- Lush Botanical Silhouettes Inside -->
+    <path d="M -26 10 Q -23 -4 -17 10 M 18 10 Q 22 -5 27 10" fill="#182e2b" stroke="#18141f" stroke-width="1.5"/>
+    <!-- Central Vaulted Glass Dome -->
+    <path d="M -17 11 L -17 -14 C -17 -32 17 -32 17 -14 L 17 11 Z" fill="url(#glassPane)" stroke="#18141f" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Warm Interior Lantern Silhouette -->
+    <circle cx="0" cy="-4" r="5.5" fill="#f6d78b" opacity="0.86"/>
+    <path d="M -9 10 Q -4 -6 0 10 Q 5 -8 10 10" fill="#19332f" opacity="0.72"/>
+    <!-- Wrought-Iron Glass Ribs & Finial -->
+    <g fill="none" stroke="#18141f" stroke-width="1.8">
+      <path d="M 0 -28 L 0 11"/>
+      <path d="M -9 -23 Q -10 -4 -9 11"/>
+      <path d="M 9 -23 Q 10 -4 9 11"/>
+      <line x1="-17" y1="-8" x2="17" y2="-8"/>
+      <line x1="-31" y1="-2" x2="-17" y2="-2"/>
+      <line x1="17" y1="-2" x2="31" y2="-2"/>
+    </g>
+    <line x1="0" y1="-28" x2="0" y2="-35" stroke="#18141f" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="0" cy="-35" r="2.4" fill="#efe6d5" stroke="#18141f" stroke-width="1.6"/>
+  </g>
+
+  <!-- ==================== 6. VIGNETTE, COMPASS ROSE & ZINE SKETCHBOOK FRAME ==================== -->
+  <!-- Soft Map Edge Vignette -->
+  <rect x="0" y="0" width="960" height="600" fill="url(#mapVignette)" pointer-events="none"/>
+
+  <!-- Hand-Inked Ornate Compass Rose in Lower-Left Sea (ZERO letters!) -->
+  <g transform="translate(108, 504)">
+    <!-- Outer Ink Rings -->
+    <circle cx="0" cy="0" r="38" fill="#161829" fill-opacity="0.55" stroke="#efe6d5" stroke-width="1.8" opacity="0.75"/>
+    <circle cx="0" cy="0" r="32" fill="none" stroke="#18141f" stroke-width="2.6"/>
+    <circle cx="0" cy="0" r="30" fill="none" stroke="#e5ae52" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.82"/>
+    <!-- Minor Diagonal Points -->
+    <polygon points="0,-6 21,-21 6,0 21,21 0,6 -21,21 -6,0 -21,-21" fill="#3c828c" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- Cardinal 4-Point Star -->
+    <polygon points="0,-38 7,-7 34,0 7,7 0,34 -7,7 -34,0 -7,-7" fill="#efe6d5" stroke="#18141f" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Cel-Shaded Half Facets -->
+    <polygon points="0,-38 7,-7 0,0" fill="#a83249"/>
+    <polygon points="34,0 7,7 0,0" fill="#2b2436"/>
+    <polygon points="0,34 -7,7 0,0" fill="#2b2436"/>
+    <polygon points="-34,0 -7,-7 0,0" fill="#2b2436"/>
+    <!-- North Arrowhead Tip (Iconic only, zero letters) -->
+    <polygon points="0,-46 -5,-36 5,-36" fill="#e5ae52" stroke="#18141f" stroke-width="2"/>
+    <!-- Center Brass Rivet -->
+    <circle cx="0" cy="0" r="5" fill="#e5ae52" stroke="#18141f" stroke-width="2.2"/>
+  </g>
+
+  <!-- Hand-Inked Zine Double Border Frame -->
+  <rect x="14" y="14" width="932" height="572" rx="4" fill="none" stroke="#18141f" stroke-width="3.5"/>
+  <rect x="20" y="20" width="920" height="560" rx="2" fill="none" stroke="#efe6d5" stroke-width="1.3" opacity="0.46"/>
+
+  <!-- Aged Sketchbook Corner Masking Tape Strips -->
+  <!-- Top-Left Tape -->
+  <g transform="translate(36, 30) rotate(-36)">
+    <polygon points="-34,-10 34,-11 31,11 -31,10" fill="#18141f" opacity="0.35" transform="translate(2,3)"/>
+    <polygon points="-34,-10 34,-11 31,11 -31,10" fill="url(#tapeGrad)" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="-22" y1="-4" x2="20" y2="-4" stroke="#6e4332" stroke-width="0.9" opacity="0.35"/>
+  </g>
+
+  <!-- Top-Right Tape -->
+  <g transform="translate(924, 30) rotate(36)">
+    <polygon points="-34,-10 34,-11 31,11 -31,10" fill="#18141f" opacity="0.35" transform="translate(-2,3)"/>
+    <polygon points="-34,-10 34,-11 31,11 -31,10" fill="url(#tapeGrad)" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="-20" y1="3" x2="22" y2="3" stroke="#6e4332" stroke-width="0.9" opacity="0.35"/>
+  </g>
+
+  <!-- Bottom-Left Tape -->
+  <g transform="translate(36, 570) rotate(36)">
+    <polygon points="-34,-10 34,-11 31,11 -31,10" fill="#18141f" opacity="0.35" transform="translate(2,-2)"/>
+    <polygon points="-34,-10 34,-11 31,11 -31,10" fill="url(#tapeGrad)" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="-18" y1="-2" x2="22" y2="-2" stroke="#6e4332" stroke-width="0.9" opacity="0.35"/>
+  </g>
+
+  <!-- Bottom-Right Tape -->
+  <g transform="translate(924, 570) rotate(-36)">
+    <polygon points="-34,-10 34,-11 31,11 -31,10" fill="#18141f" opacity="0.35" transform="translate(-2,-2)"/>
+    <polygon points="-34,-10 34,-11 31,11 -31,10" fill="url(#tapeGrad)" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="-22" y1="2" x2="18" y2="2" stroke="#6e4332" stroke-width="0.9" opacity="0.35"/>
+  </g>
+</svg>

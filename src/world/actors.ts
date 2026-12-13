@@ -323,6 +323,7 @@ export function populateRoomActors(
 
   // Public rooms: ONLY the room's named story townsperson(s) from LOCAL_CHARACTERS
   const actors: Actor[] = [];
+  const roomWidth = ROOMS[roomId]?.worldWidth ?? CANVAS_W;
   const locals = getLocalCharactersList().filter((loc) => loc.room === roomId);
   for (const loc of locals) {
     const savedIdx = localDialogueIndices.get(loc.id) ?? 0;
@@ -346,7 +347,7 @@ export function populateRoomActors(
       homeY: loc.y,
       targetX: loc.x,
       targetY: loc.y,
-      facing: loc.x > CANVAS_W * 0.5 ? -1 : 1,
+      facing: loc.x > roomWidth * 0.5 ? -1 : 1,
       walkPhase: randRange(0, Math.PI * 2),
       isMoving: false,
       stepTimer: 0,
@@ -611,13 +612,24 @@ export function updateActors(
   return accumRef.value;
 }
 
+function getActorDrawSize(actor: Actor, room?: RoomDef): number {
+  if (!room) return 78;
+  const depthT = clamp(
+    (actor.y - room.walkBounds.minY) / Math.max(1, room.walkBounds.maxY - room.walkBounds.minY),
+    0,
+    1
+  );
+  return Math.round(68 + depthT * 18);
+}
+
 function renderLowNeedIndicator(
   ctx: CanvasRenderingContext2D,
   actor: Actor,
   drawY: number,
-  elapsedTime: number
+  elapsedTime: number,
+  drawSize: number
 ): void {
-  const topY = drawY - CRITTER_HEIGHT - 12;
+  const topY = drawY - drawSize * 0.88 - 8;
   ctx.save();
 
   if (actor.energy < 35) {
@@ -721,17 +733,28 @@ function renderNameplate(ctx: CanvasRenderingContext2D, actor: Actor): void {
 export function renderActor(
   ctx: CanvasRenderingContext2D,
   actor: Actor,
+  room: RoomDef,
   hoveredActorId: string | null,
   elapsedTime: number
 ): void {
   const low = isActorLowNeed(actor);
+  const drawSize = getActorDrawSize(actor, room);
+  const sizeRatio = drawSize / 96;
 
   // Ground shadow
   const shadowScale = clamp(1 + actor.jumpOffset / 120, 0.55, 1.05);
   ctx.save();
   ctx.fillStyle = "rgba(10, 8, 16, 0.36)";
   ctx.beginPath();
-  ctx.ellipse(actor.x, actor.y + 3, 28 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    actor.x,
+    actor.y + 3,
+    28 * sizeRatio * shadowScale,
+    10 * sizeRatio * shadowScale,
+    0,
+    0,
+    Math.PI * 2
+  );
   ctx.fill();
 
   // Subtle hover ring for clickable locals / squad
@@ -740,7 +763,7 @@ export function renderActor(
     ctx.lineWidth = 1.8;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
-    ctx.ellipse(actor.x, actor.y + 3, 34, 12.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(actor.x, actor.y + 3, 34 * sizeRatio, 12.5 * sizeRatio, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -783,7 +806,7 @@ export function renderActor(
     neck: actor.neck,
     x: 0,
     y: 0,
-    drawSize: 96,
+    drawSize,
     facing: actor.facing,
     time: elapsedTime,
     slump: low ? 0.55 : 0,
@@ -795,15 +818,22 @@ export function renderActor(
 
   // Emotional low-need indicator floating above head (tiny raincloud or sleepy zZz)
   if (low) {
-    renderLowNeedIndicator(ctx, actor, drawY, elapsedTime);
+    renderLowNeedIndicator(ctx, actor, drawY, elapsedTime, drawSize);
   }
 
   // Moody nameplate
   renderNameplate(ctx, actor);
 }
 
-export function renderActorOverlays(ctx: CanvasRenderingContext2D, actor: Actor): void {
-  const headY = actor.y + actor.jumpOffset - CRITTER_HEIGHT - 16;
+export function renderActorOverlays(
+  ctx: CanvasRenderingContext2D,
+  actor: Actor,
+  cameraX = 0,
+  canvasW = CANVAS_W,
+  room?: RoomDef
+): void {
+  const drawSize = getActorDrawSize(actor, room);
+  const headY = actor.y + actor.jumpOffset - drawSize * 0.88 - 14;
 
   // Floating Emote
   if (actor.emote) {
@@ -857,7 +887,7 @@ export function renderActorOverlays(ctx: CanvasRenderingContext2D, actor: Actor)
     const maxLineW = Math.max(...lines.map((l) => ctx.measureText(l).width), 46);
     const boxW = maxLineW + 22;
     const boxH = lines.length * lineH + 14;
-    const bx = clamp(actor.x - boxW / 2, 10, CANVAS_W - boxW - 10);
+    const bx = clamp(actor.x - boxW / 2, cameraX + 10, cameraX + canvasW - boxW - 10);
     const by = Math.max(10, headY - boxH - (actor.emote ? 28 : 8));
 
     // Offset ink drop shadow
