@@ -30,6 +30,7 @@ import {
   type BagTab,
   type ModalKind,
   type OpenModalOptions,
+  type ProfileTab,
   type ShopTabId,
   type WearableSlot,
 } from "./modals";
@@ -64,6 +65,7 @@ export interface ModalControllerContext {
   profileDraftMood: string;
   profileDraftBand: string;
   profileDraftBio: string;
+  profileTab: ProfileTab;
 
   openModal(kind: ModalKind, options?: OpenModalOptions): void;
   closeModal(): void;
@@ -471,12 +473,28 @@ export function mountShopModal(ctx: ModalControllerContext, body: HTMLElement): 
 // =========================================================================
 
 export function mountProfileModal(ctx: ModalControllerContext, body: HTMLElement): void {
+  const state = store.getState();
+
   body.innerHTML = buildProfileModalHtml({
     handle: ctx.profileDraftHandle,
     mood: ctx.profileDraftMood,
     band: ctx.profileDraftBand,
     bio: ctx.profileDraftBio,
+    notes: state.fieldNotes,
+    tab: ctx.profileTab,
   });
+
+  body.querySelectorAll<HTMLButtonElement>("[data-profile-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.profileTab as ProfileTab;
+      if (!tab || tab === ctx.profileTab) return;
+      sfx.click();
+      ctx.profileTab = tab;
+      mountProfileModal(ctx, body);
+    });
+  });
+
+  if (ctx.profileTab === "notes") return;
 
   const handleIn = body.querySelector<HTMLInputElement>("#cc-lj-handle-in");
   const bandIn = body.querySelector<HTMLInputElement>("#cc-lj-band-in");

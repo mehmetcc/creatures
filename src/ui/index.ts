@@ -39,6 +39,7 @@ import {
   type BagTab,
   type ModalKind,
   type OpenModalOptions,
+  type ProfileTab,
   type ShopTabId,
 } from "./modals";
 
@@ -100,6 +101,7 @@ export class CritterCoveUI {
   private profileDraftMood = MOOD_OPTIONS[0];
   private profileDraftBand = "";
   private profileDraftBio = "";
+  private profileTab: ProfileTab = "identity";
 
   // Weather picker & Thrift try-on state
   private weatherPopoverOpen = false;
@@ -653,6 +655,7 @@ export class CritterCoveUI {
       this.profileDraftMood = p.mood;
       this.profileDraftBand = p.favoriteBand;
       this.profileDraftBio = p.bio;
+      this.profileTab = "identity";
     } else if (kind === "adopt") {
       this.adoptName = "";
     }
@@ -794,6 +797,8 @@ export class CritterCoveUI {
       set profileDraftBand(v) { ui.profileDraftBand = v; },
       get profileDraftBio() { return ui.profileDraftBio; },
       set profileDraftBio(v) { ui.profileDraftBio = v; },
+      get profileTab() { return ui.profileTab; },
+      set profileTab(v) { ui.profileTab = v; },
       openModal: (kind, opts) => ui.openModal(kind, opts),
       closeModal: () => ui.closeModal(),
       toggleDecorateMode: (force) => ui.toggleDecorateMode(force),

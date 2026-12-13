@@ -227,7 +227,7 @@ export function interactWithActor(ctx: InteractionContext, target: Actor): void 
     };
     ctx.spawnBurst(target.x, target.y - 54, "#2dd4bf", "✦");
     sfx.pop();
-    store.recordLocalTalk();
+    store.recordLocalTalk(target.localDef.name, line);
     if (target.localDef.shopId) {
       sfx.door();
       ctx.callbacks.onOpenShop(target.localDef.shopId);

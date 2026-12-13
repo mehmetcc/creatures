@@ -1,4 +1,5 @@
 import type {
+  FieldNote,
   GameState,
   MinigameId,
   RoomId,
@@ -365,15 +366,96 @@ export function buildSketchGalleryHtml(state: GameState): string {
 }
 
 // =========================================================================
-// 3. PROFILE EDITOR
+// 3. PROFILE EDITOR + FIELD NOTES
 // =========================================================================
+
+export type ProfileTab = "identity" | "notes";
+
+function formatNoteTime(at: number): string {
+  const d = new Date(at);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(
+    d.getMinutes()
+  ).padStart(2, "0")}`;
+}
+
+function formatNoteDay(at: number): string {
+  const d = new Date(at);
+  const today = new Date();
+  const startOfDay = (x: Date): number =>
+    new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diffDays = Math.round(
+    (startOfDay(today) - startOfDay(d)) / 86_400_000
+  );
+  if (diffDays <= 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+export function buildFieldNotesHtml(notes: FieldNote[]): string {
+  if (notes.length === 0) {
+    return `
+      <div class="cc-notes">
+        <div class="cc-notes-empty">Nothing taped in yet. Take a walk.</div>
+      </div>
+    `;
+  }
+
+  // Notes arrive newest-first; bucket by local calendar day, preserving order.
+  const groups = new Map<string, FieldNote[]>();
+  for (const note of notes) {
+    const day = formatNoteDay(note.at);
+    const bucket = groups.get(day);
+    if (bucket) bucket.push(note);
+    else groups.set(day, [note]);
+  }
+
+  const groupsHtml = Array.from(groups.entries())
+    .map(
+      ([day, items]) => `
+        <div class="cc-note-day">${escapeHtml(day)}</div>
+        <ul class="cc-note-list">
+          ${items
+            .map(
+              (note) => `
+                <li class="cc-note is-${note.kind}">
+                  <span class="cc-note-ico">${iconSvg(note.icon)}</span>
+                  <span class="cc-note-time">${formatNoteTime(note.at)}</span>
+                  <span class="cc-note-text">${escapeHtml(note.text)}</span>
+                </li>
+              `
+            )
+            .join("")}
+        </ul>
+      `
+    )
+    .join("");
+
+  return `<div class="cc-notes">${groupsHtml}</div>`;
+}
 
 export function buildProfileModalHtml(opts: {
   handle: string;
   mood: string;
   band: string;
   bio: string;
+  notes: FieldNote[];
+  tab: ProfileTab;
 }): string {
+  const tabsHtml = `
+    <div class="cc-tabs">
+      <button type="button" class="cc-tab ${opts.tab === "identity" ? "is-active" : ""}" data-profile-tab="identity">
+        Identity
+      </button>
+      <button type="button" class="cc-tab ${opts.tab === "notes" ? "is-active" : ""}" data-profile-tab="notes">
+        Field Notes${opts.notes.length > 0 ? ` (${opts.notes.length})` : ""}
+      </button>
+    </div>
+  `;
+
+  if (opts.tab === "notes") {
+    return `${tabsHtml}${buildFieldNotesHtml(opts.notes)}`;
+  }
+
   const moodChipsHtml = MOOD_OPTIONS.map(
     (m) => `
       <button type="button" class="cc-mood-chip ${opts.mood === m ? "is-selected" : ""}" data-lj-mood="${escapeHtml(m)}">
@@ -383,6 +465,7 @@ export function buildProfileModalHtml(opts: {
   ).join("");
 
   return `
+    ${tabsHtml}
     <form id="cc-profile-form">
       <div class="cc-form-group">
         <label class="cc-form-label" for="cc-lj-handle-in">Handle</label>

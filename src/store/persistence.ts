@@ -7,6 +7,8 @@ import {
 } from "../data";
 import type {
   Critter,
+  FieldNote,
+  FieldNoteKind,
   GameState,
   GameStats,
   PaintBrushId,
@@ -24,6 +26,15 @@ export const STORAGE_KEY = "creatures_save_v3";
 export const SAVE_VERSION = 3;
 export const MAX_CRITTERS = 6;
 export const MAX_SKETCHES = 12;
+export const MAX_FIELD_NOTES = 60;
+
+export const FIELD_NOTE_KINDS: readonly FieldNoteKind[] = [
+  "milestone",
+  "local",
+  "critter",
+  "zine",
+  "town",
+];
 
 export const WEATHER_KINDS: readonly WeatherKind[] = [
   "rain",
@@ -58,6 +69,13 @@ export function isValidWeatherKind(value: unknown): value is WeatherKind {
   return (
     typeof value === "string" &&
     (WEATHER_KINDS as readonly string[]).includes(value)
+  );
+}
+
+export function isValidFieldNoteKind(value: unknown): value is FieldNoteKind {
+  return (
+    typeof value === "string" &&
+    (FIELD_NOTE_KINDS as readonly string[]).includes(value)
   );
 }
 
@@ -144,6 +162,7 @@ export function createDefaultState(): GameState {
     ],
     sketches: [],
     activeSketchId: null,
+    fieldNotes: [],
     unlockedStamps: [],
     lastJellyDate: null,
     lastTickAt: Date.now(),
@@ -251,6 +270,27 @@ export function hydrateSketch(raw: unknown): ZineSketch | null {
     dataUrl: sk.dataUrl,
     createdAt: typeof sk.createdAt === "number" ? sk.createdAt : Date.now(),
   };
+}
+
+export function hydrateFieldNote(raw: unknown): FieldNote | null {
+  if (!raw || typeof raw !== "object") return null;
+  const n = raw as Partial<FieldNote>;
+  if (typeof n.text !== "string" || !n.text.trim()) return null;
+
+  const note: FieldNote = {
+    id: typeof n.id === "string" && n.id ? n.id : makeId("note"),
+    at:
+      typeof n.at === "number" && Number.isFinite(n.at) ? n.at : Date.now(),
+    kind: isValidFieldNoteKind(n.kind) ? n.kind : "town",
+    icon: typeof n.icon === "string" && n.icon ? n.icon.slice(0, 24) : "pen",
+    text: n.text.trim().slice(0, 160),
+  };
+
+  if (isValidRoom(n.place)) note.place = n.place;
+  if (typeof n.critterId === "string" && n.critterId) {
+    note.critterId = n.critterId;
+  }
+  return note;
 }
 
 export function loadPersistedState(): GameState {
@@ -366,6 +406,14 @@ export function loadPersistedState(): GameState {
         ? parsed.activeSketchId
         : sketches[0]?.id ?? null;
 
+    const fieldNotes = Array.isArray(parsed.fieldNotes)
+      ? parsed.fieldNotes
+          .map(hydrateFieldNote)
+          .filter((n): n is FieldNote => n !== null)
+          .sort((a, b) => b.at - a.at)
+          .slice(0, MAX_FIELD_NOTES)
+      : [];
+
     const trackCount = MIX_TRACKS.length;
     const currentTrack =
       typeof parsed.currentTrack === "number" &&
@@ -391,6 +439,7 @@ export function loadPersistedState(): GameState {
       denFurniture,
       sketches,
       activeSketchId,
+      fieldNotes,
       unlockedStamps: Array.isArray(parsed.unlockedStamps)
         ? Array.from(
             new Set(

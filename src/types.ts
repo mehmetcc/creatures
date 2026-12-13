@@ -113,6 +113,24 @@ export interface ZineSketch {
   createdAt: number;
 }
 
+export type FieldNoteKind =
+  | "milestone"
+  | "local"
+  | "critter"
+  | "zine"
+  | "town";
+
+export interface FieldNote {
+  id: string;
+  at: number;
+  kind: FieldNoteKind;
+  /** Key into the inline SVG icon library (`ui/icons.ts`). Never an emoji. */
+  icon: string;
+  text: string;
+  place?: RoomId;
+  critterId?: string;
+}
+
 export interface PlayerProfile {
   handle: string;
   mood: string;
@@ -225,6 +243,7 @@ export interface GameState {
   denFurniture: PlacedFurniture[];
   sketches: ZineSketch[];
   activeSketchId: string | null;
+  fieldNotes: FieldNote[];
   unlockedStamps: string[];
   lastJellyDate: string | null;
   lastTickAt: number;

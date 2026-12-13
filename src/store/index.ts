@@ -1,6 +1,8 @@
 import { ITEMS_BY_ID, MIX_TRACKS, PAINT_BRUSHES, SPECIES } from "../data";
 import type {
   Critter,
+  FieldNote,
+  FieldNoteKind,
   GameState,
   MinigameId,
   PaintBrushId,
@@ -15,6 +17,7 @@ import type {
 import { applyWeatherTheme, randomWeather } from "../weather";
 import {
   MAX_CRITTERS,
+  MAX_FIELD_NOTES,
   MAX_SKETCHES,
   WEATHER_KINDS,
   clamp,
@@ -49,6 +52,38 @@ const DRIVEIN_REELS: string[] = [
   "Reel #5: 'The Last Payphone on Harbor Ave' — three friends wait out a storm with burnt coffee.",
 ];
 
+const MINIGAME_NOTE_LABELS: Record<MinigameId, string> = {
+  "berry-catch": "Vinyl Rescue",
+  "bubble-pop": "Static Burst",
+  "snowball-splat": "Wheatpaste Splat",
+  "pier-cast": "Midnight Pier Cast",
+  "spin-cycle": "Spin Cycle Sort",
+  "constellation-trace": "Starlight Trace",
+  "reel-focus": "16mm Reel Sync",
+};
+
+const MINIGAME_NOTE_ICONS: Record<MinigameId, string> = {
+  "berry-catch": "vinyl",
+  "bubble-pop": "arcade",
+  "snowball-splat": "brush",
+  "pier-cast": "moon",
+  "spin-cycle": "bag",
+  "constellation-trace": "star",
+  "reel-focus": "play",
+};
+
+const MINIGAME_NOTE_PLACES: Record<MinigameId, RoomId> = {
+  "berry-catch": "arcade",
+  "bubble-pop": "arcade",
+  "snowball-splat": "arcade",
+  "pier-cast": "cove",
+  "spin-cycle": "laundromat",
+  "constellation-trace": "overlook",
+  "reel-focus": "drivein",
+};
+
+const LOCAL_NOTE_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+
 type StateListener = (state: GameState) => void;
 type ToastListener = (toast: ToastMessage) => void;
 type WearableSlot = "hat" | "eyewear" | "top" | "neck";
@@ -80,6 +115,7 @@ export class GameStore {
   private lastTeaAt = 0;
   private lastMovieAt = 0;
   private movieReelIndex = 0;
+  private lastLocalNoteAt = new Map<string, number>();
 
   constructor() {
     this.state = loadPersistedState();
@@ -139,6 +175,34 @@ export class GameStore {
     }
   }
 
+  addFieldNote(
+    kind: FieldNoteKind,
+    text: string,
+    icon: string,
+    meta?: { place?: RoomId; critterId?: string }
+  ): FieldNote | null {
+    const clean = text.trim().slice(0, 160);
+    if (!clean) return null;
+    // Don't repeat the same line back-to-back.
+    if (this.state.fieldNotes[0]?.text === clean) return null;
+
+    const note: FieldNote = {
+      id: makeId("note"),
+      at: Date.now(),
+      kind,
+      icon,
+      text: clean,
+    };
+    if (meta?.place) note.place = meta.place;
+    if (meta?.critterId) note.critterId = meta.critterId;
+
+    this.state.fieldNotes.unshift(note);
+    if (this.state.fieldNotes.length > MAX_FIELD_NOTES) {
+      this.state.fieldNotes.length = MAX_FIELD_NOTES;
+    }
+    return note;
+  }
+
   private grantXp(critter: Critter, amount: number): void {
     if (amount <= 0) return;
     critter.xp += amount;
@@ -151,6 +215,12 @@ export class GameStore {
     if (leveledUp) {
       const bonusGp = 25;
       this.state.gp += bonusGp;
+      this.addFieldNote(
+        "critter",
+        `${critter.name} hit Level ${critter.level} after a long night.`,
+        "star",
+        { critterId: critter.id, place: "den" }
+      );
       this.pushToast({
         title: `${critter.name} reached Level ${critter.level}`,
         body: `Your bond deepened. Bonus +${bonusGp} GP.`,
@@ -165,6 +235,11 @@ export class GameStore {
     for (const stamp of newlyUnlocked) {
       this.state.unlockedStamps.push(stamp.id);
       this.state.gp += stamp.rewardGp;
+      this.addFieldNote(
+        "milestone",
+        `Earned the ${stamp.name} stamp.`,
+        "stamp"
+      );
       this.pushToast({
         title: `Stamp Unlocked: ${stamp.name}`,
         body: `${stamp.description} (+${stamp.rewardGp} GP)`,
@@ -212,6 +287,12 @@ export class GameStore {
 
     this.state.critters.push(critter);
     this.state.activeCritterId = critter.id;
+    this.addFieldNote(
+      "critter",
+      `${critter.name} moved into the attic.`,
+      "heart",
+      { critterId: critter.id, place: "den" }
+    );
     this.emit();
 
     this.pushToast({
@@ -538,6 +619,13 @@ export class GameStore {
     this.state.activeSketchId = sketch.id;
     this.state.stats.sketchesSaved += 1;
 
+    this.addFieldNote(
+      "zine",
+      `Taped "${sketch.title}" to the attic wall.`,
+      "sketchbook",
+      { place: "den" }
+    );
+
     const critter = this.getActiveCritter();
     if (critter) {
       this.grantXp(critter, 20);
@@ -619,6 +707,13 @@ export class GameStore {
     this.state.inventory[rewardItemId] =
       (this.state.inventory[rewardItemId] ?? 0) + 1;
     this.state.stats.jellyClaims += 1;
+
+    this.addFieldNote(
+      "town",
+      "Nora's pier pie was still warm.",
+      "coffee",
+      { place: "cove" }
+    );
 
     this.checkStamps();
     this.emit();
@@ -837,13 +932,25 @@ export class GameStore {
     this.emit();
   }
 
-  recordLocalTalk(): void {
+  recordLocalTalk(name?: string, line?: string): void {
     this.state.stats.localsSpokenTo += 1;
     const critter = this.getActiveCritter();
     if (critter) {
       critter.happiness = clamp(critter.happiness + 4, 0, 100);
       this.grantXp(critter, 10);
     }
+
+    if (name && line) {
+      const now = Date.now();
+      const lastAt = this.lastLocalNoteAt.get(name) ?? 0;
+      if (now - lastAt >= LOCAL_NOTE_COOLDOWN_MS) {
+        this.lastLocalNoteAt.set(name, now);
+        this.addFieldNote("local", `${name}: ${line}`, "pen", {
+          place: this.state.currentRoom,
+        });
+      }
+    }
+
     this.checkStamps();
     this.emit();
   }
@@ -860,6 +967,12 @@ export class GameStore {
     const isNewRecord = cleanScore > prevBest;
     if (isNewRecord) {
       this.state.stats.highScores[game] = cleanScore;
+      this.addFieldNote(
+        "milestone",
+        `New best at ${MINIGAME_NOTE_LABELS[game]}: ${cleanScore}.`,
+        MINIGAME_NOTE_ICONS[game],
+        { place: MINIGAME_NOTE_PLACES[game] }
+      );
     }
 
     this.state.gp += cleanGp;
