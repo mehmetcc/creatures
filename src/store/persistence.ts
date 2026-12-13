@@ -38,6 +38,7 @@ export const FIELD_NOTE_KINDS: readonly FieldNoteKind[] = [
 
 export const WEATHER_KINDS: readonly WeatherKind[] = [
   "rain",
+  "sunny",
   "clear",
   "overcast",
   "snow",

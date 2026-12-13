@@ -904,7 +904,7 @@ export class WorldEngine {
     renderAmbientMotes(ctx, this.atmosphere, this.elapsedTime);
 
     // 11. Analog film vignette
-    renderFilmVignette(ctx);
+    renderFilmVignette(ctx, weatherKind);
 
     // 12. Studio decorate banner (centered on screen regardless of cameraX)
     if (this.decorateMode && this.roomId === "den") {
@@ -952,7 +952,14 @@ export class WorldEngine {
   ): void {
     const bg = this.getReadyImage(room.bgImage);
     if (bg) {
+      ctx.save();
+      if (weatherKind === "sunny") {
+        ctx.filter = isOutdoorRoom(room.id)
+          ? "brightness(1.26) saturate(1.1) sepia(0.05)"
+          : "brightness(1.12) saturate(1.05)";
+      }
       ctx.drawImage(bg, 0, 0, room.worldWidth, CANVAS_H);
+      ctx.restore();
       renderBackgroundWeatherWash(ctx, room, weatherKind);
       return;
     }

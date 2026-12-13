@@ -16,6 +16,7 @@ export type IconName =
   | "heart"
   | "coffee"
   | "moon"
+  | "sun"
   | "star"
   | "profile"
   | "skull"
@@ -65,6 +66,8 @@ const ICON_PATHS: Record<IconName, string> = {
     '<path d="M2.5 5.2h7.8v5.2a2.8 2.8 0 0 1-2.8 2.8H5.3a2.8 2.8 0 0 1-2.8-2.8z"/><path d="M10.3 6.2h1.5a1.6 1.6 0 0 1 0 3.2h-1.5"/><path d="M4.8 2.2c0 1 .8 1 .8 2M7.6 2.2c0 1 .8 1 .8 2"/>',
   moon:
     '<path d="M11.6 9.8A5.2 5.2 0 0 1 5.2 3.4a5.4 5.4 0 1 0 6.4 6.4z"/>',
+  sun:
+    '<circle cx="7.5" cy="7.5" r="3"/><path d="M7.5 1.2v1.8M7.5 12v1.8M1.2 7.5h1.8M12 7.5h1.8M3 3l1.3 1.3M10.7 10.7 12 12M12 3l-1.3 1.3M4.3 10.7 3 12"/>',
   star:
     '<path d="m7.5 1.6 1.8 3.9 4.2.5-3.1 2.9.8 4.2-3.7-2.1-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z"/>',
   profile:
@@ -161,6 +164,8 @@ export function getStampSvgName(stampId: string): IconName {
 
 export function getWeatherIconName(kind: WeatherKind): IconName {
   switch (kind) {
+    case "sunny":
+      return "sun";
     case "clear":
       return "moon";
     case "overcast":

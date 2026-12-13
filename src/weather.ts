@@ -11,6 +11,11 @@ export const WEATHER_OPTIONS: {
     shortDesc: "wet cobblestones & puddle ripples",
   },
   {
+    kind: "sunny",
+    label: "Sunny",
+    shortDesc: "warm afternoon light & drifting pollen",
+  },
+  {
     kind: "clear",
     label: "Dusk",
     shortDesc: "warm twilight & drifting fireflies",
@@ -33,15 +38,26 @@ export const WEATHER_OPTIONS: {
 ];
 
 export function randomWeather(): WeatherKind {
-  const index = Math.floor(Math.random() * WEATHER_OPTIONS.length);
-  return WEATHER_OPTIONS[index].kind;
+  const hour = new Date().getHours();
+  const daylight = hour >= 7 && hour < 19;
+  // Lean toward daylight while the real sun is up, and toward dusk after dark.
+  const pool: WeatherKind[] = daylight
+    ? ["sunny", "sunny", "clear", "overcast", "rain", "storm", "snow"]
+    : ["clear", "clear", "overcast", "rain", "storm", "snow", "sunny"];
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
-export function mapWmoCodeToWeather(code: number): WeatherKind {
+export function mapWmoCodeToWeather(
+  code: number,
+  isDay = true
+): WeatherKind {
   if (code === 0 || code === 1) {
-    return "clear";
+    return isDay ? "sunny" : "clear";
   }
-  if (code === 2 || code === 3 || code === 45 || code === 48) {
+  if (code === 2) {
+    return isDay ? "sunny" : "overcast";
+  }
+  if (code === 3 || code === 45 || code === 48) {
     return "overcast";
   }
   if (
@@ -67,6 +83,7 @@ interface OpenMeteoResponse {
   current?: {
     weather_code?: unknown;
     temperature_2m?: unknown;
+    is_day?: unknown;
   };
 }
 
@@ -136,7 +153,7 @@ export async function fetchLocalWeather(): Promise<
     pos.lat.toFixed(4)
   )}&longitude=${encodeURIComponent(
     pos.lon.toFixed(4)
-  )}&current=weather_code,temperature_2m`;
+  )}&current=weather_code,temperature_2m,is_day`;
 
   const controller =
     typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -160,6 +177,7 @@ export async function fetchLocalWeather(): Promise<
     const data = (await response.json()) as OpenMeteoResponse;
     const rawCode = data?.current?.weather_code;
     const rawTemp = data?.current?.temperature_2m;
+    const rawIsDay = data?.current?.is_day;
 
     if (typeof rawCode !== "number" || !Number.isFinite(rawCode)) {
       return {
@@ -168,7 +186,8 @@ export async function fetchLocalWeather(): Promise<
       };
     }
 
-    const kind = mapWmoCodeToWeather(rawCode);
+    const isDay = typeof rawIsDay === "number" ? rawIsDay === 1 : true;
+    const kind = mapWmoCodeToWeather(rawCode, isDay);
     const tempC =
       typeof rawTemp === "number" && Number.isFinite(rawTemp)
         ? Math.round(rawTemp)

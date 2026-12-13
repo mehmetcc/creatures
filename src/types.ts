@@ -57,7 +57,13 @@ export type MinigameId =
   | "constellation-trace"
   | "reel-focus";
 
-export type WeatherKind = "rain" | "clear" | "overcast" | "snow" | "storm";
+export type WeatherKind =
+  | "rain"
+  | "sunny"
+  | "clear"
+  | "overcast"
+  | "snow"
+  | "storm";
 
 export interface WeatherState {
   kind: WeatherKind;

@@ -286,7 +286,7 @@ export const LOCAL_CHARACTERS: LocalCharacterDef[] = [
     neck: "electric-guitar",
     paintBrush: "zine",
     talkSfx: "guitar",
-    when: { hours: [16, 2], weather: ["clear", "overcast"] },
+    when: { hours: [16, 2], weather: ["sunny", "clear", "overcast"] },
     lines: RUE_LINES,
   },
   {
@@ -404,7 +404,7 @@ export const LOCAL_CHARACTERS: LocalCharacterDef[] = [
     top: "tee-pulsar",
     neck: null,
     paintBrush: "classic",
-    when: { hours: [19, 2], weather: ["clear", "overcast"] },
+    when: { hours: [19, 2], weather: ["sunny", "clear", "overcast"] },
     lines: [
       "Park on the left, speaker on the window, and do not tell Mina about the extra butter.",
       "Double feature means two intermissions and one very long conversation with the fog.",

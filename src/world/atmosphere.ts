@@ -61,6 +61,16 @@ export interface FireflyMote {
   color: string;
 }
 
+export interface PollenMote {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  phase: number;
+  alpha: number;
+}
+
 export interface PuddleRipple {
   x: number;
   y: number;
@@ -76,6 +86,7 @@ export interface AtmosphereState {
   snowflakes: SnowFlake[];
   fogBanks: FogBank[];
   fireflies: FireflyMote[];
+  pollen: PollenMote[];
   puddleRipples: PuddleRipple[];
   lightningTimer: number;
   lightningAlpha: number;
@@ -127,6 +138,7 @@ export function initWeatherAndMotes(roomId: RoomId): AtmosphereState {
     snowflakes: [],
     fogBanks: [],
     fireflies: [],
+    pollen: [],
     puddleRipples: [],
     lightningTimer: randRange(7, 13),
     lightningAlpha: 0,
@@ -184,6 +196,19 @@ export function initWeatherAndMotes(roomId: RoomId): AtmosphereState {
         phase: randRange(0, Math.PI * 2),
         pulseSpeed: randRange(1.6, 3.2),
         color: pickRandom(fireflyColors),
+      });
+    }
+
+    // Sunlit pollen drifting up through the afternoon light
+    for (let i = 0; i < 34; i++) {
+      state.pollen.push({
+        x: randRange(10, CANVAS_W - 10),
+        y: randRange(20, CANVAS_H - 30),
+        vx: randRange(-6, 10),
+        vy: randRange(-16, -5),
+        radius: randRange(0.9, 2.2),
+        phase: randRange(0, Math.PI * 2),
+        alpha: randRange(0.18, 0.42),
       });
     }
 
@@ -352,6 +377,15 @@ export function updateWeatherAndMotes(
         if (fly.y < 24) fly.y = CANVAS_H - 45;
         if (fly.y > CANVAS_H - 40) fly.y = 28;
       }
+    } else if (weatherKind === "sunny") {
+      for (const mote of state.pollen) {
+        mote.x += (mote.vx + Math.sin(elapsedTime * 0.6 + mote.phase) * 5) * dt;
+        mote.y += mote.vy * dt;
+        if (mote.x < -12) mote.x = CANVAS_W + 12;
+        if (mote.x > CANVAS_W + 12) mote.x = -12;
+        if (mote.y < -12) mote.y = CANVAS_H + 12;
+        if (mote.y > CANVAS_H + 12) mote.y = -12;
+      }
     }
 
     // Always finish fading out any active puddle ripples cleanly
@@ -392,6 +426,15 @@ export function renderBackgroundWeatherWash(
       grad.addColorStop(1, "rgba(15, 23, 42, 0.16)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, CANVAS_H);
+    } else if (weatherKind === "sunny") {
+      // Daylight exposure lift: cool sky at the top, warm sun through the scene
+      ctx.globalCompositeOperation = "screen";
+      const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+      grad.addColorStop(0, "rgba(128, 186, 230, 0.24)");
+      grad.addColorStop(0.4, "rgba(255, 222, 160, 0.2)");
+      grad.addColorStop(1, "rgba(255, 186, 110, 0.14)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, CANVAS_H);
     } else if (weatherKind === "clear") {
       // Warm amber-rose golden dusk atmospheric glow
       const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
@@ -426,9 +469,16 @@ export function renderBackgroundWeatherWash(
       ctx.fillRect(0, 0, width, CANVAS_H);
     }
   } else {
-    // Base cozy indoor wash
-    ctx.fillStyle =
-      room.id === "arcade" ? "rgba(18, 12, 32, 0.14)" : "rgba(24, 16, 28, 0.08)";
+    // Base cozy indoor wash; sunny warms the room instead of darkening it
+    if (weatherKind === "sunny") {
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = "rgba(255, 214, 150, 0.12)";
+    } else {
+      ctx.fillStyle =
+        room.id === "arcade"
+          ? "rgba(18, 12, 32, 0.14)"
+          : "rgba(24, 16, 28, 0.08)";
+    }
     ctx.fillRect(0, 0, width, CANVAS_H);
   }
   ctx.restore();
@@ -605,6 +655,75 @@ function renderFireflies(
   ctx.restore();
 }
 
+function renderSunRays(
+  ctx: CanvasRenderingContext2D,
+  elapsedTime: number
+): void {
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const drift = Math.sin(elapsedTime * 0.07) * 22;
+  const beams = [
+    { x: -120 + drift, w: 150, alpha: 0.1 },
+    { x: 60 + drift * 0.7, w: 80, alpha: 0.075 },
+    { x: 230 + drift * 0.4, w: 180, alpha: 0.055 },
+  ];
+
+  for (const beam of beams) {
+    const grad = ctx.createLinearGradient(
+      beam.x,
+      0,
+      beam.x + 360,
+      CANVAS_H
+    );
+    grad.addColorStop(0, `rgba(255, 240, 196, ${beam.alpha})`);
+    grad.addColorStop(0.55, `rgba(255, 224, 166, ${(beam.alpha * 0.45).toFixed(3)})`);
+    grad.addColorStop(1, "rgba(255, 224, 166, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(beam.x, 0);
+    ctx.lineTo(beam.x + beam.w, 0);
+    ctx.lineTo(beam.x + beam.w + 260, CANVAS_H);
+    ctx.lineTo(beam.x + 200, CANVAS_H);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function renderSunFlare(
+  ctx: CanvasRenderingContext2D,
+  elapsedTime: number
+): void {
+  const cx = CANVAS_W * 0.78 + Math.sin(elapsedTime * 0.05) * 9;
+  const cy = CANVAS_H * 0.16;
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 150);
+  glow.addColorStop(0, "rgba(255, 246, 210, 0.3)");
+  glow.addColorStop(0.35, "rgba(255, 218, 148, 0.14)");
+  glow.addColorStop(1, "rgba(255, 218, 148, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(cx - 150, cy - 150, 300, 300);
+  ctx.restore();
+}
+
+function renderPollen(
+  ctx: CanvasRenderingContext2D,
+  pollen: PollenMote[],
+  elapsedTime: number
+): void {
+  ctx.save();
+  for (const mote of pollen) {
+    const twinkle = 0.55 + 0.45 * Math.sin(elapsedTime * 1.5 + mote.phase);
+    ctx.globalAlpha = mote.alpha * twinkle;
+    ctx.fillStyle = "rgba(255, 232, 170, 1)";
+    ctx.beginPath();
+    ctx.arc(mote.x, mote.y, mote.radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function renderWeatherOverlay(
   ctx: CanvasRenderingContext2D,
   state: AtmosphereState,
@@ -624,6 +743,11 @@ export function renderWeatherOverlay(
       break;
     case "overcast":
       renderFogBanks(ctx, state.fogBanks, elapsedTime);
+      break;
+    case "sunny":
+      renderSunRays(ctx, elapsedTime);
+      renderSunFlare(ctx, elapsedTime);
+      renderPollen(ctx, state.pollen, elapsedTime);
       break;
     case "clear":
       renderGoldenDuskGlow(ctx);
@@ -667,6 +791,10 @@ export function renderIndoorWindowTint(
   ctx.save();
   let tint = "rgba(56, 82, 130, 0.08)";
   switch (weatherKind) {
+    case "sunny":
+      // Strong warm daylight falling through the windows
+      tint = "rgba(255, 208, 138, 0.14)";
+      break;
     case "clear":
       // Warm golden dusk glow filtering through indoor windows
       tint = "rgba(251, 180, 96, 0.075)";
@@ -696,7 +824,11 @@ export function renderIndoorWindowTint(
   ctx.restore();
 }
 
-export function renderFilmVignette(ctx: CanvasRenderingContext2D): void {
+export function renderFilmVignette(
+  ctx: CanvasRenderingContext2D,
+  weatherKind?: WeatherKind
+): void {
+  const sunny = weatherKind === "sunny";
   ctx.save();
   const grad = ctx.createRadialGradient(
     CANVAS_W / 2,
@@ -706,9 +838,15 @@ export function renderFilmVignette(ctx: CanvasRenderingContext2D): void {
     CANVAS_H / 2,
     CANVAS_W * 0.68
   );
-  grad.addColorStop(0, "rgba(18, 13, 28, 0)");
-  grad.addColorStop(0.7, "rgba(18, 13, 28, 0.14)");
-  grad.addColorStop(1, "rgba(12, 9, 20, 0.42)");
+  grad.addColorStop(0, sunny ? "rgba(255, 220, 160, 0)" : "rgba(18, 13, 28, 0)");
+  grad.addColorStop(
+    0.7,
+    sunny ? "rgba(176, 118, 58, 0.05)" : "rgba(18, 13, 28, 0.14)"
+  );
+  grad.addColorStop(
+    1,
+    sunny ? "rgba(118, 72, 32, 0.16)" : "rgba(12, 9, 20, 0.42)"
+  );
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
   ctx.restore();
