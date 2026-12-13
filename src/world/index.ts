@@ -38,6 +38,7 @@ import {
   renderWeatherOverlay,
   updateWeatherAndMotes,
 } from "./atmosphere";
+import { buildPresenceContext, presenceKey } from "./localPresence";
 import {
   type Actor,
   type Particle,
@@ -127,6 +128,8 @@ export class WorldEngine {
 
   private stepRecordAccum = 0;
   private localDialogueIndices = new Map<string, number>();
+  private presenceTimer = 0;
+  private currentPresenceKey = "";
 
   private boundPointerMove: (e: PointerEvent) => void;
   private boundPointerDown: (e: PointerEvent) => void;
@@ -160,7 +163,13 @@ export class WorldEngine {
     preloadSpeciesImages();
     preloadFurnitureImages();
     this.preloadAssets();
-    this.actors = populateRoomActors(this.roomId, this.localDialogueIndices);
+    const presence = buildPresenceContext(new Date(), state.weather.kind);
+    this.currentPresenceKey = presenceKey(presence);
+    this.actors = populateRoomActors(
+      this.roomId,
+      this.localDialogueIndices,
+      presence
+    );
     this.atmosphere = initWeatherAndMotes(this.roomId);
 
     this.boundPointerMove = (e) => this.handlePointerMove(e);
@@ -238,7 +247,16 @@ export class WorldEngine {
 
     this.particles = [];
     this.ripples = [];
-    this.actors = populateRoomActors(roomId, this.localDialogueIndices);
+    const presence = buildPresenceContext(
+      new Date(),
+      store.getState().weather.kind
+    );
+    this.currentPresenceKey = presenceKey(presence);
+    this.actors = populateRoomActors(
+      roomId,
+      this.localDialogueIndices,
+      presence
+    );
     this.atmosphere = initWeatherAndMotes(roomId);
 
     this.spawnBurst(this.player.x, this.player.y - 34, "#f4eedf", "✦");
@@ -678,8 +696,33 @@ export class WorldEngine {
   // Simulation Update
   // ---------------------------------------------------------------------------
 
+  private refreshLocalPresence(): void {
+    const presence = buildPresenceContext(
+      new Date(),
+      store.getState().weather.kind
+    );
+    const key = presenceKey(presence);
+    if (key === this.currentPresenceKey) return;
+    this.currentPresenceKey = key;
+    if (this.roomId === "den") return;
+
+    this.actors = populateRoomActors(
+      this.roomId,
+      this.localDialogueIndices,
+      presence
+    );
+    this.pendingTalkActor = null;
+    this.hoveredActor = null;
+  }
+
   private update(dt: number): void {
     this.elapsedTime += dt;
+
+    this.presenceTimer += dt;
+    if (this.presenceTimer >= 2) {
+      this.presenceTimer = 0;
+      this.refreshLocalPresence();
+    }
 
     // Sync active critter state (paintBrush, 3 wearables, needs) from store
     syncPlayerFromStore(this.player);

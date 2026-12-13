@@ -7,7 +7,6 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
    - `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`
    - `npm run build`
    - `xmllint --noout public/assets/*.svg public/assets/furniture/*.svg` (whenever SVGs are added or edited)
-   - `find src -type f \( -name "*.ts" -o -name "*.css" \) | xargs wc -l | sort -nr` (ensure every source file remains `< 1,000` lines)
 2. **Commit, sign & push your work**:
    - Stage and commit all changes on `main` with a concise, descriptive message and sign/attribute your commit (e.g., `git commit -s -m "..."` or adding a `Signed-off-by:` / `Co-authored-by:` trailer identifying the agent/session).
    - Push to `origin main` (`git push origin main`).
@@ -20,7 +19,6 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
 - `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` — strict type & unused-symbol check
 - `npm run build` — runs `tsc --noEmit && vite build` into `dist/` (always run before pushing)
 - `xmllint --noout public/assets/*.svg public/assets/furniture/*.svg` — validate all SVG assets
-- `find src -type f \( -name "*.ts" -o -name "*.css" \) | xargs wc -l | sort -nr` — check file sizes (keep every file `< 1,000` lines)
 - Pushing to `main` triggers `.github/workflows/deploy.yml` to build and deploy to GitHub Pages.
 
 ## Module Map (`src/`)
@@ -30,10 +28,11 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
 - `src/data/` — Static catalogs (barrel `index.ts`):
   - `species.ts` — 8 playable species (`SPECIES`, `SPECIES_LIST`) & 6 `PAINT_BRUSHES`
   - `items.ts` & `locationItems.ts` — `SHOP_ITEMS`, `ITEMS_BY_ID` across 8 distinct, non-overlapping shops (`vinyl`, `thrift`, `tric`, `pier`, `laundromat`, `greenhouse`, `drivein`, `overlook`) covering foods, 4-slot wearables, paint brushes, 10 rock/90s/00s `poster` items, 3 guitar vinyls, and studio/location furniture
-  - `world.ts` — 10 traversable `ROOMS` (`den`, `plaza`, `shop`, `thrift`, `laundromat`, `arcade`, `overlook`, `drivein`, `cove`, `greenhouse`) & 13 named `LOCAL_CHARACTERS`
+  - `world.ts` — 10 traversable `ROOMS` (`den`, `plaza`, `shop`, `thrift`, `laundromat`, `arcade`, `overlook`, `drivein`, `cove`, `greenhouse`)
+  - `locals.ts` — `LOCAL_CHARACTERS`: 22 named townsfolk placements (21 people, Rue has two weather-dependent spots) with species, outfits, dialogue, shop links, and optional `when` availability rules
   - `lore.ts` — `STAMPS`, `MIX_TRACKS`, `MOOD_OPTIONS`, `SAFE_CHAT_PHRASES`, `EMOTES`
 - `src/store/` — Reactive state & persistence (`store` singleton, `localStorage` key `creatures_save_v3`):
-  - `index.ts` — `GameStore` actions (pet care, shop, furniture, wearables, brushes, sketches, weather, profile, room rituals)
+  - `index.ts` — `GameStore` actions (pet care, shop, furniture, wearables, brushes, sketches, weather, profile, room rituals, field-note diary)
   - `persistence.ts` — default state, backwards-compatible defensive hydration, `localStorage` I/O
   - `stamps.ts` — automatic stamp unlock evaluator
 - `src/audio/` — Zero-dependency Web Audio synthesizer (`sfx` singleton):
@@ -48,6 +47,7 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
 - `src/world/` — 800×520 viewport over panoramic `worldWidth` 2.5D room canvas (`WorldEngine`):
   - `index.ts` — lifecycle, panoramic `cameraX` scrolling, pointer/drag/decorate loop, room switching
   - `actors.ts` — player, Attic squad roommates, story locals, waddle physics, Y-depth perspective scaling (`68px–86px`), emotional slump
+  - `localPresence.ts` — pure availability helpers (`buildPresenceContext`, `isLocalAvailable`, `localsForRoom`, `presenceKey`); no store or DOM coupling
   - `furniture.ts` — `FURNITURE_SPECS`, hand-inked SVG prop sprite cache (`public/assets/furniture/*.svg`)
   - `atmosphere.ts` — 5-mode weather FX (`rain`, `clear`, `overcast`, `snow`, `storm`), indoor tints, hover-only hotspots, pinned Polaroid wall (`370, 128` in `den`)
   - `interactions.ts` — furniture click behaviors (including `guitarRiff` vinyls), local/squad interactions, and hotspot actions
@@ -59,7 +59,7 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
   - `index.ts` — DOM mount, store subscription, live Polaroid preview, global event delegation
   - `icons.ts` — hand-inked inline SVG icon library (`iconSvg`)
   - `shell.ts` — header, Mixtape, Weather popover, 224px pet Polaroid sidebar, thought bar
-  - `modals.ts` — HTML builders for Adoption, 10-location `island-map.svg` Town Map, Sketchpad, Stamps, Profile, Minigame/Arcade frame
+  - `modals.ts` — HTML builders for Adoption, 10-location `island-map.svg` Town Map, Sketchpad, Stamps, Profile (Identity + Field Notes tabs), Minigame/Arcade frame
   - `shopWardrobeModals.ts` — HTML builders for all 8 distinct shops with multi-category tabs & live Try-On Mirror, 4-slot Wardrobe (`top`, `hat`, `eyewear`, `neck`), Paint Brushes, Snacks, and Studio/Posters
   - `modalControllers.ts` — modal event controllers, live Dress-Up & Try-On Mirror canvas previews, Sketchpad & Arcade mounting
 - `src/styles/` — Split CSS (`index.css` imports `tokens.css`, `layout.css`, `modals.css`)
@@ -77,6 +77,10 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
 4. **Adding a Room or Landmark**:
    - Create `public/assets/room-<id>.svg` (`viewBox="0 0 <worldWidth> 520"`, walkable floor across `y: 260..495`, no characters/text).
    - Add to `RoomId` (`src/types.ts`), `ROOMS` (`src/data/world.ts`), `MAP_PINS` (`src/ui/modals.ts`), and illustrate the landmark at matching `%` coordinates on `public/assets/island-map.svg` (`960×600`).
+5. **Adding a Local or Street Character**:
+   - Append a `LocalCharacterDef` to `LOCAL_CHARACTERS` in `src/data/locals.ts`. Use a unique `id`, place them away from existing locals, and write four lines in the town's voice.
+   - Gate them with `when` (`hours`, `weather`, `weekdays`, `chance`) instead of piling permanent bodies into every room. Reuse `identity` when one person appears in more than one spot (see Rue).
+   - Presence is evaluated by `src/world/localPresence.ts`; no additional wiring in `actors.ts` is needed.
 
 ## Design & Asset Invariants
 1. **Single-player only**: Never add fake online counters or fake MMO player clones. Use named `LOCAL_CHARACTERS` and your own adopted squad in `den`.
@@ -84,5 +88,15 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
 3. **Distinct traversable shops & location games**: Shops (`vinyl`, `thrift`, `tric`, `pier`, `laundromat`, `greenhouse`, `drivein`, `overlook`) have zero overlapping items and are entered in-world (never add a shortcut Shop button to the top bar). Location minigames render their own venue title rather than TRIC Arcade chrome.
 4. **Panoramic camera coordinates**: Pointer X must include `cameraX` offset; hover pills and speech bubbles clamp against `room.worldWidth` / viewport bounds.
 5. **Asset paths**: Vite uses `base: "/creatures/"`. Files in `public/assets/...` are referenced as `/creatures/assets/...`.
-6. **Deslopified UI & File Size**: No news tickers, no redundant nav menus, no walls of filler copy, no stock OS emojis in main chrome, and keep every file in `src/` strictly `< 1,000` lines.
+6. **Deslopified UI**: No news tickers, no redundant nav menus, no walls of filler copy, no stock OS emojis in main chrome. Write copy like a person, not a landing page.
 7. **Persistence safety**: Save key is `creatures_save_v3`. Always hydrate new fields defensively in `src/store/persistence.ts` so existing player saves never break.
+
+## Maintainability for Agents
+- **Write for the next agent, not the compiler.** If someone needs a tour to find where a behavior lives, the module is wrong.
+- **Separate data, behavior, and presentation.** Catalogs live in `src/data/`, pure logic in small helpers (see `localPresence.ts`), state in `src/store/`, DOM strings in `src/ui/`, and canvas drawing in `src/renderer/` or `src/world/`.
+- **Split by responsibility, not line count.** There is no hard line limit. A 400-line module with one job is fine; a 900-line module doing four jobs is not. When a file starts collecting unrelated exports, extract the new concern.
+- **Compose small types.** Prefer a focused interface plus a nested options type over one wide object with a dozen optional fields.
+- **Keep functions readable in one screen.** If you have to scroll to follow it, extract the inner branch or the repeated block.
+- **Name by domain.** `localPresence`, `fieldNotes`, `shopWardrobeModals` — not `utils`, `helpers`, or `misc`.
+- **Persist deliberately.** Every new `GameState` field needs a default in `createDefaultState`, a defensive hydrator, and a cap if it is a list.
+- **Comment invariants, not syntax.** Explain why a clamp, seed, or ordering exists so the next agent does not "simplify" it into a bug.

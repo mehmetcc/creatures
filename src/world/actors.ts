@@ -6,11 +6,12 @@ import type {
   RoomId,
   SpeciesId,
 } from "../types";
-import { LOCAL_CHARACTERS, ROOMS, SPECIES } from "../data";
+import { ROOMS, SPECIES } from "../data";
 import { store } from "../store";
 import { sfx } from "../audio";
 import { drawCritterAt } from "../renderer";
 import { CANVAS_W } from "./atmosphere";
+import { type PresenceContext, localsForRoom } from "./localPresence";
 
 export const CRITTER_HEIGHT = 84;
 export const PLAYER_SPEED = 192;
@@ -166,13 +167,6 @@ export function getActiveCritterFromStore(): Critter | null {
   );
 }
 
-function getLocalCharactersList(): LocalCharacterDef[] {
-  if (Array.isArray(LOCAL_CHARACTERS)) {
-    return LOCAL_CHARACTERS;
-  }
-  return Object.values(LOCAL_CHARACTERS as Record<string, LocalCharacterDef>);
-}
-
 export function isActorLowNeed(actor: Actor): boolean {
   return actor.hunger < 35 || actor.happiness < 35 || actor.energy < 35;
 }
@@ -320,18 +314,20 @@ export function syncDenSquadActors(roomId: RoomId, existingActors: Actor[]): Act
 
 export function populateRoomActors(
   roomId: RoomId,
-  localDialogueIndices: Map<string, number>
+  localDialogueIndices: Map<string, number>,
+  presence: PresenceContext
 ): Actor[] {
   if (roomId === "den") {
     return syncDenSquadActors(roomId, []);
   }
 
-  // Public rooms: ONLY the room's named story townsperson(s) from LOCAL_CHARACTERS
+  // Public rooms: only locals whose availability rules match right now.
   const actors: Actor[] = [];
   const roomWidth = ROOMS[roomId]?.worldWidth ?? CANVAS_W;
-  const locals = getLocalCharactersList().filter((loc) => loc.room === roomId);
+  const locals = localsForRoom(roomId, presence);
   for (const loc of locals) {
-    const savedIdx = localDialogueIndices.get(loc.id) ?? 0;
+    const dialogueKey = loc.identity ?? loc.id;
+    const savedIdx = localDialogueIndices.get(dialogueKey) ?? 0;
     actors.push({
       id: loc.id,
       kind: "local",

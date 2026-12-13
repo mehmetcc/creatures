@@ -164,6 +164,17 @@ export interface StampInfo {
   rewardGp: number;
 }
 
+export interface LocalAvailability {
+  /** Local-hour window, start inclusive, end exclusive. Wraps when start > end. */
+  hours?: [number, number];
+  /** Only appear while one of these weather kinds is active. */
+  weather?: WeatherKind[];
+  /** 0 = Sunday .. 6 = Saturday. Omit for every day. */
+  weekdays?: number[];
+  /** 0..1, resolved once per calendar day so locals never flicker mid-session. */
+  chance?: number;
+}
+
 export interface LocalCharacterDef {
   id: string;
   name: string;
@@ -179,6 +190,12 @@ export interface LocalCharacterDef {
   paintBrush: PaintBrushId;
   /** If set, talking to this NPC also offers to open their shop */
   shopId?: ShopId;
+  /** Presence rules; omitted means always available. */
+  when?: LocalAvailability;
+  /** Shared across multiple placements of the same person (dialogue and notes). */
+  identity?: string;
+  /** Optional sound when the player talks to them. */
+  talkSfx?: "guitar";
   lines: string[];
 }
 

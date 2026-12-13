@@ -217,7 +217,10 @@ export function interactWithActor(ctx: InteractionContext, target: Actor): void 
         ? lines[target.dialogueIndex % lines.length]
         : "rain's been good for the records tonight.";
     target.dialogueIndex = (target.dialogueIndex + 1) % Math.max(1, lines.length);
-    ctx.localDialogueIndices.set(target.localDef.id, target.dialogueIndex);
+    ctx.localDialogueIndices.set(
+      target.localDef.identity ?? target.localDef.id,
+      target.dialogueIndex
+    );
 
     target.speech = {
       text: line,
@@ -226,7 +229,11 @@ export function interactWithActor(ctx: InteractionContext, target: Actor): void 
       isThought: false,
     };
     ctx.spawnBurst(target.x, target.y - 54, "#2dd4bf", "✦");
-    sfx.pop();
+    if (target.localDef.talkSfx === "guitar") {
+      sfx.guitarRiff((target.dialogueIndex % 3) as 0 | 1 | 2);
+    } else {
+      sfx.pop();
+    }
     store.recordLocalTalk(target.localDef.name, line);
     if (target.localDef.shopId) {
       sfx.door();
