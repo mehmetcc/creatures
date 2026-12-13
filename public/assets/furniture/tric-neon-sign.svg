@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 96" width="130" height="96">
+  <defs>
+    <radialGradient id="tric-wall-crimson" cx="44%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff2e58" stop-opacity="0.34"/>
+      <stop offset="58%" stop-color="#b82246" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#1d1822" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tric-wall-cyan" cx="62%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#2ee8ff" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#1f8fa3" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#1d1822" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tric-plate" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2c2736"/>
+      <stop offset="55%" stop-color="#1f1b27"/>
+      <stop offset="100%" stop-color="#15121b"/>
+    </linearGradient>
+    <filter id="tric-neon-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+  </defs>
+
+  <!-- Subtle dual-tone ambient wall glow around sign -->
+  <ellipse cx="58" cy="48" rx="60" ry="44" fill="url(#tric-wall-crimson)"/>
+  <ellipse cx="76" cy="48" rx="50" ry="40" fill="url(#tric-wall-cyan)"/>
+
+  <!-- Wall mounting brackets (left & right iron standoffs) -->
+  <g stroke="#1d1822" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Bracket drop shadows -->
+    <rect x="9" y="25" width="12" height="10" rx="2" fill="rgba(20,14,26,0.32)" stroke="none" transform="translate(2.5 3.5)"/>
+    <rect x="9" y="61" width="12" height="10" rx="2" fill="rgba(20,14,26,0.32)" stroke="none" transform="translate(2.5 3.5)"/>
+    <rect x="109" y="25" width="12" height="10" rx="2" fill="rgba(20,14,26,0.32)" stroke="none" transform="translate(2.5 3.5)"/>
+    <rect x="109" y="61" width="12" height="10" rx="2" fill="rgba(20,14,26,0.32)" stroke="none" transform="translate(2.5 3.5)"/>
+
+    <!-- Left brackets -->
+    <rect x="9" y="25" width="12" height="10" rx="2" fill="#3a3447" stroke-width="2.6"/>
+    <circle cx="13.5" cy="30" r="1.6" fill="#8c8794" stroke="none"/>
+    <rect x="9" y="61" width="12" height="10" rx="2" fill="#3a3447" stroke-width="2.6"/>
+    <circle cx="13.5" cy="66" r="1.6" fill="#8c8794" stroke="none"/>
+
+    <!-- Right brackets -->
+    <rect x="109" y="25" width="12" height="10" rx="2" fill="#3a3447" stroke-width="2.6"/>
+    <circle cx="116.5" cy="30" r="1.6" fill="#8c8794" stroke="none"/>
+    <rect x="109" y="61" width="12" height="10" rx="2" fill="#3a3447" stroke-width="2.6"/>
+    <circle cx="116.5" cy="66" r="1.6" fill="#8c8794" stroke="none"/>
+  </g>
+
+  <!-- Short hanging power lead curling cleanly at bottom-right -->
+  <path d="M 102 80 Q 105 90, 96 92" fill="none" stroke="#1d1822" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M 102 80 Q 105 90, 96 92" fill="none" stroke="#3b3547" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Backing plate wall drop shadow -->
+  <rect x="18" y="13" width="94" height="70" rx="8" fill="rgba(16,10,20,0.42)" transform="translate(3 4)"/>
+
+  <!-- Dark-charcoal metal backing plate -->
+  <rect x="18" y="13" width="94" height="70" rx="8" fill="url(#tric-plate)" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Inner stamped metal bezel groove -->
+  <rect x="23" y="18" width="84" height="60" rx="5" fill="none" stroke="#3b3547" stroke-width="1.4" opacity="0.75"/>
+
+  <!-- Metallic corner rivets -->
+  <g fill="#5b546b" stroke="#1d1822" stroke-width="1.2">
+    <circle cx="26" cy="21" r="2.1"/>
+    <circle cx="104" cy="21" r="2.1"/>
+    <circle cx="26" cy="75" r="2.1"/>
+    <circle cx="104" cy="75" r="2.1"/>
+  </g>
+
+  <!-- Subtle diagonal sheen across brushed metal plate -->
+  <path d="M 24 28 L 40 16 L 52 16 L 24 40 Z" fill="#efe6d5" opacity="0.06"/>
+  <path d="M 24 46 L 60 16 L 67 16 L 24 53 Z" fill="#efe6d5" opacity="0.04"/>
+
+  <!-- Crimson & cyan reflections cast onto the dark metal backing plate -->
+  <ellipse cx="62" cy="48" rx="34" ry="23" fill="url(#tric-wall-crimson)" opacity="0.75"/>
+  <ellipse cx="70" cy="48" rx="24" ry="20" fill="url(#tric-wall-cyan)" opacity="0.65"/>
+
+  <!-- Glowing Crimson Neon Heart Outline -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Wide blurred neon halo -->
+    <path d="M 62 34 C 57 24, 41 23, 38 35 C 35 46, 48 56, 62 67 C 76 56, 89 46, 86 35 C 83 23, 67 24, 62 34 Z"
+          stroke="#ff2450" stroke-width="7.5" opacity="0.48" filter="url(#tric-neon-blur)"/>
+    <!-- Mid crimson glow -->
+    <path d="M 62 34 C 57 24, 41 23, 38 35 C 35 46, 48 56, 62 67 C 76 56, 89 46, 86 35 C 83 23, 67 24, 62 34 Z"
+          stroke="#ff3d66" stroke-width="4.6" opacity="0.75"/>
+    <!-- Crisp glass neon tube -->
+    <path d="M 62 34 C 57 24, 41 23, 38 35 C 35 46, 48 56, 62 67 C 76 56, 89 46, 86 35 C 83 23, 67 24, 62 34 Z"
+          stroke="#ff8da6" stroke-width="2.4"/>
+    <!-- Hot plasma core -->
+    <path d="M 62 34 C 57 24, 41 23, 38 35 C 35 46, 48 56, 62 67 C 76 56, 89 46, 86 35 C 83 23, 67 24, 62 34 Z"
+          stroke="#fff0f4" stroke-width="1"/>
+  </g>
+
+  <!-- Tube standoff caps on heart -->
+  <g fill="#1d1822">
+    <circle cx="38" cy="38" r="1.8"/>
+    <circle cx="86" cy="38" r="1.8"/>
+    <circle cx="62" cy="67" r="1.8"/>
+  </g>
+
+  <!-- Electric Cyan / Teal Lightning Bolt Neon Tube -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Wide blurred cyan neon halo -->
+    <polyline points="75,20 57,45 68,46 53,73"
+              stroke="#14e4ff" stroke-width="7.5" opacity="0.52" filter="url(#tric-neon-blur)"/>
+    <!-- Mid electric cyan-teal glow -->
+    <polyline points="75,20 57,45 68,46 53,73"
+              stroke="#2ee8ff" stroke-width="4.4" opacity="0.82"/>
+    <!-- Crisp cyan glass tube -->
+    <polyline points="75,20 57,45 68,46 53,73"
+              stroke="#8ef5ff" stroke-width="2.3"/>
+    <!-- Hot white-cyan plasma core -->
+    <polyline points="75,20 57,45 68,46 53,73"
+              stroke="#f2feff" stroke-width="1"/>
+  </g>
+
+  <!-- Rubber neon electrode caps at lightning bolt ends -->
+  <circle cx="75" cy="20" r="2" fill="#1d1822" stroke="#3b3547" stroke-width="0.9"/>
+  <circle cx="53" cy="73" r="2" fill="#1d1822" stroke="#3b3547" stroke-width="0.9"/>
+</svg>

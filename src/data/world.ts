@@ -133,7 +133,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
   shop: {
     id: "shop",
     name: "Barnaby's Vinyl",
-    subtitle: "Milk crates, attic furniture & warm espresso",
+    subtitle: "Milk crates, band posters, tees & attic furniture",
     bgImage: "/creatures/assets/room-shop.svg",
     worldWidth: 960,
     fallbackGradient: ["#281d22", "#47302e"],
@@ -160,16 +160,16 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       },
       {
         id: "shop-pastry",
-        label: "Coffee & Snacks",
+        label: "Posters & Band Tees",
         x: 760,
         y: 248,
         radius: 44,
-        icon: "☕",
+        icon: "🖼️",
         action: { type: "shop", shopId: "vinyl" },
       },
     ],
     ambientQuote:
-      "Flip through the crates or grab coffee and furniture at the counter.",
+      "Flip through the crates, pick up band posters, or browse studio furniture.",
     hasRain: false,
   },
   thrift: {
@@ -327,7 +327,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
         y: 245,
         radius: 44,
         icon: "☕",
-        action: { type: "shop", shopId: "vinyl" },
+        action: { type: "shop", shopId: "tric" },
       },
     ],
     ambientQuote:
@@ -420,7 +420,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
         y: 238,
         radius: 44,
         icon: "🥤",
-        action: { type: "shop", shopId: "vinyl" },
+        action: { type: "shop", shopId: "tric" },
       },
     ],
     ambientQuote:
@@ -504,7 +504,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
         y: 250,
         radius: 44,
         icon: "🍿",
-        action: { type: "shop", shopId: "vinyl" },
+        action: { type: "shop", shopId: "tric" },
       },
     ],
     ambientQuote:
@@ -524,12 +524,13 @@ export const LOCAL_CHARACTERS: LocalCharacterDef[] = [
     y: 290,
     hat: "artist-beret",
     eyewear: "horn-glasses",
+    top: "tee-pulsar",
     neck: "striped-scarf",
     paintBrush: "classic",
     shopId: "vinyl",
     lines: [
       "Don't bend the sleeves. If you like it, listen twice.",
-      "Fresh espresso's on. The pastries are from Nora's late batch.",
+      "Fresh posters and band tees in the back—tape 'em crooked.",
       "Found a mint tube amp in the basement. Still hums in B-flat.",
       "Every attic starts with one good rug and a crooked lamp.",
     ],
@@ -564,6 +565,7 @@ export const LOCAL_CHARACTERS: LocalCharacterDef[] = [
     y: 345,
     hat: "indie-beanie",
     eyewear: "horn-glasses",
+    top: "top-plaid-flannel",
     neck: "sketchbook-bag",
     paintBrush: "sketch",
     lines: [
@@ -621,11 +623,13 @@ export const LOCAL_CHARACTERS: LocalCharacterDef[] = [
     y: 335,
     hat: "studio-headphones",
     eyewear: "eyeliner-bandaid",
+    top: "top-moto-jacket",
     neck: "studded-collar",
     paintBrush: "grey",
+    shopId: "tric",
     lines: [
       "Doors at eight, mild dread at nine, encore if the amp holds.",
-      "Wired the jukebox to the espresso machine. Just listen to track two.",
+      "TRIC bar's stocked with espresso tonics, pretzels, and backstage passes.",
       "Everyone in town's starting a shoegaze band. Three of them own a pedal.",
       "Hit Vinyl Rescue if you're short on GP. Cabinet's running hot tonight.",
     ],
@@ -640,6 +644,7 @@ export const LOCAL_CHARACTERS: LocalCharacterDef[] = [
     y: 335,
     hat: "indie-beanie",
     eyewear: "rose-shades",
+    top: "top-hoodie-zine",
     neck: "electric-guitar",
     paintBrush: "twilight",
     lines: [
@@ -659,6 +664,7 @@ export const LOCAL_CHARACTERS: LocalCharacterDef[] = [
     y: 325,
     hat: "indie-beanie",
     eyewear: "horn-glasses",
+    top: "top-striped-sweater",
     neck: null,
     paintBrush: "zine",
     lines: [

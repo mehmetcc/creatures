@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" width="110" height="110">
+  <defs>
+    <clipPath id="vtp-disc-clip">
+      <circle cx="55" cy="53" r="32"/>
+    </clipPath>
+    <linearGradient id="vtp-frame-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4e3d47"/>
+      <stop offset="100%" stop-color="#2b232b"/>
+    </linearGradient>
+    <linearGradient id="vtp-twilight" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#141830"/>
+      <stop offset="52%" stop-color="#233754"/>
+      <stop offset="100%" stop-color="#2e606e"/>
+    </linearGradient>
+    <radialGradient id="vtp-moon-glow" cx="62%" cy="42%" r="42%">
+      <stop offset="0%" stop-color="#efe6d5" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#141830" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Wall drop shadow -->
+  <rect x="11" y="9" width="88" height="88" rx="3" fill="rgba(20,14,26,0.3)" transform="translate(3.5 4.5)"/>
+
+  <!-- Shadowbox display frame -->
+  <rect x="11" y="9" width="88" height="88" rx="3" fill="url(#vtp-frame-wood)" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Mitered frame corner ink lines -->
+  <g stroke="#1d1822" stroke-width="1.6" opacity="0.6">
+    <line x1="12" y1="10" x2="19" y2="17"/>
+    <line x1="98" y1="10" x2="91" y2="17"/>
+    <line x1="12" y1="96" x2="19" y2="89"/>
+    <line x1="98" y1="96" x2="91" y2="89"/>
+  </g>
+
+  <!-- Cream/linen inner mat board -->
+  <rect x="18" y="16" width="74" height="74" rx="1.5" fill="#efe6d5" stroke="#1d1822" stroke-width="2.4"/>
+  <!-- Recessed dark inner well behind disc -->
+  <rect x="20" y="18" width="70" height="70" fill="#181520" stroke="#1d1822" stroke-width="1.4"/>
+
+  <!-- 12" Moon Phase Picture Disc -->
+  <circle cx="55" cy="53" r="32" fill="url(#vtp-twilight)"/>
+
+  <g clip-path="url(#vtp-disc-clip)">
+    <!-- Soft twilight moon halo -->
+    <circle cx="55" cy="53" r="32" fill="url(#vtp-moon-glow)"/>
+
+    <!-- Faint indigo cloud bands -->
+    <path d="M 22 65 Q 40 58, 56 64 T 89 60 L 89 86 L 22 86 Z" fill="#182438" opacity="0.55"/>
+    <path d="M 22 72 Q 44 67, 64 73 T 89 70 L 89 86 L 22 86 Z" fill="#121829" opacity="0.72"/>
+
+    <!-- Cream crescent moon painted on picture disc -->
+    <path d="M 60 32 C 47 32, 39 42, 42 54 C 45 64, 57 69, 68 65 C 58 64, 51 56, 51 47 C 51 40, 56 34, 64 33 C 63 32.3, 61.5 32, 60 32 Z"
+          fill="#efe6d5" stroke="#1d1822" stroke-width="1.6" stroke-linejoin="round"/>
+
+    <!-- Mini moon phases arcing across lower-left / upper-right -->
+    <g fill="#efe6d5" opacity="0.88">
+      <circle cx="33" cy="56" r="2.2"/>
+      <path d="M 38 66 A 2.4 2.4 0 1 0 38 71 A 1.7 2.4 0 1 1 38 66 Z"/>
+      <circle cx="75" cy="46" r="2"/>
+    </g>
+
+    <!-- Painted stars & 4-point sparkles across sky -->
+    <g fill="#f0d38c">
+      <path d="M 71 33 L 72.4 36.4 L 75.8 37.8 L 72.4 39.2 L 71 42.6 L 69.6 39.2 L 66.2 37.8 L 69.6 36.4 Z"/>
+      <path d="M 35 34 L 36 36.5 L 38.5 37.5 L 36 38.5 L 35 41 L 34 38.5 L 31.5 37.5 L 34 36.5 Z"/>
+      <path d="M 72 57 L 73 59 L 75 60 L 73 61 L 72 63 L 71 61 L 69 60 L 71 59 Z"/>
+    </g>
+    <g fill="#efe6d5" opacity="0.9">
+      <circle cx="43" cy="29" r="1.1"/>
+      <circle cx="29" cy="45" r="1"/>
+      <circle cx="64" cy="28" r="0.9"/>
+      <circle cx="80" cy="54" r="1.1"/>
+      <circle cx="48" cy="74" r="1.1"/>
+      <circle cx="64" cy="73" r="0.9"/>
+    </g>
+
+    <!-- Concentric vinyl grooves etched over the painted picture disc -->
+    <g fill="none" stroke="#8ec8d6" opacity="0.25">
+      <circle cx="55" cy="53" r="29" stroke-width="0.8"/>
+      <circle cx="55" cy="53" r="25.5" stroke-width="0.8"/>
+      <circle cx="55" cy="53" r="22" stroke-width="0.8"/>
+      <circle cx="55" cy="53" r="18.5" stroke-width="0.8"/>
+      <circle cx="55" cy="53" r="15" stroke-width="0.8"/>
+      <circle cx="55" cy="53" r="11.5" stroke-width="0.9"/>
+    </g>
+
+    <!-- Glossy vinyl specular sheen arcs -->
+    <path d="M 32 39 A 27 27 0 0 1 56 26" fill="none" stroke="#efe6d5" stroke-width="1.6" stroke-linecap="round" opacity="0.35"/>
+    <path d="M 59 78 A 26 26 0 0 0 80 61" fill="none" stroke="#efe6d5" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/>
+
+    <!-- Center picture-disc ring & spindle hole -->
+    <circle cx="55" cy="53" r="5.5" fill="none" stroke="#efe6d5" stroke-width="1.1" opacity="0.65"/>
+    <circle cx="55" cy="53" r="2.5" fill="#181520" stroke="#efe6d5" stroke-width="1.2"/>
+  </g>
+
+  <!-- Crisp outer vinyl disc stroke -->
+  <circle cx="55" cy="53" r="32" fill="none" stroke="#1d1822" stroke-width="3"/>
+</svg>

@@ -61,6 +61,79 @@ export const FURNITURE_SPECS: Record<string, FurnitureSpriteSpec> = {
     width: 76,
     height: 72,
   },
+  // --- 10 Band Posters (66x88) ---
+  "poster-grunge-94": {
+    src: "/creatures/assets/furniture/poster-grunge-94.svg",
+    width: 66,
+    height: 88,
+  },
+  "poster-midwest-99": {
+    src: "/creatures/assets/furniture/poster-midwest-99.svg",
+    width: 66,
+    height: 88,
+  },
+  "poster-britpop-96": {
+    src: "/creatures/assets/furniture/poster-britpop-96.svg",
+    width: 66,
+    height: 88,
+  },
+  "poster-postpunk-79": {
+    src: "/creatures/assets/furniture/poster-postpunk-79.svg",
+    width: 66,
+    height: 88,
+  },
+  "poster-riotgrrrl-93": {
+    src: "/creatures/assets/furniture/poster-riotgrrrl-93.svg",
+    width: 66,
+    height: 88,
+  },
+  "poster-poppunk-01": {
+    src: "/creatures/assets/furniture/poster-poppunk-01.svg",
+    width: 66,
+    height: 88,
+  },
+  "poster-shoegaze-91": {
+    src: "/creatures/assets/furniture/poster-shoegaze-91.svg",
+    width: 66,
+    height: 88,
+  },
+  "poster-garage-02": {
+    src: "/creatures/assets/furniture/poster-garage-02.svg",
+    width: 66,
+    height: 88,
+  },
+  "poster-goth-89": {
+    src: "/creatures/assets/furniture/poster-goth-89.svg",
+    width: 66,
+    height: 88,
+  },
+  "poster-classic-77": {
+    src: "/creatures/assets/furniture/poster-classic-77.svg",
+    width: 66,
+    height: 88,
+  },
+  // --- 3 Interactive Decorative Vinyls (74x74) ---
+  "vinyl-crimson-lp": {
+    src: "/creatures/assets/furniture/vinyl-crimson-lp.svg",
+    width: 74,
+    height: 74,
+  },
+  "vinyl-gold-45": {
+    src: "/creatures/assets/furniture/vinyl-gold-45.svg",
+    width: 74,
+    height: 74,
+  },
+  "vinyl-teal-picture": {
+    src: "/creatures/assets/furniture/vinyl-teal-picture.svg",
+    width: 74,
+    height: 74,
+  },
+  // --- TRIC Mini Neon Sign (96x72) ---
+  "tric-neon-sign": {
+    src: "/creatures/assets/furniture/tric-neon-sign.svg",
+    width: 96,
+    height: 72,
+  },
 };
 
 const furnitureImageCache = new Map<string, HTMLImageElement>();
@@ -173,6 +246,32 @@ function drawFurnitureAmbientGlow(
   drawH: number,
   elapsedTime: number
 ): void {
+  if (itemId === "tric-neon-sign") {
+    const pulse = 0.74 + 0.26 * Math.sin(elapsedTime * 3.4);
+    const glowY = -drawH * 0.48;
+    const crimsonAlpha = 0.28 * pulse;
+    const cyanAlpha = 0.2 * (1.0 - 0.15 * Math.sin(elapsedTime * 3.4 + 1.1));
+
+    const crimsonGrad = ctx.createRadialGradient(-10, glowY, 4, -10, glowY, 50);
+    crimsonGrad.addColorStop(0, `rgba(225, 29, 72, ${crimsonAlpha.toFixed(3)})`);
+    crimsonGrad.addColorStop(0.55, `rgba(184, 50, 74, ${(crimsonAlpha * 0.45).toFixed(3)})`);
+    crimsonGrad.addColorStop(1, "rgba(184, 50, 74, 0)");
+    ctx.fillStyle = crimsonGrad;
+    ctx.beginPath();
+    ctx.arc(-10, glowY, 50, 0, Math.PI * 2);
+    ctx.fill();
+
+    const cyanGrad = ctx.createRadialGradient(12, glowY, 4, 12, glowY, 46);
+    cyanGrad.addColorStop(0, `rgba(45, 212, 191, ${cyanAlpha.toFixed(3)})`);
+    cyanGrad.addColorStop(0.55, `rgba(60, 140, 153, ${(cyanAlpha * 0.4).toFixed(3)})`);
+    cyanGrad.addColorStop(1, "rgba(60, 140, 153, 0)");
+    ctx.fillStyle = cyanGrad;
+    ctx.beginPath();
+    ctx.arc(12, glowY, 46, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+
   const pulse = 0.72 + 0.28 * Math.sin(elapsedTime * 2.6 + (itemId === "crt-tv" ? 1.2 : 0));
   const glowY =
     itemId === "lava-lamp"
@@ -267,8 +366,13 @@ export function drawFurnitureItem(
     ctx.scale(1.05, 1.05);
   }
 
-  // Subtle pulsing amber glow behind glowing props (lava-lamp, guitar-amp, crt-tv)
-  if (itemId === "lava-lamp" || itemId === "guitar-amp" || itemId === "crt-tv") {
+  // Subtle pulsing glow behind glowing props (lava-lamp, guitar-amp, crt-tv, tric-neon-sign)
+  if (
+    itemId === "lava-lamp" ||
+    itemId === "guitar-amp" ||
+    itemId === "crt-tv" ||
+    itemId === "tric-neon-sign"
+  ) {
     drawFurnitureAmbientGlow(ctx, itemId, drawH, elapsedTime);
   }
 

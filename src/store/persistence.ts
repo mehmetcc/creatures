@@ -201,6 +201,11 @@ export function hydrateCritter(raw: unknown): Critter | null {
     equippedHat: typeof c.equippedHat === "string" ? c.equippedHat : null,
     equippedEyewear:
       typeof c.equippedEyewear === "string" ? c.equippedEyewear : null,
+    equippedTop:
+      typeof c.equippedTop === "string" &&
+      ITEMS_BY_ID[c.equippedTop]?.category === "top"
+        ? c.equippedTop
+        : null,
     equippedNeck: typeof c.equippedNeck === "string" ? c.equippedNeck : null,
     badgeColor:
       typeof c.badgeColor === "string" && c.badgeColor

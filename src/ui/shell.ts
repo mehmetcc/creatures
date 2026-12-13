@@ -289,7 +289,9 @@ export function buildDecorateBarHtml(
   selectedFurnitureId: string | null
 ): string {
   const ownedFurniture = SHOP_ITEMS.filter(
-    (it) => it.category === "furniture" && (state.inventory[it.id] ?? 0) > 0
+    (it) =>
+      (it.category === "furniture" || it.category === "poster") &&
+      (state.inventory[it.id] ?? 0) > 0
   );
 
   const chipsHtml =

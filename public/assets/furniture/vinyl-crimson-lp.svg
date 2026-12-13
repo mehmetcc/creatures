@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" width="110" height="110">
+  <defs>
+    <clipPath id="vlp-disc-clip">
+      <circle cx="67" cy="49" r="30.5"/>
+    </clipPath>
+    <clipPath id="vlp-sleeve-clip">
+      <rect x="11" y="16" width="66" height="66" rx="2"/>
+    </clipPath>
+    <linearGradient id="vlp-vinyl-base" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2c2233"/>
+      <stop offset="50%" stop-color="#17121c"/>
+      <stop offset="100%" stop-color="#0f0b13"/>
+    </linearGradient>
+    <linearGradient id="vlp-plum-sleeve" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c2c4a"/>
+      <stop offset="100%" stop-color="#2b1b2e"/>
+    </linearGradient>
+    <linearGradient id="vlp-walnut-top" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#946444"/>
+      <stop offset="100%" stop-color="#7d5438"/>
+    </linearGradient>
+    <linearGradient id="vlp-walnut-front" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7d5438"/>
+      <stop offset="100%" stop-color="#5a3b26"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Wall drop shadow for peeking vinyl disc -->
+  <circle cx="67" cy="49" r="31" fill="rgba(20,14,26,0.28)" transform="translate(3 4)"/>
+
+  <!-- Glossy crimson-and-black marbled 12" vinyl record peeking out -->
+  <circle cx="67" cy="49" r="31" fill="url(#vlp-vinyl-base)"/>
+
+  <g clip-path="url(#vlp-disc-clip)">
+    <!-- Marbled crimson splatter veins & organic splatters -->
+    <path d="M 55 18 Q 66 32, 69 49 T 83 78 L 96 70 Q 82 54, 76 46 T 73 19 Z" fill="#9e2d43" opacity="0.88"/>
+    <path d="M 38 40 Q 54 46, 67 49 T 97 46 L 96 55 Q 78 55, 67 51 T 40 58 Z" fill="#c9334d" opacity="0.72"/>
+    <path d="M 65 20 C 74 30, 86 24, 92 34 C 83 39, 77 42, 70 46 Z" fill="#781c30" opacity="0.85"/>
+    <path d="M 50 74 C 58 64, 67 60, 74 52 C 76 62, 71 75, 62 80 Z" fill="#b82e48" opacity="0.78"/>
+    <!-- Splatter droplets -->
+    <circle cx="85" cy="37" r="3.2" fill="#d93855" opacity="0.85"/>
+    <circle cx="89" cy="58" r="2.6" fill="#c9334d" opacity="0.8"/>
+    <circle cx="77" cy="69" r="3.5" fill="#9e2d43" opacity="0.85"/>
+    <circle cx="78" cy="28" r="2.1" fill="#e04864" opacity="0.75"/>
+
+    <!-- Concentric vinyl grooves -->
+    <g fill="none" stroke="#efe6d5" opacity="0.16">
+      <circle cx="67" cy="49" r="27" stroke-width="0.9"/>
+      <circle cx="67" cy="49" r="23.5" stroke-width="0.9"/>
+      <circle cx="67" cy="49" r="20" stroke-width="0.9"/>
+      <circle cx="67" cy="49" r="16.5" stroke-width="0.9"/>
+      <circle cx="67" cy="49" r="13.5" stroke-width="1"/>
+    </g>
+
+    <!-- Specular groove highlight wedges & arcs -->
+    <path d="M 67 49 L 83 22 A 30.5 30.5 0 0 1 95 36 Z" fill="#efe6d5" opacity="0.16"/>
+    <path d="M 67 49 L 51 76 A 30.5 30.5 0 0 1 40 63 Z" fill="#efe6d5" opacity="0.12"/>
+    <path d="M 73 25 A 25 25 0 0 1 90 42" fill="none" stroke="#efe6d5" stroke-width="1.6" stroke-linecap="round" opacity="0.38"/>
+    <path d="M 76 29 A 21 21 0 0 1 87 43" fill="none" stroke="#efe6d5" stroke-width="1.2" stroke-linecap="round" opacity="0.3"/>
+
+    <!-- Cream center label -->
+    <circle cx="67" cy="49" r="10.5" fill="#efe6d5" stroke="#1d1822" stroke-width="2"/>
+    <circle cx="67" cy="49" r="7.2" fill="none" stroke="#9e2d43" stroke-width="1.4"/>
+    <circle cx="67" cy="49" r="2.2" fill="#1d1822"/>
+  </g>
+  <!-- Crisp outer vinyl ink stroke -->
+  <circle cx="67" cy="49" r="31" fill="none" stroke="#1d1822" stroke-width="3.4"/>
+
+  <!-- Wall drop shadow for sleeve frame -->
+  <rect x="11" y="16" width="66" height="66" rx="2" fill="rgba(20,14,26,0.3)" transform="translate(3 4)"/>
+
+  <!-- Square dark-plum wall-mount sleeve frame -->
+  <rect x="11" y="16" width="66" height="66" rx="2" fill="url(#vlp-plum-sleeve)"/>
+  <g clip-path="url(#vlp-sleeve-clip)">
+    <!-- Minimalist crimson & cream indie album art inside sleeve -->
+    <circle cx="44" cy="44" r="19" fill="#9e2d43" stroke="#1d1822" stroke-width="2.2"/>
+    <path d="M 11 58 Q 32 45, 50 54 T 77 48 L 77 82 L 11 82 Z" fill="#1d1822"/>
+    <circle cx="44" cy="44" r="7" fill="#efe6d5"/>
+    <!-- Sleeve spine crease -->
+    <line x1="16" y1="16" x2="16" y2="82" stroke="#1d1822" stroke-width="1.6" opacity="0.5"/>
+    <!-- Graphic sleeve lines (no text) -->
+    <line x1="22" y1="69" x2="54" y2="69" stroke="#efe6d5" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="22" y1="74" x2="40" y2="74" stroke="#c79443" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <rect x="11" y="16" width="66" height="66" rx="2" fill="none" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+
+  <!-- Walnut display ledge at bottom -->
+  <g stroke="#1d1822" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Ledge wall shadow -->
+    <polygon points="8,88 102,88 102,96 8,96" fill="rgba(20,14,26,0.28)" stroke="none" transform="translate(3 4)"/>
+    <!-- Ledge top lip -->
+    <polygon points="8,82 16,78 96,78 102,82" fill="url(#vlp-walnut-top)" stroke-width="2.8"/>
+    <!-- Ledge front face -->
+    <rect x="8" y="82" width="94" height="11" rx="1.5" fill="url(#vlp-walnut-front)" stroke-width="3.2"/>
+    <!-- Subtle woodgrain lines -->
+    <line x1="17" y1="86" x2="49" y2="86" stroke="#452c1c" stroke-width="1.4" opacity="0.6"/>
+    <line x1="60" y1="89" x2="92" y2="89" stroke="#452c1c" stroke-width="1.4" opacity="0.6"/>
+    <!-- Tiny front lip groove holding sleeve -->
+    <line x1="12" y1="82.5" x2="98" y2="82.5" stroke="#452c1c" stroke-width="1.5"/>
+  </g>
+</svg>

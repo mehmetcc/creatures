@@ -5,6 +5,7 @@
  * Zero-dependency, SSR-safe, self-cleaning Web Audio node lifecycle.
  */
 
+import { playGuitarRiff } from "./guitar";
 import {
   playBad,
   playCatch,
@@ -454,6 +455,28 @@ export class SoundEngine {
   public shutter(): void {
     const s = this.prepareSfx();
     if (s) playShutter(s.ctx, s.out, s.now);
+  }
+
+  /** Karplus-Strong electric guitar riff preview (0: Grunge, 1: Indie Strum, 2: Post-Punk Chorus) */
+  public guitarRiff(variant: 0 | 1 | 2 = 0): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const out = this.sfxGain;
+
+    if (ctx.state === "suspended") {
+      void ctx
+        .resume()
+        .then(() => {
+          if (!this.muted) {
+            playGuitarRiff(ctx, out, variant);
+          }
+        })
+        .catch(() => {});
+      return;
+    }
+
+    playGuitarRiff(ctx, out, variant);
   }
 
   // ---------------------------------------------------------------------------

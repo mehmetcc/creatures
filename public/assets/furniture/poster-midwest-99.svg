@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128" width="96" height="128">
+  <defs>
+    <clipPath id="clip-midwest-99">
+      <rect x="16.5" y="19" width="63" height="72" rx="1"/>
+    </clipPath>
+    <linearGradient id="sky-midwest-99" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#18141f"/>
+      <stop offset="68%" stop-color="#22253a"/>
+      <stop offset="100%" stop-color="#3c8c99" stop-opacity="0.65"/>
+    </linearGradient>
+    <radialGradient id="attic-glow-99" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d4a23e" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#d4a23e" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#d4a23e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soft wall shadow -->
+  <rect x="14.5" y="17" width="74" height="104" rx="2.5" fill="#18141f" opacity="0.26"/>
+
+  <!-- Thick aged cream Polaroid-style border -->
+  <rect x="11" y="13" width="74" height="104" rx="2" fill="#efe6d5" stroke="#18141f" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Polaroid twilight indigo sky -->
+  <rect x="16.5" y="19" width="63" height="72" rx="1" fill="#22253a"/>
+
+  <g clip-path="url(#clip-midwest-99)">
+    <rect x="16.5" y="19" width="63" height="72" fill="url(#sky-midwest-99)"/>
+
+    <!-- Subtle crescent moon halo & hand-inked crescent moon -->
+    <circle cx="28" cy="31" r="10" fill="#d4a23e" opacity="0.16"/>
+    <path d="M 30 24.5 C 24.5 24.5, 21.5 30, 24 35 C 26 38.5, 31.5 39, 34.5 36.5 C 30.5 36.5, 28 33.5, 28 30 C 28 27.5, 29.8 25.5, 32.5 24.8 C 31.7 24.6, 30.8 24.5, 30 24.5 Z"
+          fill="#efe6d5" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+
+    <!-- Quiet night stars -->
+    <circle cx="44" cy="25" r="1.1" fill="#efe6d5"/>
+    <circle cx="67" cy="27" r="1.2" fill="#efe6d5"/>
+    <circle cx="72" cy="37" r="0.9" fill="#d4a23e"/>
+    <path d="M 55 24 L 55.9 26.2 L 58.1 27.1 L 55.9 28 L 55 30.2 L 54.1 28 L 51.9 27.1 L 54.1 26.2 Z" fill="#efe6d5"/>
+
+    <!-- Distant tree/neighborhood roofline silhouette -->
+    <path d="M 16 74 Q 21 61 28 65 Q 32 58 37 68 L 37 91 L 16 91 Z" fill="#18141f" opacity="0.85"/>
+    <path d="M 68 70 Q 74 62 80 68 L 80 91 L 68 91 Z" fill="#18141f" opacity="0.85"/>
+
+    <!-- Suburban Midwest 2-story gabled house silhouette -->
+    <path d="M 32 91 L 32 62 L 29 62 L 50 41 L 58 49 L 58 43 L 63 43 L 63 54 L 71 62 L 68 62 L 68 91 Z"
+          fill="#18141f" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+
+    <!-- Porch eave & subtle siding contour -->
+    <path d="M 30 74 L 69 74" stroke="#22253a" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="37" y="78" width="9" height="8" rx="0.6" fill="#22253a"/>
+    <rect x="54" y="78" width="9" height="8" rx="0.6" fill="#22253a"/>
+
+    <!-- Warm amber glow spilling from single upstairs attic window -->
+    <circle cx="50" cy="56.5" r="18" fill="url(#attic-glow-99)"/>
+
+    <!-- Single glowing warm amber upstairs attic window -->
+    <rect x="45.5" y="51.5" width="9" height="10" rx="0.8" fill="#d4a23e" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="47.2" y="53" width="5.6" height="7" fill="#efe6d5" opacity="0.55"/>
+    <!-- Window mullions -->
+    <line x1="50" y1="51.5" x2="50" y2="61.5" stroke="#18141f" stroke-width="1.6"/>
+    <line x1="45.5" y1="56.5" x2="54.5" y2="56.5" stroke="#18141f" stroke-width="1.6"/>
+
+    <!-- Front ground line -->
+    <rect x="16.5" y="88" width="63" height="4" fill="#18141f"/>
+  </g>
+
+  <!-- Crisp inner Polaroid window outline -->
+  <rect x="16.5" y="19" width="63" height="72" rx="1" fill="none" stroke="#18141f" stroke-width="2.4"/>
+
+  <!-- Non-text hand-inked zine marks on thick Polaroid bottom chin -->
+  <path d="M 24 102 Q 33 99.5 41 102.5 T 57 101" fill="none" stroke="#22253a" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+  <circle cx="67" cy="102" r="2.2" fill="#d4a23e" stroke="#18141f" stroke-width="1.6"/>
+  <line x1="24" y1="108" x2="45" y2="108" stroke="#8e3347" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Translucent masking tape strips at top corners -->
+  <g transform="translate(15 15) rotate(-33)">
+    <path d="M -11 -4.2 L 11 -4.2 L 9.8 0 L 11.4 4.2 L -10.5 4.2 L -11.8 0 Z"
+          fill="#efe6d5" fill-opacity="0.82" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(81 15) rotate(36)">
+    <path d="M -11 -4.2 L 11 -4.2 L 9.8 0 L 11.4 4.2 L -10.5 4.2 L -11.8 0 Z"
+          fill="#efe6d5" fill-opacity="0.82" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+</svg>

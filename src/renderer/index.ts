@@ -6,6 +6,7 @@ import {
   drawEyewear,
   drawFrontNeckAccessory,
   drawHeadwear,
+  drawTopWearable,
   INK,
   type DrawGeom,
 } from "./wearables";
@@ -17,6 +18,7 @@ export interface CritterDrawOptions {
   paintBrush: PaintBrushId;
   hat?: string | null;
   eyewear?: string | null;
+  top?: string | null;
   neck?: string | null;
   x: number; // ground anchor X (feet center)
   y: number; // ground anchor Y (feet bottom)
@@ -155,7 +157,12 @@ export function drawCritterAt(
     ctx.filter = "none";
   }
 
-  // 3. Front neck items (scarf, choker, bandana, or front crossbody strap)
+  // 2.5 Torso tops (band tees, sweaters, flannels, vests, jackets)
+  if (opts.top) {
+    drawTopWearable(ctx, opts.top, geom);
+  }
+
+  // 3. Front neck items (scarf, choker, bandana, lanyard, or front crossbody strap)
   if (opts.neck) {
     drawFrontNeckAccessory(ctx, opts.neck, geom);
   }
@@ -184,6 +191,7 @@ export function renderCritterPreview(
     paintBrush: PaintBrushId;
     hat?: string | null;
     eyewear?: string | null;
+    top?: string | null;
     neck?: string | null;
     time?: number;
     bgColor?: string;
@@ -222,6 +230,7 @@ export function renderCritterPreview(
     paintBrush: opts.paintBrush,
     hat: opts.hat,
     eyewear: opts.eyewear,
+    top: opts.top,
     neck: opts.neck,
     x: cx,
     y: groundY,

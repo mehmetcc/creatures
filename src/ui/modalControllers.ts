@@ -1,5 +1,4 @@
 import type {
-  ItemCategory,
   MinigameId,
   PaintBrushId,
   RoomId,
@@ -27,9 +26,11 @@ import {
   buildSketchModalHtml,
   buildStampsModalHtml,
   buildWardrobeModalHtml,
+  isTryOnShopTab,
   type BagTab,
   type ModalKind,
   type OpenModalOptions,
+  type ShopTabId,
   type WearableSlot,
 } from "./modals";
 
@@ -44,7 +45,7 @@ export interface ModalControllerContext {
 
   // Shared modal state
   activeShopId: ShopId;
-  shopTab: ItemCategory;
+  shopTab: ShopTabId;
   bagTab: BagTab;
   activeMinigame: MinigameId;
   shopQuoteIdx: number;
@@ -272,6 +273,7 @@ export function mountWardrobeModal(ctx: ModalControllerContext, body: HTMLElemen
       renderCritterPreview(mirrorCanvas, {
         species: active.species,
         paintBrush: active.paintBrush,
+        top: active.equippedTop,
         hat: active.equippedHat,
         eyewear: active.equippedEyewear,
         neck: active.equippedNeck,
@@ -280,6 +282,7 @@ export function mountWardrobeModal(ctx: ModalControllerContext, body: HTMLElemen
   }
 
   body.querySelector("#cc-reset-outfit-btn")?.addEventListener("click", () => {
+    store.equipWearable("top", null);
     store.equipWearable("hat", null);
     store.equipWearable("eyewear", null);
     store.equipWearable("neck", null);
@@ -309,6 +312,15 @@ export function mountWardrobeModal(ctx: ModalControllerContext, body: HTMLElemen
     });
   });
 
+  body.querySelectorAll("[data-goto-thrift-top]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      sfx.door();
+      ctx.closeModal();
+      ctx.world?.setRoom("thrift");
+      ctx.openModal("shop", { shopId: "thrift", shopTab: "top" });
+    });
+  });
+
   body.querySelectorAll("[data-goto-thrift-brush]").forEach((btn) => {
     btn.addEventListener("click", () => {
       sfx.door();
@@ -318,12 +330,12 @@ export function mountWardrobeModal(ctx: ModalControllerContext, body: HTMLElemen
     });
   });
 
-  body.querySelectorAll("[data-goto-vinyl-food]").forEach((btn) => {
+  body.querySelectorAll("[data-goto-tric-food]").forEach((btn) => {
     btn.addEventListener("click", () => {
       sfx.door();
       ctx.closeModal();
-      ctx.world?.setRoom("shop");
-      ctx.openModal("shop", { shopId: "vinyl", shopTab: "food" });
+      ctx.world?.setRoom("arcade");
+      ctx.openModal("shop", { shopId: "tric", shopTab: "food" });
     });
   });
 
@@ -359,14 +371,14 @@ export function mountWardrobeModal(ctx: ModalControllerContext, body: HTMLElemen
 }
 
 // =========================================================================
-// 4. TWO TRAVERSABLE SHOPS (BARNABY'S VINYL & VELVET & INK THRIFT)
+// 4. 3 DISTINCT TRAVERSABLE SHOPS (BARNABY'S, VELVET & INK, TRIC CLUB)
 // =========================================================================
 
 export function mountShopModal(ctx: ModalControllerContext, body: HTMLElement): void {
   const state = store.getState();
   const active = store.getActiveCritter();
-  const isThrift = ctx.activeShopId === "thrift";
-  const tryItem = isThrift && ctx.tryOnItemId ? ITEMS_BY_ID[ctx.tryOnItemId] ?? null : null;
+  const showTryOn = isTryOnShopTab(ctx.activeShopId, ctx.shopTab);
+  const tryItem = showTryOn && ctx.tryOnItemId ? ITEMS_BY_ID[ctx.tryOnItemId] ?? null : null;
 
   body.innerHTML = buildShopModalHtml({
     state,
@@ -377,16 +389,18 @@ export function mountShopModal(ctx: ModalControllerContext, body: HTMLElement): 
     tryOnItemId: ctx.tryOnItemId,
   });
 
-  if (isThrift && active) {
+  if (showTryOn && active) {
     const tryCanvas = body.querySelector<HTMLCanvasElement>("#cc-tryon-canvas");
     if (tryCanvas) {
+      let previewTop = active.equippedTop;
       let previewHat = active.equippedHat;
       let previewEyewear = active.equippedEyewear;
       let previewNeck = active.equippedNeck;
       let previewBrush: PaintBrushId = active.paintBrush;
 
       if (tryItem) {
-        if (tryItem.category === "hat") previewHat = tryItem.id;
+        if (tryItem.category === "top") previewTop = tryItem.id;
+        else if (tryItem.category === "hat") previewHat = tryItem.id;
         else if (tryItem.category === "eyewear") previewEyewear = tryItem.id;
         else if (tryItem.category === "neck") previewNeck = tryItem.id;
         else if (tryItem.category === "brush" && tryItem.brushId) {
@@ -397,6 +411,7 @@ export function mountShopModal(ctx: ModalControllerContext, body: HTMLElement): 
       renderCritterPreview(tryCanvas, {
         species: active.species,
         paintBrush: previewBrush,
+        top: previewTop,
         hat: previewHat,
         eyewear: previewEyewear,
         neck: previewNeck,
@@ -407,7 +422,8 @@ export function mountShopModal(ctx: ModalControllerContext, body: HTMLElement): 
   body.querySelectorAll<HTMLButtonElement>("[data-shop-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       sfx.click();
-      ctx.shopTab = btn.dataset.shopTab as ItemCategory;
+      ctx.shopTab = btn.dataset.shopTab as ShopTabId;
+      ctx.tryOnItemId = null;
       mountShopModal(ctx, body);
     });
   });

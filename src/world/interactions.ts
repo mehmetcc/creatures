@@ -113,7 +113,42 @@ export function interactWithFurniture(
       ctx.say("found a dog-eared poem tucked between pages 42 and 43...");
       break;
     }
+    case "vinyl-crimson-lp": {
+      sfx.guitarRiff(0);
+      store.petActiveCritter();
+      ctx.spawnBurst(furn.x, furn.y - 26, "#b8324a", "♪");
+      ctx.say("drop the needle — warm fuzz power chords rattle the floorboards.");
+      break;
+    }
+    case "vinyl-gold-45": {
+      sfx.guitarRiff(1);
+      store.petActiveCritter();
+      ctx.spawnBurst(furn.x, furn.y - 26, "#d4a23e", "♫");
+      ctx.say("jangly 1999 guitar chimes fill the attic.");
+      break;
+    }
+    case "vinyl-teal-picture": {
+      sfx.guitarRiff(2);
+      store.petActiveCritter();
+      ctx.spawnBurst(furn.x, furn.y - 26, "#3c8c99", "♪");
+      ctx.say("reverb-drenched midnight arpeggio echoes off the rafters.");
+      break;
+    }
+    case "tric-neon-sign": {
+      sfx.pop();
+      ctx.spawnBurst(furn.x - 10, furn.y - 28, "#b8324a", "✦");
+      ctx.spawnBurst(furn.x + 10, furn.y - 28, "#2dd4bf", "✦");
+      ctx.say("humming like backstage at TRIC after midnight.");
+      break;
+    }
     default: {
+      if (furn.itemId.startsWith("poster-")) {
+        sfx.click();
+        store.petActiveCritter();
+        ctx.spawnBurst(furn.x, furn.y - 28, "#f4eedf", "✦");
+        ctx.say("taped a little louder onto the brick wall.");
+        break;
+      }
       sfx.click();
       ctx.spawnBurst(furn.x, furn.y - 16, "#f4eedf", "✦");
       ctx.say("this attic really feels like ours.");

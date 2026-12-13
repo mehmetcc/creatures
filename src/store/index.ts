@@ -51,7 +51,16 @@ const DRIVEIN_REELS: string[] = [
 
 type StateListener = (state: GameState) => void;
 type ToastListener = (toast: ToastMessage) => void;
-type WearableSlot = "hat" | "eyewear" | "neck";
+type WearableSlot = "hat" | "eyewear" | "top" | "neck";
+
+function isWearableCategory(category: string): category is WearableSlot {
+  return (
+    category === "hat" ||
+    category === "eyewear" ||
+    category === "top" ||
+    category === "neck"
+  );
+}
 
 function getTodayDateString(): string {
   const now = new Date();
@@ -196,6 +205,7 @@ export class GameStore {
       paintBrush: "classic",
       equippedHat: null,
       equippedEyewear: null,
+      equippedTop: null,
       equippedNeck: this.state.critters.length === 0 ? "striped-scarf" : null,
       badgeColor: badgeColor?.trim() || info.accentColor,
     };
@@ -249,11 +259,7 @@ export class GameStore {
       return { ok: false, message: "Item not found in shop catalog." };
     }
 
-    if (
-      item.category === "hat" ||
-      item.category === "eyewear" ||
-      item.category === "neck"
-    ) {
+    if (isWearableCategory(item.category)) {
       if (this.state.ownedWearables.includes(item.id)) {
         return { ok: false, message: `You already own ${item.name}.` };
       }
@@ -282,11 +288,7 @@ export class GameStore {
     this.state.gp -= item.price;
     this.state.stats.itemsBought += 1;
 
-    if (
-      item.category === "hat" ||
-      item.category === "eyewear" ||
-      item.category === "neck"
-    ) {
+    if (isWearableCategory(item.category)) {
       this.state.ownedWearables.push(item.id);
     } else if (item.category === "brush" && item.brushId) {
       this.state.ownedBrushes.push(item.brushId);
@@ -427,6 +429,8 @@ export class GameStore {
       critter.equippedHat = itemId;
     } else if (slot === "eyewear") {
       critter.equippedEyewear = itemId;
+    } else if (slot === "top") {
+      critter.equippedTop = itemId;
     } else {
       critter.equippedNeck = itemId;
     }
@@ -471,7 +475,9 @@ export class GameStore {
 
   placeFurniture(itemId: string, x: number, y: number): PlacedFurniture | null {
     const item = ITEMS_BY_ID[itemId];
-    if (!item || item.category !== "furniture") return null;
+    if (!item || (item.category !== "furniture" && item.category !== "poster")) {
+      return null;
+    }
 
     const count = this.state.inventory[itemId] ?? 0;
     if (count <= 0) return null;

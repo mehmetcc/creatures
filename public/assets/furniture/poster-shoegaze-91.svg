@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128" width="96" height="128">
+  <defs>
+    <clipPath id="sg91-paper-clip">
+      <rect x="9" y="11" width="78" height="106" rx="2"/>
+    </clipPath>
+    <linearGradient id="sg91-bg" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#211226"/>
+      <stop offset="38%" stop-color="#5d1d43"/>
+      <stop offset="72%" stop-color="#a63262"/>
+      <stop offset="100%" stop-color="#2b1730"/>
+    </linearGradient>
+    <radialGradient id="sg91-haze-1" cx="46%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#ff699e" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#b83566" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#2b1730" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sg91-haze-2" cx="62%" cy="68%" r="45%">
+      <stop offset="0%" stop-color="#d9598a" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#211226" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sg91-fuzz" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.1"/>
+    </filter>
+    <filter id="sg91-soft" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="0.9"/>
+    </filter>
+  </defs>
+
+  <!-- Wall drop shadow -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="rgba(20,14,26,0.28)" transform="translate(3 4)"/>
+
+  <!-- Poster paper base -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="#2b1730"/>
+
+  <!-- Clipped dreamy shoegaze artwork -->
+  <g clip-path="url(#sg91-paper-clip)">
+    <rect x="9" y="11" width="78" height="106" fill="url(#sg91-bg)"/>
+    <rect x="9" y="11" width="78" height="106" fill="url(#sg91-haze-1)"/>
+    <rect x="9" y="11" width="78" height="106" fill="url(#sg91-haze-2)"/>
+
+    <!-- Concentric reverb wave rings -->
+    <g fill="none" stroke-linecap="round">
+      <circle cx="52" cy="54" r="14" stroke="#f7bdd0" stroke-width="1.6" opacity="0.55"/>
+      <circle cx="52" cy="54" r="22" stroke="#eb86ab" stroke-width="1.8" opacity="0.48" stroke-dasharray="18 5 9 4"/>
+      <circle cx="52" cy="54" r="30" stroke="#f7bdd0" stroke-width="1.4" opacity="0.4" stroke-dasharray="28 6"/>
+      <circle cx="52" cy="54" r="39" stroke="#d9598a" stroke-width="2" opacity="0.38" stroke-dasharray="14 6 22 5"/>
+      <circle cx="52" cy="54" r="48" stroke="#f7bdd0" stroke-width="1.2" opacity="0.25"/>
+      <ellipse cx="52" cy="54" rx="34" ry="44" transform="rotate(-18 52 54)" stroke="#ff8cb8" stroke-width="1.2" opacity="0.28"/>
+    </g>
+
+    <!-- Blurred electric guitar headstock silhouette (offset 6-in-line Fender style) -->
+    <!-- Pink fuzz halo behind headstock -->
+    <g transform="translate(49 62) rotate(-26)" filter="url(#sg91-fuzz)" opacity="0.75">
+      <path d="M -5 46 L -5 8 C -8 2, -13 -3, -13 -12 C -13 -24, -4 -38, 6 -38 C 12 -38, 14 -31, 10 -25 C 7 -20, 7 -10, 8 4 L 8 46 Z"
+            fill="#ff5c93"/>
+    </g>
+
+    <!-- Soft-focused dark plum headstock silhouette -->
+    <g transform="translate(49 62) rotate(-26)" filter="url(#sg91-soft)">
+      <!-- Neck & sculpted headstock -->
+      <path d="M -5 48 L -5 7 C -8 1, -13 -3, -13 -12 C -13 -24, -4 -38, 6 -38 C 12 -38, 14 -31, 10 -25 C 7 -20, 7 -10, 8 5 L 8 48 Z"
+            fill="#190e1e" stroke="#ff96ba" stroke-width="1.4" stroke-opacity="0.45" stroke-linejoin="round"/>
+      <!-- 6-in-line tuning pegs along top-left edge -->
+      <g fill="#2b1730" stroke="#f7bdd0" stroke-width="0.9" stroke-opacity="0.55">
+        <rect x="-16.5" y="-11" width="4.5" height="2.6" rx="1"/>
+        <rect x="-15.5" y="-16" width="4.5" height="2.6" rx="1"/>
+        <rect x="-13.5" y="-21" width="4.5" height="2.6" rx="1"/>
+        <rect x="-10.8" y="-26" width="4.5" height="2.6" rx="1"/>
+        <rect x="-7.5" y="-31" width="4.5" height="2.6" rx="1"/>
+        <rect x="-3.5" y="-35.5" width="4.5" height="2.6" rx="1"/>
+      </g>
+      <!-- Tuning posts -->
+      <g fill="#f7bdd0" opacity="0.65">
+        <circle cx="-8.5" cy="-9.5" r="1.4"/>
+        <circle cx="-7.5" cy="-14.5" r="1.4"/>
+        <circle cx="-5.5" cy="-19.5" r="1.4"/>
+        <circle cx="-2.8" cy="-24.5" r="1.4"/>
+        <circle cx="0.5" cy="-29.5" r="1.4"/>
+        <circle cx="4" cy="-33.5" r="1.4"/>
+      </g>
+      <!-- Guitar nut & shimmering blurred strings -->
+      <line x1="-5" y1="6" x2="8" y2="6" stroke="#f7bdd0" stroke-width="1.8" opacity="0.7"/>
+      <g stroke="#f7bdd0" stroke-width="0.7" opacity="0.42">
+        <line x1="-3.5" y1="6" x2="-3.5" y2="48"/>
+        <line x1="-1.5" y1="6" x2="-1.5" y2="48"/>
+        <line x1="0.5" y1="6" x2="0.5" y2="48"/>
+        <line x1="2.5" y1="6" x2="2.5" y2="48"/>
+        <line x1="4.5" y1="6" x2="4.5" y2="48"/>
+        <line x1="6.5" y1="6" x2="6.5" y2="48"/>
+      </g>
+    </g>
+
+    <!-- Soft dreamy top & bottom flyer accent lines (no text) -->
+    <line x1="18" y1="20" x2="42" y2="20" stroke="#f7bdd0" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+    <line x1="18" y1="25" x2="34" y2="25" stroke="#eb86ab" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+    <line x1="24" y1="104" x2="72" y2="104" stroke="#f7bdd0" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+    <line x1="32" y1="109" x2="64" y2="109" stroke="#eb86ab" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+
+    <!-- Subtle inner border -->
+    <rect x="13" y="15" width="70" height="98" fill="none" stroke="#f7bdd0" stroke-width="1.4" opacity="0.4"/>
+  </g>
+
+  <!-- Crisp outer hand-inked border -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="none" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+
+  <!-- Translucent masking tape on all 4 corners -->
+  <g fill="rgba(239,230,213,0.82)" stroke="#1d1822" stroke-width="2" stroke-linejoin="round">
+    <g transform="translate(13 14) rotate(-35)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(83 14) rotate(38)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(13 114) rotate(36)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(83 114) rotate(-38)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+  </g>
+</svg>

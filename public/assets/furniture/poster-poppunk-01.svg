@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128" width="96" height="128">
+  <defs>
+    <clipPath id="pp01-paper-clip">
+      <rect x="9" y="11" width="78" height="106" rx="2"/>
+    </clipPath>
+    <pattern id="pp01-checker" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="6" height="6" fill="#1d1822"/>
+      <rect x="6" y="0" width="6" height="6" fill="#efe6d5"/>
+      <rect x="0" y="6" width="6" height="6" fill="#efe6d5"/>
+      <rect x="6" y="6" width="6" height="6" fill="#1d1822"/>
+    </pattern>
+    <radialGradient id="pp01-burst-glow" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#f0d38c" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#f0d38c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Wall drop shadow -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="rgba(20,14,26,0.28)" transform="translate(3 4)"/>
+
+  <!-- Poster paper base -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="#efe6d5"/>
+
+  <!-- Clipped poster artwork -->
+  <g clip-path="url(#pp01-paper-clip)">
+    <!-- Crimson & ochre starburst rays radiating from (48, 52) -->
+    <g transform="translate(48 52)">
+      <polygon points="0,0 -16,-56 12,-56" fill="#9e2d43"/>
+      <polygon points="0,0 12,-56 34,-56" fill="#c79443"/>
+      <polygon points="0,0 44,-46 58,-22" fill="#9e2d43"/>
+      <polygon points="0,0 58,-22 58,4" fill="#c79443"/>
+      <polygon points="0,0 58,16 58,40" fill="#9e2d43"/>
+      <polygon points="0,0 58,40 36,56" fill="#c79443"/>
+      <polygon points="0,0 16,56 -10,56" fill="#9e2d43"/>
+      <polygon points="0,0 -10,56 -32,56" fill="#c79443"/>
+      <polygon points="0,0 -44,44 -58,18" fill="#9e2d43"/>
+      <polygon points="0,0 -58,18 -58,-8" fill="#c79443"/>
+      <polygon points="0,0 -58,-22 -44,-48" fill="#9e2d43"/>
+      <polygon points="0,0 -44,-48 -24,-56" fill="#c79443"/>
+    </g>
+
+    <!-- Warm radial center wash -->
+    <circle cx="48" cy="52" r="38" fill="url(#pp01-burst-glow)"/>
+
+    <!-- Cream inset border band -->
+    <rect x="13" y="15" width="70" height="98" fill="none" stroke="#1d1822" stroke-width="1.8" opacity="0.8"/>
+
+    <!-- Top flyer graphic bars (no text) -->
+    <rect x="19" y="19" width="58" height="6" rx="1" fill="#1d1822"/>
+    <line x1="25" y1="22" x2="71" y2="22" stroke="#efe6d5" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Small crossed punk bones behind skull -->
+    <g stroke="#1d1822" stroke-width="2.4" stroke-linejoin="round" fill="#efe6d5">
+      <path d="M 24 68 C 21 66, 20 70, 23 71 C 21 73, 24 76, 27 73 L 70 43 C 73 45, 75 42, 72 40 C 75 38, 72 34, 69 37 L 26 67 Z"/>
+      <path d="M 26 37 C 23 35, 20 38, 23 40 C 20 42, 23 45, 26 43 L 69 73 C 72 75, 75 72, 72 70 C 75 68, 72 65, 69 67 L 26 37 Z"/>
+    </g>
+
+    <!-- Winking patched cartoon skull emblem in center -->
+    <g transform="translate(48 54) rotate(-4)">
+      <!-- Skull cranium & jaw silhouette -->
+      <path d="M -21 -4 C -22 -19, -12 -27, 0 -27 C 12 -27, 22 -19, 21 -4 C 21 3, 16 7, 13 10 L 12 20 C 12 23, 8 25, 0 25 C -8 25, -12 23, -12 20 L -13 10 C -16 7, -21 3, -21 -4 Z"
+            fill="#efe6d5" stroke="#1d1822" stroke-width="3.2" stroke-linejoin="round"/>
+      <!-- Cheek highlights -->
+      <ellipse cx="-14" cy="4" rx="2.8" ry="1.8" fill="#9e2d43" opacity="0.45"/>
+      <ellipse cx="14" cy="4" rx="2.8" ry="1.8" fill="#9e2d43" opacity="0.45"/>
+
+      <!-- Eye patch strap across left eye -->
+      <path d="M -18 -13 L 16 -22" stroke="#1d1822" stroke-width="2.8" stroke-linecap="round"/>
+      <!-- Stitched eye patch on viewer's left -->
+      <path d="M -16 -9 C -16 -15, -3 -15, -3 -8 C -3 -2, -16 -2, -16 -9 Z" fill="#1d1822" stroke="#1d1822" stroke-width="1.8"/>
+      <path d="M -12 -11 L -7 -6 M -7 -11 L -12 -6" stroke="#c79443" stroke-width="1.5" stroke-linecap="round"/>
+
+      <!-- Expressive winking eye on viewer's right -->
+      <path d="M 5 -6 Q 11 -12, 16 -5" fill="none" stroke="#1d1822" stroke-width="3" stroke-linecap="round"/>
+      <path d="M 15 -7 L 18 -9" stroke="#1d1822" stroke-width="1.8" stroke-linecap="round"/>
+
+      <!-- Inverted heart nose cavity -->
+      <path d="M 0 -2 L -3 4 Q 0 5.5, 3 4 Z" fill="#1d1822" stroke-linejoin="round"/>
+
+      <!-- Toothy cartoon punk grin -->
+      <path d="M -10 11 Q 0 17, 10 11 L 9 19 Q 0 22, -9 19 Z" fill="#1d1822" stroke="#1d1822" stroke-width="1.6" stroke-linejoin="round"/>
+      <!-- Individual teeth blocks -->
+      <rect x="-7.5" y="13" width="3.5" height="5" rx="0.6" fill="#efe6d5"/>
+      <rect x="-2" y="13.8" width="3.8" height="5" rx="0.6" fill="#efe6d5"/>
+      <rect x="3.8" y="13" width="3.5" height="5" rx="0.6" fill="#efe6d5"/>
+    </g>
+
+    <!-- Accent punk stars flanking skull -->
+    <path d="M 20 35 L 21.5 38.5 L 25 40 L 21.5 41.5 L 20 45 L 18.5 41.5 L 15 40 L 18.5 38.5 Z" fill="#1d1822"/>
+    <path d="M 76 69 L 77.5 72.5 L 81 74 L 77.5 75.5 L 76 79 L 74.5 75.5 L 71 74 L 74.5 72.5 Z" fill="#9e2d43"/>
+
+    <!-- Bottom flyer graphic stripe -->
+    <rect x="11" y="88" width="74" height="7" fill="#9e2d43" stroke="#1d1822" stroke-width="2"/>
+    <line x1="21" y1="91.5" x2="75" y2="91.5" stroke="#efe6d5" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Black-and-cream checkered skate stripe across bottom -->
+    <rect x="9" y="95" width="78" height="22" fill="url(#pp01-checker)"/>
+    <line x1="9" y1="95" x2="87" y2="95" stroke="#1d1822" stroke-width="2.6"/>
+  </g>
+
+  <!-- Crisp outer hand-inked border -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="none" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+
+  <!-- Translucent masking tape on all 4 corners -->
+  <g fill="rgba(239,230,213,0.86)" stroke="#1d1822" stroke-width="2" stroke-linejoin="round">
+    <g transform="translate(13 14) rotate(-38)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(83 14) rotate(36)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(13 114) rotate(40)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(83 114) rotate(-35)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+  </g>
+</svg>

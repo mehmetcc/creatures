@@ -517,6 +517,113 @@ export function drawFrontNeckAccessory(
     ctx.stroke();
 
     ctx.restore();
+    return;
+  }
+
+  if (itemId === "tric-lanyard") {
+    ctx.save();
+    const lxLeft = nx - half * 0.68;
+    const lxRight = nx + half * 0.68;
+    const topPinY = ny - 0.014 * S;
+    const claspX = nx + 0.012 * S;
+    const claspY = ny + dip + 0.078 * S;
+
+    // Crimson neck ribbon curving smoothly around neckX, neckY down to chest clasp
+    const drawRibbon = (width: number, color: string) => {
+      ctx.beginPath();
+      ctx.moveTo(lxLeft, topPinY);
+      ctx.quadraticCurveTo(nx - half * 0.42, ny + dip + 0.045 * S, claspX, claspY);
+      ctx.quadraticCurveTo(nx + half * 0.45, ny + dip + 0.045 * S, lxRight, topPinY);
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    };
+
+    drawRibbon(Math.max(3.6, 0.036 * S), INK);
+    drawRibbon(Math.max(2, 0.02 * S), "#a83244");
+
+    // Subtle white stitching line on lanyard ribbon
+    ctx.setLineDash([Math.max(1.5, 0.014 * S), Math.max(1.5, 0.014 * S)]);
+    drawRibbon(Math.max(0.8, 0.008 * S), "rgba(237, 228, 207, 0.55)");
+    ctx.setLineDash([]);
+
+    // Silver metal swivel clasp
+    ctx.fillStyle = "#c8d0dc";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1, ink * 0.6);
+    ctx.beginPath();
+    ctx.roundRect(
+      claspX - 0.013 * S,
+      claspY - 0.006 * S,
+      0.026 * S,
+      0.028 * S,
+      0.008 * S
+    );
+    ctx.fill();
+    ctx.stroke();
+
+    // Tilted aged-cream laminated backstage VIP pass
+    ctx.save();
+    ctx.translate(claspX, claspY + 0.024 * S);
+    ctx.rotate(-0.11);
+
+    const passW = 0.098 * S;
+    const passH = 0.126 * S;
+
+    // Clear laminated plastic border
+    ctx.fillStyle = "rgba(220, 230, 238, 0.45)";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = ink;
+    ctx.beginPath();
+    ctx.roundRect(-passW * 0.58, 0, passW * 1.16, passH * 1.1, 0.012 * S);
+    ctx.fill();
+    ctx.stroke();
+
+    // Aged-cream VIP card inside sleeve
+    ctx.fillStyle = "#ede4cf";
+    ctx.beginPath();
+    ctx.roundRect(-passW * 0.48, passH * 0.12, passW * 0.96, passH * 0.88, 0.006 * S);
+    ctx.fill();
+    ctx.lineWidth = Math.max(0.9, ink * 0.52);
+    ctx.stroke();
+
+    // Crimson backstage header bar
+    ctx.fillStyle = "#a83244";
+    ctx.fillRect(-passW * 0.48, passH * 0.12, passW * 0.96, passH * 0.24);
+
+    // Punch-slot hole at top of pass
+    ctx.fillStyle = "#2b2833";
+    ctx.beginPath();
+    ctx.roundRect(-passW * 0.18, passH * 0.035, passW * 0.36, passH * 0.055, 0.004 * S);
+    ctx.fill();
+
+    // Crimson 5-point star icon on pass
+    const sy = passH * 0.62;
+    const outerR = passW * 0.27;
+    const innerR = passW * 0.12;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const sx = Math.cos(a) * r;
+      const pyStar = sy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(sx, pyStar);
+      else ctx.lineTo(sx, pyStar);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#b83a4b";
+    ctx.fill();
+    ctx.lineWidth = Math.max(0.8, ink * 0.45);
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Two tiny dark text bars below star
+    ctx.fillStyle = "#3a3542";
+    ctx.fillRect(-passW * 0.32, passH * 0.83, passW * 0.64, passH * 0.045);
+    ctx.fillRect(-passW * 0.22, passH * 0.9, passW * 0.44, passH * 0.035);
+
+    ctx.restore();
+    ctx.restore();
   }
 }
 

@@ -1,9 +1,6 @@
 import type {
-  Critter,
   GameState,
-  ItemCategory,
   MinigameId,
-  PaintBrushId,
   RoomId,
   ShopId,
   SpeciesId,
@@ -13,13 +10,23 @@ import type { SketchTool } from "../sketchpad";
 import {
   ITEMS_BY_ID,
   MOOD_OPTIONS,
-  PAINT_BRUSHES,
-  SHOP_ITEMS,
   SPECIES,
   SPECIES_LIST,
   STAMPS,
 } from "../data";
 import { escapeHtml, getStampSvgName, iconSvg, type IconName } from "./icons";
+import type { ShopTabId } from "./shopWardrobeModals";
+
+export {
+  SHOP_CONFIG,
+  buildShopModalHtml,
+  buildWardrobeModalHtml,
+  isTryOnShopTab,
+  type BagTab,
+  type ShopTabConfig,
+  type ShopTabId,
+  type WearableSlot,
+} from "./shopWardrobeModals";
 
 export type ModalKind =
   | "adopt"
@@ -34,11 +41,8 @@ export type ModalKind =
 
 export interface OpenModalOptions {
   shopId?: ShopId;
-  shopTab?: ItemCategory;
+  shopTab?: ShopTabId;
 }
-
-export type BagTab = "wearables" | "brushes" | "food" | "furniture";
-export type WearableSlot = "hat" | "eyewear" | "neck";
 
 export const RANDOM_NAMES = [
   "Salem",
@@ -73,52 +77,6 @@ export const SKETCH_SWATCHES = [
   "#4c7c52",
   "#f4eedf",
 ];
-
-const BARNABY_QUOTES = [
-  "no major labels. crates by the radiator.",
-  "lukewarm coffee, fresh pressings, attic gear.",
-  "need GP? play the cabinets at TRIC or dig at the pier.",
-];
-
-const SABLE_QUOTES = [
-  "thrift rack's in the back. no refunds on angst.",
-  "fresh paint brushes just dried. pick a coat.",
-  "everything's slightly haunted. wear it anyway.",
-];
-
-export const SHOP_CONFIG: Record<
-  ShopId,
-  {
-    title: string;
-    clerk: string;
-    avatar: string;
-    quotes: string[];
-    tabs: { id: ItemCategory; label: string }[];
-  }
-> = {
-  vinyl: {
-    title: "Barnaby's Vinyl & Snacks",
-    clerk: "Barnaby",
-    avatar: "/creatures/assets/barnaby.png",
-    quotes: BARNABY_QUOTES,
-    tabs: [
-      { id: "food", label: "Snacks" },
-      { id: "furniture", label: "Studio" },
-    ],
-  },
-  thrift: {
-    title: "Velvet & Ink Thrift",
-    clerk: "Sable",
-    avatar: "/creatures/assets/mothling.svg",
-    quotes: SABLE_QUOTES,
-    tabs: [
-      { id: "hat", label: "Head" },
-      { id: "eyewear", label: "Face" },
-      { id: "neck", label: "Neck/Back" },
-      { id: "brush", label: "Paint Brushes" },
-    ],
-  },
-};
 
 export const MAP_PINS: {
   room: RoomId;
@@ -371,402 +329,7 @@ export function buildSketchGalleryHtml(state: GameState): string {
 }
 
 // =========================================================================
-// 3. BAG, WARDROBE & PAINT BRUSHES
-// =========================================================================
-
-export function buildWardrobeModalHtml(opts: {
-  state: GameState;
-  active: Critter | null;
-  bagTab: BagTab;
-}): string {
-  const { state, active, bagTab } = opts;
-
-  const tabs: { id: BagTab; label: string }[] = [
-    { id: "wearables", label: "Wardrobe" },
-    { id: "brushes", label: "Paint Brushes" },
-    { id: "food", label: "Snacks" },
-    { id: "furniture", label: "Studio" },
-  ];
-
-  const tabsHtml = tabs
-    .map(
-      (t) => `
-      <button type="button" class="cc-tab ${bagTab === t.id ? "is-active" : ""}" data-bag-tab="${t.id}">
-        ${escapeHtml(t.label)}
-      </button>
-    `
-    )
-    .join("");
-
-  let contentHtml = "";
-
-  if (bagTab === "wearables") {
-    const slots: { slot: WearableSlot; label: string; equipped: string | null }[] = [
-      { slot: "hat", label: "Head", equipped: active?.equippedHat ?? null },
-      { slot: "eyewear", label: "Face", equipped: active?.equippedEyewear ?? null },
-      { slot: "neck", label: "Neck / Back", equipped: active?.equippedNeck ?? null },
-    ];
-
-    contentHtml = slots
-      .map((s) => {
-        const owned = SHOP_ITEMS.filter(
-          (it) => it.category === s.slot && state.ownedWearables.includes(it.id)
-        );
-        const cards =
-          owned.length > 0
-            ? owned
-                .map((it) => {
-                  const isEq = s.equipped === it.id;
-                  return `
-                    <div class="cc-item-card ${isEq ? "is-equipped" : ""}">
-                      <div>
-                        <div class="cc-item-name">
-                          ${it.color ? `<span class="cc-item-swatch" style="background:${escapeHtml(it.color)};"></span>` : ""}
-                          ${escapeHtml(it.name)}
-                        </div>
-                        <p class="cc-item-desc" style="margin-top:3px;">${escapeHtml(it.description)}</p>
-                      </div>
-                      <button
-                        type="button"
-                        class="cc-btn ${isEq ? "is-ochre" : "is-primary"}"
-                        data-equip-slot="${s.slot}"
-                        data-equip-id="${isEq ? "" : escapeHtml(it.id)}"
-                      >
-                        ${isEq ? "Unequip" : "Wear"}
-                      </button>
-                    </div>
-                  `;
-                })
-                .join("")
-            : `<div class="cc-empty">None owned yet — visit Velvet &amp; Ink.</div>`;
-
-        return `
-          <div>
-            <div class="cc-wardrobe-section-title">${escapeHtml(s.label)}</div>
-            <div class="cc-item-grid">${cards}</div>
-          </div>
-        `;
-      })
-      .join("");
-  } else if (bagTab === "brushes") {
-    const sp = active ? SPECIES[active.species] : SPECIES.pebblin;
-    const brushIds = Object.keys(PAINT_BRUSHES) as PaintBrushId[];
-    const cards = brushIds
-      .map((id) => {
-        const b = PAINT_BRUSHES[id];
-        const owned = state.ownedBrushes.includes(id);
-        const isEquipped = active?.paintBrush === id;
-        return `
-          <div class="cc-item-card ${isEquipped ? "is-equipped" : ""}">
-            <div class="cc-brush-preview">
-              <img src="${escapeHtml(sp.sprite)}" alt="${escapeHtml(b.name)}" style="filter:${escapeHtml(b.cssFilter)};" />
-              <div>
-                <div class="cc-item-name">${escapeHtml(b.name)}</div>
-                <p class="cc-item-desc">${escapeHtml(b.description)}</p>
-              </div>
-            </div>
-            ${
-              owned
-                ? `<button type="button" class="cc-btn ${isEquipped ? "is-ochre" : "is-primary"}" data-apply-brush="${id}" ${isEquipped ? "disabled" : ""}>
-                    ${isEquipped ? "Active" : "Apply"}
-                  </button>`
-                : `<button type="button" class="cc-btn" data-goto-thrift-brush="1">Velvet &amp; Ink</button>`
-            }
-          </div>
-        `;
-      })
-      .join("");
-    contentHtml = `<div class="cc-item-grid">${cards}</div>`;
-  } else if (bagTab === "food") {
-    const foods = SHOP_ITEMS.filter(
-      (it) => it.category === "food" && (state.inventory[it.id] ?? 0) > 0
-    );
-    if (foods.length === 0) {
-      contentHtml = `
-        <div class="cc-empty">
-          No snacks in bag.
-          <div style="margin-top:8px;">
-            <button type="button" class="cc-btn is-primary" data-goto-vinyl-food="1">Barnaby's Counter</button>
-          </div>
-        </div>
-      `;
-    } else {
-      contentHtml = `<div class="cc-item-grid">${foods
-        .map((it) => {
-          const qty = state.inventory[it.id] ?? 0;
-          const isFav = active && SPECIES[active.species]?.favoriteFood === it.id;
-          return `
-            <div class="cc-item-card">
-              <div>
-                <div class="cc-item-head">
-                  <div class="cc-item-name">${escapeHtml(it.name)}</div>
-                  <span class="cc-item-price">×${qty}</span>
-                </div>
-                <p class="cc-item-desc">${escapeHtml(it.description)}</p>
-                <div class="cc-item-stats">
-                  Hunger +${it.hunger ?? 0} · Mood +${it.happiness ?? 0} · Energy +${it.energy ?? 0}${isFav ? " · Fav" : ""}
-                </div>
-              </div>
-              <button type="button" class="cc-btn is-primary" data-feed-item="${escapeHtml(it.id)}">
-                Feed ${escapeHtml(active?.name ?? "")}
-              </button>
-            </div>
-          `;
-        })
-        .join("")}</div>`;
-    }
-  } else {
-    const furn = SHOP_ITEMS.filter(
-      (it) => it.category === "furniture" && (state.inventory[it.id] ?? 0) > 0
-    );
-    const list =
-      furn.length > 0
-        ? `<div class="cc-item-grid">${furn
-            .map(
-              (it) => `
-            <div class="cc-item-card">
-              <div>
-                <div class="cc-item-head">
-                  <div class="cc-item-name">${escapeHtml(it.name)}</div>
-                  <span class="cc-item-price">×${state.inventory[it.id] ?? 0}</span>
-                </div>
-                <p class="cc-item-desc">${escapeHtml(it.description)}</p>
-              </div>
-              <button type="button" class="cc-btn is-teal" data-place-in-den="${escapeHtml(it.id)}">
-                Place in Attic
-              </button>
-            </div>
-          `
-            )
-            .join("")}</div>`
-        : `<div class="cc-empty">No boxed items. Placed in Attic: ${state.denFurniture.length}.</div>`;
-
-    contentHtml = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">
-          Placed in Attic: ${state.denFurniture.length}
-        </span>
-        <button type="button" class="cc-btn is-primary" id="cc-jump-decorate-btn">
-          ${iconSvg("pin")} Decorate Attic
-        </button>
-      </div>
-      ${list}
-    `;
-  }
-
-  const showMirror = bagTab === "wearables" || bagTab === "brushes";
-
-  let finalBodyHtml = contentHtml;
-  if (showMirror) {
-    const hatName = active?.equippedHat
-      ? ITEMS_BY_ID[active.equippedHat]?.name ?? active.equippedHat
-      : "none";
-    const eyeName = active?.equippedEyewear
-      ? ITEMS_BY_ID[active.equippedEyewear]?.name ?? active.equippedEyewear
-      : "none";
-    const neckName = active?.equippedNeck
-      ? ITEMS_BY_ID[active.equippedNeck]?.name ?? active.equippedNeck
-      : "none";
-    const finishName = active
-      ? PAINT_BRUSHES[active.paintBrush]?.name ?? active.paintBrush
-      : "Classic";
-    const hasAnyWearable = Boolean(
-      active && (active.equippedHat || active.equippedEyewear || active.equippedNeck)
-    );
-
-    finalBodyHtml = `
-      <div class="cc-dressup-layout">
-        <div class="cc-mirror-col">
-          <div class="cc-mirror-card">
-            <div class="cc-mirror-stage">
-              <canvas
-                class="cc-mirror-canvas"
-                id="cc-dressup-canvas"
-                width="190"
-                height="190"
-                aria-label="Live dress-up mirror"
-              ></canvas>
-            </div>
-            <div class="cc-mirror-caption">
-              <span class="cc-mirror-name">${escapeHtml(active?.name ?? "No creature")}</span>
-              ${
-                hasAnyWearable
-                  ? `<button type="button" class="cc-mirror-reset" id="cc-reset-outfit-btn">Reset outfit</button>`
-                  : ""
-              }
-            </div>
-            <div class="cc-slot-chips">
-              <div class="cc-slot-chip" title="${escapeHtml(hatName)}">
-                <span class="cc-slot-chip-lbl">Head</span>
-                <span class="cc-slot-chip-val">${escapeHtml(hatName)}</span>
-              </div>
-              <div class="cc-slot-chip" title="${escapeHtml(eyeName)}">
-                <span class="cc-slot-chip-lbl">Face</span>
-                <span class="cc-slot-chip-val">${escapeHtml(eyeName)}</span>
-              </div>
-              <div class="cc-slot-chip" title="${escapeHtml(neckName)}">
-                <span class="cc-slot-chip-lbl">Neck</span>
-                <span class="cc-slot-chip-val">${escapeHtml(neckName)}</span>
-              </div>
-              <div class="cc-slot-chip" title="${escapeHtml(finishName)}">
-                <span class="cc-slot-chip-lbl">Finish</span>
-                <span class="cc-slot-chip-val">${escapeHtml(finishName)}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="cc-dressup-items">${contentHtml}</div>
-      </div>
-    `;
-  }
-
-  return `
-    <div class="cc-tabs">${tabsHtml}</div>
-    ${finalBodyHtml}
-  `;
-}
-
-// =========================================================================
-// 4. TWO TRAVERSABLE SHOPS (BARNABY'S VINYL & VELVET & INK THRIFT)
-// =========================================================================
-
-export function buildShopModalHtml(opts: {
-  state: GameState;
-  active: Critter | null;
-  activeShopId: ShopId;
-  shopTab: ItemCategory;
-  shopQuoteIdx: number;
-  tryOnItemId: string | null;
-}): string {
-  const { state, active, activeShopId, shopTab, shopQuoteIdx, tryOnItemId } = opts;
-  const cfg = SHOP_CONFIG[activeShopId];
-  const isThrift = activeShopId === "thrift";
-  const quote = cfg.quotes[shopQuoteIdx % cfg.quotes.length];
-  const tryItem = isThrift && tryOnItemId ? ITEMS_BY_ID[tryOnItemId] ?? null : null;
-
-  const tabsHtml = cfg.tabs
-    .map(
-      (t) => `
-      <button type="button" class="cc-tab ${shopTab === t.id ? "is-active" : ""}" data-shop-tab="${t.id}">
-        ${escapeHtml(t.label)}
-      </button>
-    `
-    )
-    .join("");
-
-  const items = SHOP_ITEMS.filter((it) => it.category === shopTab);
-
-  const cardsHtml = items
-    .map((it) => {
-      const isWearable =
-        it.category === "hat" || it.category === "eyewear" || it.category === "neck";
-      const isTryable = isThrift && (isWearable || it.category === "brush");
-      const isPreviewing = isTryable && tryOnItemId === it.id;
-      const alreadyOwned =
-        (isWearable && state.ownedWearables.includes(it.id)) ||
-        (it.category === "brush" &&
-          it.brushId !== undefined &&
-          state.ownedBrushes.includes(it.brushId));
-      const qtyInBag = state.inventory[it.id] ?? 0;
-      const canAfford = state.gp >= it.price;
-
-      return `
-        <div class="cc-item-card ${isPreviewing ? "is-previewing" : ""}" ${
-          isTryable ? `data-preview-card="${escapeHtml(it.id)}"` : ""
-        }>
-          <div>
-            <div class="cc-item-head">
-              <div>
-                <div class="cc-item-name">
-                  ${it.color ? `<span class="cc-item-swatch" style="background:${escapeHtml(it.color)};"></span>` : ""}
-                  ${escapeHtml(it.name)}
-                </div>
-                ${qtyInBag > 0 ? `<div class="cc-item-cat">In bag: ${qtyInBag}</div>` : ""}
-              </div>
-              <span class="cc-item-price">${it.price} GP</span>
-            </div>
-            <p class="cc-item-desc" style="margin-top:4px;">${escapeHtml(it.description)}</p>
-            ${
-              it.category === "food"
-                ? `<div class="cc-item-stats" style="margin-top:4px;">Hunger +${it.hunger ?? 0} · Mood +${it.happiness ?? 0} · Energy +${it.energy ?? 0}</div>`
-                : ""
-            }
-          </div>
-          <div class="cc-item-actions">
-            ${
-              isTryable
-                ? `<button type="button" class="cc-btn cc-try-btn ${isPreviewing ? "is-teal" : ""}" data-try-item="${escapeHtml(it.id)}">
-                    ${isPreviewing ? "Trying" : "Try"}
-                  </button>`
-                : ""
-            }
-            <button
-              type="button"
-              class="cc-btn ${alreadyOwned ? "" : "is-primary"}"
-              data-buy-item="${escapeHtml(it.id)}"
-              ${alreadyOwned || !canAfford ? "disabled" : ""}
-            >
-              ${alreadyOwned ? "Owned" : canAfford ? `Buy · ${it.price} GP` : `Need ${it.price - state.gp} GP`}
-            </button>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-
-  const bannerHtml = `
-    <div class="cc-shop-banner ${isThrift ? "is-thrift" : ""}">
-      <img class="cc-shop-pic" src="${escapeHtml(cfg.avatar)}" alt="${escapeHtml(cfg.clerk)}" />
-      <div style="flex:1;min-width:0;">
-        <div class="cc-shop-clerk">${escapeHtml(cfg.clerk)}</div>
-        <div class="cc-shop-quote">"${escapeHtml(quote)}"</div>
-      </div>
-      <div class="cc-gp-badge">${iconSvg("coin")} ${state.gp} GP</div>
-    </div>
-  `;
-
-  const topHtml = isThrift
-    ? `
-      <div class="cc-thrift-top">
-        ${bannerHtml}
-        <div class="cc-tryon-card">
-          <div class="cc-mirror-stage">
-            <canvas
-              class="cc-mirror-canvas is-tryon"
-              id="cc-tryon-canvas"
-              width="170"
-              height="170"
-              aria-label="Live try-on mirror"
-            ></canvas>
-          </div>
-          <div class="cc-tryon-caption" title="${
-            tryItem ? escapeHtml(`Trying on: ${tryItem.name}`) : "Current look"
-          }">
-            ${
-              tryItem
-                ? `Trying on: ${escapeHtml(tryItem.name)}`
-                : `${escapeHtml(active?.name ?? "Creature")} · current`
-            }
-          </div>
-          ${
-            tryItem
-              ? `<button type="button" class="cc-tryon-clear" id="cc-clear-tryon-btn">Clear preview</button>`
-              : ""
-          }
-        </div>
-      </div>
-    `
-    : bannerHtml;
-
-  return `
-    ${topHtml}
-    <div class="cc-tabs">${tabsHtml}</div>
-    <div class="cc-item-grid">${cardsHtml}</div>
-  `;
-}
-
-// =========================================================================
-// 5. PROFILE EDITOR
+// 3. PROFILE EDITOR
 // =========================================================================
 
 export function buildProfileModalHtml(opts: {

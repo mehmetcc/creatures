@@ -79,6 +79,7 @@ export interface Actor {
   paintBrush: PaintBrushId;
   hat: string | null;
   eyewear: string | null;
+  top: string | null;
   neck: string | null;
   badgeColor: string;
   hunger: number;
@@ -187,6 +188,7 @@ export function createPlayerActor(room: RoomDef): Actor {
     paintBrush: active?.paintBrush ?? "classic",
     hat: active?.equippedHat ?? null,
     eyewear: active?.equippedEyewear ?? null,
+    top: active?.equippedTop ?? null,
     neck: active?.equippedNeck ?? null,
     badgeColor: active?.badgeColor ?? "#e11d48",
     hunger: active?.hunger ?? 85,
@@ -226,6 +228,7 @@ export function syncPlayerFromStore(player: Actor): void {
   player.paintBrush = active.paintBrush ?? "classic";
   player.hat = active.equippedHat;
   player.eyewear = active.equippedEyewear;
+  player.top = active.equippedTop;
   player.neck = active.equippedNeck;
   player.badgeColor = active.badgeColor;
   player.hunger = active.hunger;
@@ -254,6 +257,7 @@ export function syncDenSquadActors(roomId: RoomId, existingActors: Actor[]): Act
       existing.paintBrush = critter.paintBrush ?? "classic";
       existing.hat = critter.equippedHat;
       existing.eyewear = critter.equippedEyewear;
+      existing.top = critter.equippedTop;
       existing.neck = critter.equippedNeck;
       existing.badgeColor = critter.badgeColor;
       existing.hunger = critter.hunger;
@@ -278,6 +282,7 @@ export function syncDenSquadActors(roomId: RoomId, existingActors: Actor[]): Act
         paintBrush: critter.paintBrush ?? "classic",
         hat: critter.equippedHat,
         eyewear: critter.equippedEyewear,
+        top: critter.equippedTop,
         neck: critter.equippedNeck,
         badgeColor: critter.badgeColor,
         hunger: critter.hunger,
@@ -336,6 +341,7 @@ export function populateRoomActors(
       paintBrush: loc.paintBrush ?? "classic",
       hat: loc.hat,
       eyewear: loc.eyewear,
+      top: loc.top ?? null,
       neck: loc.neck,
       badgeColor: SPECIES[loc.species]?.accentColor ?? "#2dd4bf",
       hunger: 85,
@@ -803,6 +809,7 @@ export function renderActor(
     paintBrush: actor.paintBrush,
     hat: actor.hat,
     eyewear: actor.eyewear,
+    top: actor.top,
     neck: actor.neck,
     x: 0,
     y: 0,

@@ -13,7 +13,7 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
 - `src/sketchpad.ts` — 420×320 HTML5 Canvas Zine Sketchpad (Charcoal, Sharpie, Ink, White-Out, 20-step undo)
 - `src/data/` — Static catalogs (barrel `index.ts`):
   - `species.ts` — 8 playable species (`SPECIES`, `SPECIES_LIST`) & 6 `PAINT_BRUSHES`
-  - `items.ts` — `SHOP_ITEMS`, `ITEMS_BY_ID` (`shop: "vinyl"` for food/furniture, `shop: "thrift"` for wearables/brushes)
+  - `items.ts` — `SHOP_ITEMS`, `ITEMS_BY_ID` across 3 distinct shops (`shop: "vinyl"` for Barnaby's band tees, 10 rock/90s/00s `poster` items, and studio/guitar vinyl furniture; `shop: "thrift"` for Velvet & Ink sweaters/tops, headwear, eyewear, neck/back, and paint brushes; `shop: "tric"` for TRIC Club bar drinks/snacks and club merch)
   - `world.ts` — 10 traversable `ROOMS` (`den`, `plaza`, `shop`, `thrift`, `laundromat`, `arcade`, `overlook`, `drivein`, `cove`, `greenhouse`) & 10 named `LOCAL_CHARACTERS`
   - `lore.ts` — `STAMPS`, `MIX_TRACKS`, `MOOD_OPTIONS`, `SAFE_CHAT_PHRASES`, `EMOTES`
 - `src/store/` — Reactive state & persistence (`store` singleton, key `creatures_save_v3`):
@@ -23,10 +23,11 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
 - `src/audio/` — Zero-dependency Web Audio synthesizer (`sfx` singleton):
   - `index.ts` — `SoundEngine` buses, ambient rain noise layer, BGM scheduler
   - `tracks.ts` — 3 switchable 2003 indie/emo/lo-fi mixtape tracks
+  - `guitar.ts` — Karplus-Strong plucked guitar synthesizer for interactive Attic guitar vinyls
   - `sfx.ts` — procedural SFX (click, step, coin, feed, pet, shutter, etc.)
 - `src/renderer/` — Single source of truth for layered creature rendering:
   - `anchors.ts` — Exact pixel-measured `SPECIES_ANCHORS` (`headX/Y`, `eyeX/Y`, `neckX/Y`, `backX/Y`, `feetY`) for all 8 species
-  - `wearables/` — `shared.ts`, `neckBack.ts`, `face.ts`, `head.ts`, `index.ts` (back, front-neck, eyewear, and skull-hugging headwear drawers)
+  - `wearables/` — `shared.ts`, `neckBack.ts`, `face.ts`, `head.ts`, `index.ts` (4 wearable slots: `top`, `hat`, `eyewear`, `neck` — back, tops/tees, front-neck, eyewear, and skull-hugging headwear drawers)
   - `index.ts` — `drawCritterAt()`, `renderCritterPreview()`, species image cache
 - `src/world/` — 800×520 viewport over panoramic `worldWidth` 2.5D room canvas (`WorldEngine`):
   - `index.ts` — lifecycle, panoramic `cameraX` scrolling, pointer/drag/decorate loop, room switching
@@ -42,7 +43,8 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
   - `index.ts` — DOM mount, store subscription, live Polaroid preview, global event delegation
   - `icons.ts` — hand-inked inline SVG icon library (`iconSvg`)
   - `shell.ts` — header, Mixtape, Weather popover, 224px pet Polaroid sidebar, thought bar
-  - `modals.ts` — HTML builders for Adoption, 10-location `island-map.svg` Town Map, Barnaby's Vinyl, Velvet & Ink Thrift, Wardrobe, Sketchpad, Stamps, Profile, Arcade
+  - `modals.ts` — HTML builders for Adoption, 10-location `island-map.svg` Town Map, Sketchpad, Stamps, Profile, Arcade
+  - `shopWardrobeModals.ts` — HTML builders for the 3 shops (`vinyl`, `thrift`, `tric`) with multi-category tabs, 4-slot Wardrobe (`top`, `hat`, `eyewear`, `neck`), Paint Brushes, Snacks, and Studio/Posters
   - `modalControllers.ts` — modal event controllers, live Dress-Up & Try-On Mirror canvas previews, Sketchpad & Arcade mounting
 - `src/styles/` — Split CSS (`index.css` imports `tokens.css`, `layout.css`, `modals.css`)
 

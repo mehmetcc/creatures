@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128" width="96" height="128">
+  <defs>
+    <clipPath id="gs02-paper-clip">
+      <rect x="9" y="11" width="78" height="106" rx="2"/>
+    </clipPath>
+    <pattern id="gs02-halftone-dark" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1.15" fill="#1d1822" opacity="0.34"/>
+    </pattern>
+    <pattern id="gs02-halftone-light" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1.05" fill="#efe6d5" opacity="0.22"/>
+    </pattern>
+  </defs>
+
+  <!-- Wall drop shadow -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="rgba(20,14,26,0.28)" transform="translate(3 4)"/>
+
+  <!-- Aged-cream paper base -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="#efe6d5"/>
+
+  <!-- Stark monochrome halftone flyer art -->
+  <g clip-path="url(#gs02-paper-clip)">
+    <!-- Halftone backdrop over aged cream -->
+    <rect x="9" y="11" width="78" height="106" fill="url(#gs02-halftone-dark)"/>
+
+    <!-- Stark diagonal charcoal xerox block -->
+    <polygon points="9,34 87,22 87,117 9,117" fill="#231f29"/>
+    <polygon points="9,34 87,22 87,117 9,117" fill="url(#gs02-halftone-light)"/>
+
+    <!-- Analog tape bars at top -->
+    <g transform="translate(48 21) rotate(-2)">
+      <rect x="-32" y="-5" width="64" height="9" fill="#1d1822"/>
+      <line x1="-26" y1="-0.5" x2="10" y2="-0.5" stroke="#efe6d5" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="16" y="-2.5" width="10" height="4" fill="#efe6d5"/>
+    </g>
+
+    <!-- Sharp lightning bolt slashing behind the lapel -->
+    <polygon points="56,28 40,56 50,56 36,86 64,50 52,50"
+             fill="#efe6d5" stroke="#1d1822" stroke-width="2.6" stroke-linejoin="round"/>
+
+    <!-- Sharp leather jacket lapel silhouette -->
+    <g stroke="#1d1822" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Outer jacket shoulders & torso -->
+      <path d="M 10 99 L 17 55 L 33 43 L 48 69 L 63 43 L 79 55 L 86 99 Z"
+            fill="#141118" stroke-width="2.8"/>
+      <!-- Inner V-neck tee hint -->
+      <polygon points="36,46 48,68 60,46 53,43 48,48 43,43" fill="#efe6d5" stroke-width="2.2"/>
+      <!-- Left wide notched biker lapel -->
+      <polygon points="33,43 20,56 29,63 23,71 45,76 47,68" fill="#2e2936" stroke="#efe6d5" stroke-width="1.6"/>
+      <!-- Right wide notched biker lapel -->
+      <polygon points="63,43 76,56 67,63 73,71 51,76 49,68" fill="#2e2936" stroke="#efe6d5" stroke-width="1.6"/>
+      <!-- Diagonal moto zipper line & pull -->
+      <line x1="48" y1="74" x2="38" y2="99" stroke="#efe6d5" stroke-width="2" stroke-dasharray="2.5 2"/>
+      <line x1="44" y1="81" x2="39" y2="85" stroke="#efe6d5" stroke-width="2.2"/>
+      <!-- Silver snap studs on lapel tips -->
+      <circle cx="24" cy="56" r="1.7" fill="#efe6d5" stroke="none"/>
+      <circle cx="28" cy="69" r="1.7" fill="#efe6d5" stroke="none"/>
+      <circle cx="72" cy="56" r="1.7" fill="#efe6d5" stroke="none"/>
+      <circle cx="68" cy="69" r="1.7" fill="#efe6d5" stroke="none"/>
+    </g>
+
+    <!-- Analog tape bars / cassette equalizer strip across bottom -->
+    <g transform="translate(48 103) rotate(1.5)">
+      <rect x="-34" y="-7" width="68" height="14" fill="#efe6d5" stroke="#1d1822" stroke-width="2.4"/>
+      <rect x="-29" y="-3" width="38" height="6" fill="#1d1822"/>
+      <!-- Analog level ticks -->
+      <rect x="13" y="-3" width="3" height="6" fill="#1d1822"/>
+      <rect x="18" y="-3" width="3" height="6" fill="#1d1822"/>
+      <rect x="23" y="-3" width="3" height="6" fill="#1d1822"/>
+      <rect x="28" y="-3" width="3" height="6" fill="#534c61"/>
+    </g>
+
+    <!-- Crisp stark inner frame line -->
+    <rect x="13" y="15" width="70" height="98" fill="none" stroke="#1d1822" stroke-width="1.6"/>
+  </g>
+
+  <!-- Crisp outer hand-inked border -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="none" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+
+  <!-- Translucent masking tape on all 4 corners -->
+  <g fill="rgba(239,230,213,0.84)" stroke="#1d1822" stroke-width="2" stroke-linejoin="round">
+    <g transform="translate(13 14) rotate(-36)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(83 14) rotate(36)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(13 114) rotate(38)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(83 114) rotate(-37)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+  </g>
+</svg>

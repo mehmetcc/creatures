@@ -1,7 +1,6 @@
 import type {
   Critter,
   GameState,
-  ItemCategory,
   MinigameId,
   RoomId,
   ShopId,
@@ -39,6 +38,7 @@ import {
   type BagTab,
   type ModalKind,
   type OpenModalOptions,
+  type ShopTabId,
 } from "./modals";
 import {
   mountAdoptModal,
@@ -63,7 +63,7 @@ export class CritterCoveUI {
 
   private activeModal: ModalKind = null;
   private activeShopId: ShopId = "vinyl";
-  private shopTab: ItemCategory = "food";
+  private shopTab: ShopTabId = "top";
   private bagTab: BagTab = "wearables";
   private activeMinigame: MinigameId = "berry-catch";
   private shopQuoteIdx = 0;
@@ -506,6 +506,7 @@ export class CritterCoveUI {
       renderCritterPreview(polaroidCanvas, {
         species: critter.species,
         paintBrush: critter.paintBrush,
+        top: critter.equippedTop,
         hat: critter.equippedHat,
         eyewear: critter.equippedEyewear,
         neck: critter.equippedNeck,
@@ -706,7 +707,8 @@ export class CritterCoveUI {
         break;
       case "shop": {
         const cfg = SHOP_CONFIG[this.activeShopId];
-        titleEl.innerHTML = `${iconSvg(this.activeShopId === "thrift" ? "brush" : "shop")} ${escapeHtml(cfg.title)}`;
+        const ico = this.activeShopId === "thrift" ? "brush" : this.activeShopId === "tric" ? "arcade" : "shop";
+        titleEl.innerHTML = `${iconSvg(ico)} ${escapeHtml(cfg.title)}`;
         this.renderShopModal(bodyEl);
         break;
       }
@@ -734,128 +736,50 @@ export class CritterCoveUI {
   private modalCtx(): ModalControllerContext {
     const ui = this;
     return {
-      get root() {
-        return ui.root;
-      },
-      get world() {
-        return ui.world;
-      },
+      get root() { return ui.root; },
+      get world() { return ui.world; },
       getMinigameHost: () => ui.minigameHost,
-      setMinigameHost: (host) => {
-        ui.minigameHost = host;
-      },
+      setMinigameHost: (host) => { ui.minigameHost = host; },
       getSketchpad: () => ui.sketchpad,
-      setSketchpad: (pad) => {
-        ui.sketchpad = pad;
-      },
-      get activeShopId() {
-        return ui.activeShopId;
-      },
-      set activeShopId(v) {
-        ui.activeShopId = v;
-      },
-      get shopTab() {
-        return ui.shopTab;
-      },
-      set shopTab(v) {
-        ui.shopTab = v;
-      },
-      get bagTab() {
-        return ui.bagTab;
-      },
-      set bagTab(v) {
-        ui.bagTab = v;
-      },
-      get activeMinigame() {
-        return ui.activeMinigame;
-      },
-      set activeMinigame(v) {
-        ui.activeMinigame = v;
-      },
-      get shopQuoteIdx() {
-        return ui.shopQuoteIdx;
-      },
-      set shopQuoteIdx(v) {
-        ui.shopQuoteIdx = v;
-      },
-      get tryOnItemId() {
-        return ui.tryOnItemId;
-      },
-      set tryOnItemId(v) {
-        ui.tryOnItemId = v;
-      },
-      get adoptSpecies() {
-        return ui.adoptSpecies;
-      },
-      set adoptSpecies(v) {
-        ui.adoptSpecies = v;
-      },
-      get adoptName() {
-        return ui.adoptName;
-      },
-      set adoptName(v) {
-        ui.adoptName = v;
-      },
-      get adoptBadgeColor() {
-        return ui.adoptBadgeColor;
-      },
-      set adoptBadgeColor(v) {
-        ui.adoptBadgeColor = v;
-      },
-      get sketchTool() {
-        return ui.sketchTool;
-      },
-      set sketchTool(v) {
-        ui.sketchTool = v;
-      },
-      get sketchColor() {
-        return ui.sketchColor;
-      },
-      set sketchColor(v) {
-        ui.sketchColor = v;
-      },
-      get sketchSize() {
-        return ui.sketchSize;
-      },
-      set sketchSize(v) {
-        ui.sketchSize = v;
-      },
-      get sketchTitle() {
-        return ui.sketchTitle;
-      },
-      set sketchTitle(v) {
-        ui.sketchTitle = v;
-      },
-      get profileDraftHandle() {
-        return ui.profileDraftHandle;
-      },
-      set profileDraftHandle(v) {
-        ui.profileDraftHandle = v;
-      },
-      get profileDraftMood() {
-        return ui.profileDraftMood;
-      },
-      set profileDraftMood(v) {
-        ui.profileDraftMood = v;
-      },
-      get profileDraftBand() {
-        return ui.profileDraftBand;
-      },
-      set profileDraftBand(v) {
-        ui.profileDraftBand = v;
-      },
-      get profileDraftBio() {
-        return ui.profileDraftBio;
-      },
-      set profileDraftBio(v) {
-        ui.profileDraftBio = v;
-      },
+      setSketchpad: (pad) => { ui.sketchpad = pad; },
+      get activeShopId() { return ui.activeShopId; },
+      set activeShopId(v) { ui.activeShopId = v; },
+      get shopTab() { return ui.shopTab; },
+      set shopTab(v) { ui.shopTab = v; },
+      get bagTab() { return ui.bagTab; },
+      set bagTab(v) { ui.bagTab = v; },
+      get activeMinigame() { return ui.activeMinigame; },
+      set activeMinigame(v) { ui.activeMinigame = v; },
+      get shopQuoteIdx() { return ui.shopQuoteIdx; },
+      set shopQuoteIdx(v) { ui.shopQuoteIdx = v; },
+      get tryOnItemId() { return ui.tryOnItemId; },
+      set tryOnItemId(v) { ui.tryOnItemId = v; },
+      get adoptSpecies() { return ui.adoptSpecies; },
+      set adoptSpecies(v) { ui.adoptSpecies = v; },
+      get adoptName() { return ui.adoptName; },
+      set adoptName(v) { ui.adoptName = v; },
+      get adoptBadgeColor() { return ui.adoptBadgeColor; },
+      set adoptBadgeColor(v) { ui.adoptBadgeColor = v; },
+      get sketchTool() { return ui.sketchTool; },
+      set sketchTool(v) { ui.sketchTool = v; },
+      get sketchColor() { return ui.sketchColor; },
+      set sketchColor(v) { ui.sketchColor = v; },
+      get sketchSize() { return ui.sketchSize; },
+      set sketchSize(v) { ui.sketchSize = v; },
+      get sketchTitle() { return ui.sketchTitle; },
+      set sketchTitle(v) { ui.sketchTitle = v; },
+      get profileDraftHandle() { return ui.profileDraftHandle; },
+      set profileDraftHandle(v) { ui.profileDraftHandle = v; },
+      get profileDraftMood() { return ui.profileDraftMood; },
+      set profileDraftMood(v) { ui.profileDraftMood = v; },
+      get profileDraftBand() { return ui.profileDraftBand; },
+      set profileDraftBand(v) { ui.profileDraftBand = v; },
+      get profileDraftBio() { return ui.profileDraftBio; },
+      set profileDraftBio(v) { ui.profileDraftBio = v; },
       openModal: (kind, opts) => ui.openModal(kind, opts),
       closeModal: () => ui.closeModal(),
       toggleDecorateMode: (force) => ui.toggleDecorateMode(force),
-      setSelectedFurnitureId: (id) => {
-        ui.selectedFurnitureId = id;
-      },
+      setSelectedFurnitureId: (id) => { ui.selectedFurnitureId = id; },
     };
   }
 

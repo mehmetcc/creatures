@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128" width="96" height="128">
+  <defs>
+    <clipPath id="clip-postpunk-79">
+      <rect x="14" y="16" width="68" height="98" rx="1"/>
+    </clipPath>
+    <pattern id="grain-postpunk-79" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="0.7" fill="#efe6d5" opacity="0.08"/>
+      <circle cx="4.5" cy="4" r="0.6" fill="#22253a" opacity="0.45"/>
+      <circle cx="2" cy="5" r="0.5" fill="#efe6d5" opacity="0.06"/>
+    </pattern>
+  </defs>
+
+  <!-- Soft wall shadow -->
+  <rect x="14.5" y="17" width="74" height="104" rx="2.5" fill="#18141f" opacity="0.28"/>
+
+  <!-- Heavyweight matte charcoal-black poster stock -->
+  <rect x="11" y="13" width="74" height="104" rx="2" fill="#18141f" stroke="#18141f" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <g clip-path="url(#clip-postpunk-79)">
+    <!-- Deep charcoal-indigo subtle print texture & halftone grain -->
+    <rect x="14" y="16" width="68" height="98" fill="#22253a" opacity="0.28"/>
+    <rect x="14" y="16" width="68" height="98" fill="url(#grain-postpunk-79)"/>
+
+    <!-- Minimalist Factory-era registration corner ticks -->
+    <path d="M 18 23 L 18 19 L 22 19 M 74 19 L 78 19 L 78 23 M 18 107 L 18 111 L 22 111 M 74 111 L 78 111 L 78 107"
+          fill="none" stroke="#efe6d5" stroke-width="1.4" opacity="0.45"/>
+
+    <!-- Stacked cream pulsar radio-waveform mountain peaks (occluding back layers) -->
+    <g stroke="#efe6d5" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" fill="#18141f">
+      <path d="M 20 33 L 35 33 L 39 30 L 42 32.5 L 47 26 L 51 31.5 L 55 28 L 59 32.5 L 64 33 L 76 33 L 76 39 L 20 39 Z"/>
+      <path d="M 20 38.5 L 32 38.5 L 36 35 L 40 37.5 L 45 29 L 49 35.5 L 53 31 L 57 37 L 62 36 L 66 38.5 L 76 38.5 L 76 44.5 L 20 44.5 Z"/>
+      <path d="M 20 44 L 31 44 L 35 41 L 39 43 L 43 36 L 48 31 L 52 38 L 56 34 L 61 42 L 65 44 L 76 44 L 76 50 L 20 50 Z"/>
+      <path d="M 20 49.5 L 29 49.5 L 34 45.5 L 38 48.5 L 44 41 L 47 35 L 51 44 L 55 37 L 60 46.5 L 65 48 L 68 49.5 L 76 49.5 L 76 55.5 L 20 55.5 Z"/>
+      <path d="M 20 55 L 30 55 L 35 51 L 39 53.5 L 42 46 L 46 39.5 L 50 48 L 54 42.5 L 58 51.5 L 63 50 L 67 55 L 76 55 L 76 61 L 20 61 Z"/>
+      <path d="M 20 60.5 L 32 60.5 L 36 57.5 L 41 59 L 45 48 L 49 44 L 52 54 L 56 49 L 61 57.5 L 65 60.5 L 76 60.5 L 76 66.5 L 20 66.5 Z"/>
+      <path d="M 20 66 L 28 66 L 33 63 L 38 65 L 43 56 L 47 47 L 51 58 L 55 53 L 59 62 L 64 64 L 68 66 L 76 66 L 76 72 L 20 72 Z"/>
+      <path d="M 20 71.5 L 31 71.5 L 36 68 L 40 70.5 L 44 61 L 48 53 L 52 64 L 57 59.5 L 61 68.5 L 66 71.5 L 76 71.5 L 76 77.5 L 20 77.5 Z"/>
+      <path d="M 20 77 L 30 77 L 35 74 L 39 76 L 43 68 L 47 60 L 50 69 L 54 65 L 58 73.5 L 64 75.5 L 67 77 L 76 77 L 76 83 L 20 83 Z"/>
+      <path d="M 20 82.5 L 32 82.5 L 37 79.5 L 41 81.5 L 45 72 L 49 67 L 53 77 L 57 74 L 62 81 L 67 82.5 L 76 82.5 L 76 88.5 L 20 88.5 Z"/>
+      <path d="M 20 88 L 29 88 L 34 85.5 L 39 87 L 44 79.5 L 48 73.5 L 52 83 L 56 79 L 60 86.5 L 66 88 L 76 88 L 76 94 L 20 94 Z"/>
+      <path d="M 20 93.5 L 33 93.5 L 37 91 L 42 92.5 L 46 85.5 L 50 81.5 L 54 90 L 58 87.5 L 63 92.5 L 68 93.5 L 76 93.5 L 76 99 L 20 99 Z"/>
+      <path d="M 20 98.5 L 35 98.5 L 40 96 L 45 97.5 L 49 92 L 53 96 L 59 97.5 L 65 98.5 L 76 98.5 L 76 103 L 20 103 Z"/>
+    </g>
+
+    <!-- Bottom clean graphic rule bars (zero text) -->
+    <rect x="20" y="101" width="56" height="5" fill="#18141f"/>
+    <line x1="20" y1="103.5" x2="54" y2="103.5" stroke="#efe6d5" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+    <line x1="60" y1="103.5" x2="76" y2="103.5" stroke="#3c8c99" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+  </g>
+
+  <!-- Subtle matte stock edge bevel -->
+  <rect x="12.5" y="14.5" width="71" height="101" rx="1.5" fill="none" stroke="#22253a" stroke-width="1.4"/>
+
+  <!-- Translucent masking tape strips at top corners -->
+  <g transform="translate(15 15) rotate(-35)">
+    <path d="M -11 -4.2 L 11 -4.2 L 9.8 0 L 11.4 4.2 L -10.5 4.2 L -11.8 0 Z"
+          fill="#efe6d5" fill-opacity="0.82" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(81 15) rotate(33)">
+    <path d="M -11 -4.2 L 11 -4.2 L 9.8 0 L 11.4 4.2 L -10.5 4.2 L -11.8 0 Z"
+          fill="#efe6d5" fill-opacity="0.82" stroke="#18141f" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+</svg>

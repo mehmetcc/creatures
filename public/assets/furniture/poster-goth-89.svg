@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128" width="96" height="128">
+  <defs>
+    <clipPath id="gt89-paper-clip">
+      <rect x="9" y="11" width="78" height="106" rx="2"/>
+    </clipPath>
+    <linearGradient id="gt89-sky" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#21182b"/>
+      <stop offset="52%" stop-color="#352842"/>
+      <stop offset="100%" stop-color="#2d5761"/>
+    </linearGradient>
+    <radialGradient id="gt89-mist" cx="55%" cy="62%" r="55%">
+      <stop offset="0%" stop-color="#4e808a" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#21182b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Wall drop shadow -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="rgba(20,14,26,0.28)" transform="translate(3 4)"/>
+
+  <!-- Poster paper base -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="#21182b"/>
+
+  <!-- Clipped goth rain & fern artwork -->
+  <g clip-path="url(#gt89-paper-clip)">
+    <rect x="9" y="11" width="78" height="106" fill="url(#gt89-sky)"/>
+    <rect x="9" y="11" width="78" height="106" fill="url(#gt89-mist)"/>
+
+    <!-- Delicate spiderweb corner accent (top-left) -->
+    <g stroke="#cbd9d9" stroke-width="0.9" fill="none" opacity="0.52">
+      <!-- Radial spokes from (11, 13) -->
+      <line x1="11" y1="13" x2="46" y2="13"/>
+      <line x1="11" y1="13" x2="43" y2="27"/>
+      <line x1="11" y1="13" x2="36" y2="39"/>
+      <line x1="11" y1="13" x2="24" y2="47"/>
+      <line x1="11" y1="13" x2="11" y2="50"/>
+      <!-- Scalloped web arcs -->
+      <path d="M 21 13 Q 19 17, 19 17 Q 16 20, 14 21 Q 12 22, 11 23"/>
+      <path d="M 31 13 Q 27 20, 29 21 Q 24 26, 25 27 Q 18 31, 18 32 Q 13 33, 11 35"/>
+      <path d="M 41 13 Q 36 22, 38 24 Q 31 31, 32 34 Q 24 38, 22 42 Q 15 43, 11 46"/>
+    </g>
+
+    <!-- Subtle inner border -->
+    <rect x="13" y="15" width="70" height="98" fill="none" stroke="#9eb8bc" stroke-width="1.2" opacity="0.45"/>
+
+    <!-- Pale botanical fern silhouette -->
+    <g fill="#dce6e2" stroke="#1d1822" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Main curling stem -->
+      <path d="M 44 108 C 46 84, 48 64, 53 46 C 55 37, 51 31, 46 33 C 43 34, 43 38, 46 39" fill="none" stroke="#dce6e2" stroke-width="2.4"/>
+      <!-- Paired fern leaflets tapering upward -->
+      <path d="M 45 96 C 34 95, 25 91, 22 87 C 30 87, 38 90, 45 93 Z"/>
+      <path d="M 46 95 C 57 93, 66 89, 70 85 C 61 86, 53 89, 46 92 Z"/>
+
+      <path d="M 46 83 C 35 81, 27 77, 25 73 C 33 74, 40 77, 46 80 Z"/>
+      <path d="M 47 82 C 58 80, 66 75, 69 71 C 61 72, 54 76, 47 79 Z"/>
+
+      <path d="M 48 70 C 38 68, 31 64, 29 60 C 36 61, 43 64, 48 67 Z"/>
+      <path d="M 49 69 C 58 67, 65 62, 68 58 C 60 60, 54 63, 49 66 Z"/>
+
+      <path d="M 50 57 C 42 55, 36 51, 35 48 C 41 49, 46 52, 50 55 Z"/>
+      <path d="M 51 56 C 59 54, 64 50, 66 47 C 60 48, 55 51, 51 54 Z"/>
+
+      <path d="M 52 46 C 46 44, 42 41, 41 38 C 46 39, 50 42, 52 44 Z"/>
+      <path d="M 53 45 C 58 43, 62 40, 63 37 C 58 38, 55 41, 53 43 Z"/>
+    </g>
+
+    <!-- Moody minimal title/date lines at bottom -->
+    <line x1="28" y1="107" x2="68" y2="107" stroke="#dce6e2" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+
+    <!-- Silver rain streaks falling diagonally across foreground -->
+    <g stroke="#dce6e2" stroke-linecap="round" opacity="0.58">
+      <line x1="78" y1="16" x2="72" y2="30" stroke-width="1.3"/>
+      <line x1="65" y1="22" x2="58" y2="38" stroke-width="1.1"/>
+      <line x1="34" y1="24" x2="29" y2="36" stroke-width="1.2"/>
+      <line x1="81" y1="42" x2="73" y2="60" stroke-width="1.4"/>
+      <line x1="24" y1="44" x2="18" y2="58" stroke-width="1.1"/>
+      <line x1="69" y1="54" x2="63" y2="68" stroke-width="1.2"/>
+      <line x1="38" y1="62" x2="31" y2="78" stroke-width="1.3"/>
+      <line x1="79" y1="74" x2="72" y2="90" stroke-width="1.2"/>
+      <line x1="23" y1="78" x2="16" y2="94" stroke-width="1.4"/>
+      <line x1="56" y1="84" x2="50" y2="97" stroke-width="1.1"/>
+      <line x1="68" y1="92" x2="62" y2="104" stroke-width="1.2"/>
+    </g>
+    <!-- Raindrop beads -->
+    <g fill="#dce6e2" opacity="0.55">
+      <circle cx="71" cy="33" r="1"/>
+      <circle cx="30" cy="81" r="1.1"/>
+      <circle cx="71" cy="93" r="1"/>
+      <circle cx="15" cy="97" r="1"/>
+    </g>
+  </g>
+
+  <!-- Crisp outer hand-inked border -->
+  <rect x="9" y="11" width="78" height="106" rx="2" fill="none" stroke="#1d1822" stroke-width="3.6" stroke-linejoin="round"/>
+
+  <!-- Translucent masking tape on all 4 corners -->
+  <g fill="rgba(239,230,213,0.82)" stroke="#1d1822" stroke-width="2" stroke-linejoin="round">
+    <g transform="translate(13 14) rotate(-37)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(83 14) rotate(35)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(13 114) rotate(37)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+    <g transform="translate(83 114) rotate(-36)">
+      <path d="M -9 -3.4 L 9 -3.4 L 8.2 0 L 9.8 3.4 L -8.2 3.4 L -9.8 0 Z"/>
+    </g>
+  </g>
+</svg>

@@ -20,15 +20,17 @@ export type RoomId =
   | "greenhouse"
   | "drivein";
 
-export type ShopId = "vinyl" | "thrift";
+export type ShopId = "vinyl" | "thrift" | "tric";
 
 export type ItemCategory =
   | "food"
   | "hat"
   | "eyewear"
+  | "top"
   | "neck"
   | "brush"
-  | "furniture";
+  | "furniture"
+  | "poster";
 
 export type PaintBrushId =
   | "classic"
@@ -116,6 +118,7 @@ export interface Critter {
   paintBrush: PaintBrushId;
   equippedHat: string | null;
   equippedEyewear: string | null;
+  equippedTop: string | null;
   equippedNeck: string | null;
   badgeColor: string;
 }
@@ -138,6 +141,7 @@ export interface LocalCharacterDef {
   y: number;
   hat: string | null;
   eyewear: string | null;
+  top?: string | null;
   neck: string | null;
   paintBrush: PaintBrushId;
   /** If set, talking to this NPC also offers to open their shop */

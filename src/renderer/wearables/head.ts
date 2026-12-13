@@ -425,5 +425,152 @@ export function drawHeadwear(
     ctx.stroke();
 
     ctx.restore();
+    return;
+  }
+
+  if (itemId === "tric-trucker-cap") {
+    ctx.save();
+    const crownH = 0.165 * S;
+
+    // 1. Charcoal mesh back dome hugging rimY
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 0.98, rimY);
+    ctx.bezierCurveTo(
+      hx - half * 1.02,
+      rimY - crownH * 0.96,
+      hx - half * 0.25,
+      rimY - crownH * 1.05,
+      hx + half * 0.1,
+      rimY - crownH
+    );
+    ctx.bezierCurveTo(
+      hx + half * 0.72,
+      rimY - crownH * 0.92,
+      hx + half * 1.02,
+      rimY - crownH * 0.45,
+      hx + half * 0.98,
+      rimY
+    );
+    ctx.quadraticCurveTo(hx, rimY + rimDip * 0.85, hx - half * 0.98, rimY);
+    ctx.closePath();
+
+    ctx.fillStyle = "#2a2d36";
+    ctx.fill();
+
+    // Subtle trucker mesh texture on back half
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = "rgba(180, 190, 208, 0.22)";
+    ctx.lineWidth = Math.max(0.8, ink * 0.42);
+    const step = Math.max(3.5, 0.028 * S);
+    for (let x = hx - half * 1.1; x < hx + half * 0.2; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, rimY - crownH * 1.1);
+      ctx.lineTo(x - crownH * 0.4, rimY + rimDip);
+      ctx.stroke();
+    }
+    for (let y = rimY - crownH; y < rimY + rimDip; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(hx - half * 1.1, y);
+      ctx.lineTo(hx + half * 0.1, y);
+      ctx.stroke();
+    }
+
+    // 2. Aged cream structured front panel
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 0.24, rimY + rimDip);
+    ctx.quadraticCurveTo(
+      hx - half * 0.34,
+      rimY - crownH * 0.72,
+      hx + half * 0.08,
+      rimY - crownH * 1.04
+    );
+    ctx.lineTo(hx + half * 1.12, rimY - crownH * 0.9);
+    ctx.lineTo(hx + half * 1.12, rimY + rimDip);
+    ctx.closePath();
+
+    ctx.fillStyle = "#ebe1cb";
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, ink * 0.65);
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    ctx.restore();
+
+    // Outer cap crown ink outline
+    ctx.lineWidth = ink;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Top crown button
+    ctx.fillStyle = "#23252d";
+    ctx.beginPath();
+    ctx.ellipse(hx + half * 0.04, rimY - crownH * 0.99, 0.022 * S, 0.013 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 3. Crimson 5-point star patch on aged cream front panel
+    const starX = hx + half * 0.42;
+    const starY = rimY - crownH * 0.44;
+    const outerR = 0.036 * S;
+    const innerR = 0.016 * S;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const sx = starX + Math.cos(a) * r;
+      const sy = starY + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#b83a4b";
+    ctx.fill();
+    ctx.lineWidth = Math.max(0.9, ink * 0.55);
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // 4. Curved charcoal brim hugging rimY (headY + 0.03 * S)
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 0.48, rimY + rimDip * 0.45);
+    ctx.quadraticCurveTo(
+      hx + half * 0.36,
+      rimY + rimDip * 0.95,
+      hx + half * 1.48,
+      rimY + rimDip * 0.12
+    );
+    ctx.quadraticCurveTo(
+      hx + half * 1.38,
+      rimY + rimDip * 1.45,
+      hx + half * 0.35,
+      rimY + rimDip * 1.6
+    );
+    ctx.quadraticCurveTo(
+      hx - half * 0.2,
+      rimY + rimDip * 1.25,
+      hx - half * 0.48,
+      rimY + rimDip * 0.45
+    );
+    ctx.closePath();
+
+    ctx.fillStyle = "#23252d";
+    ctx.fill();
+    ctx.lineWidth = ink;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Subtle brim stitch highlight
+    ctx.beginPath();
+    ctx.moveTo(hx + half * 0.02, rimY + rimDip * 1.15);
+    ctx.quadraticCurveTo(
+      hx + half * 0.72,
+      rimY + rimDip * 1.35,
+      hx + half * 1.32,
+      rimY + rimDip * 0.48
+    );
+    ctx.lineWidth = Math.max(0.9, ink * 0.48);
+    ctx.strokeStyle = "rgba(235, 225, 203, 0.32)";
+    ctx.stroke();
+
+    ctx.restore();
   }
 }
