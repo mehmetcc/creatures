@@ -572,5 +572,199 @@ export function drawHeadwear(
     ctx.stroke();
 
     ctx.restore();
+    return;
+  }
+
+  if (itemId === "pier-rain-hat") {
+    ctx.save();
+    const crownH = 0.155 * S;
+
+    // Dark amber underside peek under the dipped sou'wester back brim
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 1.46, rimY + rimDip * 1.85);
+    ctx.quadraticCurveTo(hx - half * 0.2, rimY + rimDip * 1.35, hx + half * 1.24, rimY + rimDip * 0.12);
+    ctx.quadraticCurveTo(hx - half * 0.15, rimY + rimDip * 1.85, hx - half * 1.46, rimY + rimDip * 1.85);
+    ctx.closePath();
+    ctx.fillStyle = "#a87922";
+    ctx.fill();
+    ctx.lineWidth = ink;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Snug mustard-ochre rain crown hugging rimY (headY + 0.03 * S)
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 0.96, rimY + 0.004 * S);
+    ctx.bezierCurveTo(
+      hx - half * 0.98,
+      rimY - crownH * 0.98,
+      hx - half * 0.22,
+      rimY - crownH * 1.06,
+      hx + half * 0.12,
+      rimY - crownH
+    );
+    ctx.bezierCurveTo(
+      hx + half * 0.78,
+      rimY - crownH * 0.9,
+      hx + half * 0.98,
+      rimY - crownH * 0.36,
+      hx + half * 0.94,
+      rimY + 0.004 * S
+    );
+    ctx.quadraticCurveTo(hx, rimY + rimDip * 0.88, hx - half * 0.96, rimY + 0.004 * S);
+    ctx.closePath();
+
+    ctx.fillStyle = "#d4a23e";
+    ctx.fill();
+
+    // Soft rain-sheen highlight + panel seam lines clipped inside crown
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = "rgba(255, 245, 214, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(hx + half * 0.22, rimY - crownH * 0.62, half * 0.42, crownH * 0.2, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(122, 86, 20, 0.42)";
+    ctx.lineWidth = Math.max(0.9, ink * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(hx + half * 0.04, rimY - crownH * 1.02);
+    ctx.quadraticCurveTo(hx - half * 0.16, rimY - crownH * 0.4, hx - half * 0.24, rimY + rimDip * 0.8);
+    ctx.moveTo(hx + half * 0.04, rimY - crownH * 1.02);
+    ctx.quadraticCurveTo(hx + half * 0.34, rimY - crownH * 0.4, hx + half * 0.44, rimY + rimDip * 0.7);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.lineWidth = ink;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Wide curved sou'wester brim dipping lower at the back
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 0.96, rimY - 0.006 * S);
+    ctx.quadraticCurveTo(hx, rimY + rimDip * 0.78, hx + half * 0.94, rimY - 0.008 * S);
+    ctx.quadraticCurveTo(hx + half * 1.28, rimY - 0.025 * S, hx + half * 1.24, rimY + rimDip * 0.22);
+    ctx.quadraticCurveTo(hx + half * 0.16, rimY + rimDip * 1.5, hx - half * 1.48, rimY + rimDip * 1.98);
+    ctx.quadraticCurveTo(hx - half * 1.32, rimY + rimDip * 0.75, hx - half * 0.96, rimY - 0.006 * S);
+    ctx.closePath();
+
+    ctx.fillStyle = "#d4a23e";
+    ctx.fill();
+    ctx.lineWidth = ink;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Classic brim stitch ribs
+    ctx.strokeStyle = "rgba(122, 86, 20, 0.45)";
+    ctx.lineWidth = Math.max(0.8, ink * 0.45);
+    ctx.beginPath();
+    ctx.moveTo(hx - half * 1.32, rimY + rimDip * 1.62);
+    ctx.quadraticCurveTo(hx + half * 0.08, rimY + rimDip * 1.24, hx + half * 1.12, rimY + rimDip * 0.14);
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
+  if (itemId === "botan-ivy-crown") {
+    ctx.save();
+    const ivyRimY = headTopY + 0.02 * S;
+    const cHalf = half * 0.98;
+    const cDip = rimDip * 0.85;
+
+    // Woven sage-green ivy vine circlet hugging headY + 0.02 * S
+    for (const [w, col] of [
+      [Math.max(3.6, 0.044 * S), INK],
+      [Math.max(2.2, 0.026 * S), "#5c8260"],
+    ] as const) {
+      ctx.beginPath();
+      ctx.moveTo(hx - cHalf, ivyRimY);
+      ctx.quadraticCurveTo(hx, ivyRimY + cDip, hx + cHalf, ivyRimY);
+      ctx.lineWidth = w;
+      ctx.strokeStyle = col;
+      ctx.stroke();
+    }
+
+    // Intertwined secondary moss vine twist
+    ctx.beginPath();
+    ctx.moveTo(hx - cHalf * 0.92, ivyRimY + 0.006 * S);
+    ctx.bezierCurveTo(
+      hx - cHalf * 0.3,
+      ivyRimY + cDip * 1.15,
+      hx + cHalf * 0.3,
+      ivyRimY + cDip * 0.45,
+      hx + cHalf * 0.92,
+      ivyRimY + 0.006 * S
+    );
+    ctx.lineWidth = Math.max(1.2, 0.014 * S);
+    ctx.strokeStyle = "#3f5e43";
+    ctx.stroke();
+
+    // Helper for crisp pointed ivy leaf
+    const drawLeaf = (lx: number, ly: number, ang: number, size: number, fill: string) => {
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.45, 0);
+      ctx.quadraticCurveTo(0, -size * 0.55, size * 0.72, 0);
+      ctx.quadraticCurveTo(0, size * 0.55, -size * 0.45, 0);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.lineWidth = Math.max(0.85, ink * 0.52);
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.25, 0);
+      ctx.lineTo(size * 0.45, 0);
+      ctx.lineWidth = Math.max(0.6, ink * 0.35);
+      ctx.strokeStyle = "rgba(239, 230, 213, 0.45)";
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // Overlapping ivy leaf clusters along the circlet arc
+    const leafSize = Math.max(4.5, 0.048 * S);
+    for (const [t, angA, angB] of [
+      [0.12, -2.35, -1.65],
+      [0.32, -1.95, -1.15],
+      [0.5, -1.55, -0.75],
+      [0.68, -1.05, -0.35],
+      [0.88, -0.65, 0.15],
+    ]) {
+      const u = 1 - t;
+      const vx = u * u * (hx - cHalf) + 2 * u * t * hx + t * t * (hx + cHalf);
+      const vy = u * u * ivyRimY + 2 * u * t * (ivyRimY + cDip * 0.5) + t * t * ivyRimY;
+      drawLeaf(vx, vy, angA, leafSize, "#5c8260");
+      drawLeaf(vx + 0.008 * S, vy - 0.005 * S, angB, leafSize * 0.88, "#7aa37d");
+    }
+
+    // Tiny cream-rose flower buds tucked among the leaves
+    const budR = Math.max(2, 0.02 * S);
+    for (const [t, petalCol] of [
+      [0.24, "#efe6d5"],
+      [0.52, "#d9939e"],
+      [0.78, "#efe6d5"],
+    ] as const) {
+      const u = 1 - t;
+      const fx = u * u * (hx - cHalf) + 2 * u * t * hx + t * t * (hx + cHalf);
+      const fy = u * u * ivyRimY + 2 * u * t * (ivyRimY + cDip * 0.52) + t * t * ivyRimY - 0.006 * S;
+      for (let p = 0; p < 4; p++) {
+        const a = (p * Math.PI) / 2 + 0.4;
+        ctx.fillStyle = petalCol;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = Math.max(0.7, ink * 0.4);
+        ctx.beginPath();
+        ctx.arc(fx + Math.cos(a) * budR * 0.52, fy + Math.sin(a) * budR * 0.52, budR * 0.58, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#d4a23e";
+      ctx.beginPath();
+      ctx.arc(fx, fy, budR * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
   }
 }

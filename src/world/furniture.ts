@@ -134,6 +134,37 @@ export const FURNITURE_SPECS: Record<string, FurnitureSpriteSpec> = {
     width: 96,
     height: 72,
   },
+  // --- Location Shop Furniture Props ---
+  "pier-ship-bottle": {
+    src: "/creatures/assets/furniture/pier-ship-bottle.svg",
+    width: 74,
+    height: 62,
+  },
+  "coin-zine-rack": {
+    src: "/creatures/assets/furniture/coin-zine-rack.svg",
+    width: 68,
+    height: 96,
+  },
+  "botan-terrarium": {
+    src: "/creatures/assets/furniture/botan-terrarium.svg",
+    width: 70,
+    height: 86,
+  },
+  "botan-string-ivy": {
+    src: "/creatures/assets/furniture/botan-string-ivy.svg",
+    width: 118,
+    height: 60,
+  },
+  "cine-projector": {
+    src: "/creatures/assets/furniture/cine-projector.svg",
+    width: 84,
+    height: 80,
+  },
+  "hill-telescope": {
+    src: "/creatures/assets/furniture/hill-telescope.svg",
+    width: 78,
+    height: 96,
+  },
 };
 
 const furnitureImageCache = new Map<string, HTMLImageElement>();

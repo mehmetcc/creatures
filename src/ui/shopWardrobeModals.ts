@@ -24,7 +24,12 @@ export type ShopTabId =
   | "eyewear"
   | "neck"
   | "brush"
-  | "merch";
+  | "merch"
+  | "harbor"
+  | "diy"
+  | "botanical"
+  | "cinema"
+  | "nightsky";
 
 export interface ShopTabConfig {
   id: ShopTabId;
@@ -56,6 +61,36 @@ const CASS_QUOTES = [
   "backstage bar's open. don't tell the promoter.",
   "cold sodas, late-night fries, and tour merch by the door.",
   "cabinets in the back pay out GP if your timing's good.",
+];
+
+const NORA_QUOTES = [
+  "oven timer's busted again. smell tells me when it's done.",
+  "burnt edges just mean the foghorn drowned out track four.",
+  "grab something warm before the tide comes over the planks.",
+];
+
+const RORY_QUOTES = [
+  "copier's low on toner, which honestly improves the zines.",
+  "dryer four squeaks in 7/8. best percussion in town.",
+  "quarters by the register if the vending coil jams again.",
+];
+
+const FERN_QUOTES = [
+  "sea-glass panes turn every streetlamp into bruised watercolor.",
+  "steeping coastal cedar and chamomile till the rain lets up.",
+  "pressed wet clover in the margin. take whatever helps you breathe.",
+];
+
+const MINA_QUOTES = [
+  "spliced tonight's reel from three ruined tour documentaries.",
+  "tinny window speakers crackle harder when the fog rolls in.",
+  "buttered popcorn's hot. nobody checks stubs past eleven.",
+];
+
+const TOBY_QUOTES = [
+  "thermos still holds cedar-roast if your hands are numb.",
+  "town lights look like dropped guitar picks from the catwalk.",
+  "borrow a wool throw, count the radio towers, don't rush down.",
 ];
 
 export const SHOP_CONFIG: Record<
@@ -100,6 +135,56 @@ export const SHOP_CONFIG: Record<
     tabs: [
       { id: "food", label: "Drinks & Snacks", categories: ["food"] },
       { id: "merch", label: "Club Merch", categories: ["hat", "neck", "furniture"] },
+    ],
+  },
+  pier: {
+    title: "Nora's Pier Bakehouse",
+    clerk: "Nora",
+    avatar: "/creatures/assets/mochibun.png",
+    quotes: NORA_QUOTES,
+    tabs: [
+      { id: "food", label: "Pier Bakery", categories: ["food"] },
+      { id: "harbor", label: "Harbor Goods", categories: ["hat", "top", "furniture"] },
+    ],
+  },
+  laundromat: {
+    title: "24h Coin-Op & Zines",
+    clerk: "Rory",
+    avatar: "/creatures/assets/zappuff.png",
+    quotes: RORY_QUOTES,
+    tabs: [
+      { id: "food", label: "Coin-Op Snacks", categories: ["food"] },
+      { id: "diy", label: "DIY & Zines", categories: ["top", "neck", "furniture"] },
+    ],
+  },
+  greenhouse: {
+    title: "Fern's Sea-Glass Apothecary",
+    clerk: "Fern",
+    avatar: "/creatures/assets/sproutling.png",
+    quotes: FERN_QUOTES,
+    tabs: [
+      { id: "food", label: "Herbal Tea & Tart", categories: ["food"] },
+      { id: "botanical", label: "Botanical Goods", categories: ["hat", "top", "furniture"] },
+    ],
+  },
+  drivein: {
+    title: "Mina's 16mm Concession",
+    clerk: "Mina",
+    avatar: "/creatures/assets/vesper.svg",
+    quotes: MINA_QUOTES,
+    tabs: [
+      { id: "food", label: "Concessions", categories: ["food"] },
+      { id: "cinema", label: "Cinema Keepsakes", categories: ["eyewear", "top", "furniture"] },
+    ],
+  },
+  overlook: {
+    title: "Toby's Stargazer Blanket",
+    clerk: "Toby",
+    avatar: "/creatures/assets/mothling.svg",
+    quotes: TOBY_QUOTES,
+    tabs: [
+      { id: "food", label: "Thermos", categories: ["food"] },
+      { id: "nightsky", label: "Night-Sky Gear", categories: ["top", "neck", "furniture"] },
     ],
   },
 };
@@ -386,7 +471,7 @@ export function buildWardrobeModalHtml(opts: {
 }
 
 // =========================================================================
-// 3 DISTINCT TRAVERSABLE SHOPS (BARNABY'S VINYL, VELVET & INK, TRIC CLUB)
+// 8 TRAVERSABLE SHOPS
 // =========================================================================
 
 export function buildShopModalHtml(opts: {

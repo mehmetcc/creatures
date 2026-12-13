@@ -624,6 +624,192 @@ export function drawFrontNeckAccessory(
 
     ctx.restore();
     ctx.restore();
+    return;
+  }
+
+  if (itemId === "coin-safety-chain") {
+    ctx.save();
+    const drawChainArc = (
+      x0: number,
+      y0: number,
+      cx: number,
+      cy: number,
+      x2: number,
+      y2: number,
+      links: number
+    ) => {
+      const linkW = Math.max(4.4, 0.034 * S);
+      const linkH = Math.max(2.4, 0.017 * S);
+      for (let i = 0; i < links; i++) {
+        const t = (i + 0.5) / links;
+        const u = 1 - t;
+        const lx = u * u * x0 + 2 * u * t * cx + t * t * x2;
+        const ly = u * u * y0 + 2 * u * t * cy + t * t * y2;
+        const dx = 2 * u * (cx - x0) + 2 * t * (x2 - cx);
+        const dy = 2 * u * (cy - y0) + 2 * t * (y2 - cy);
+        const ang = Math.atan2(dy, dx);
+
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(ang);
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = Math.max(2.4, ink * 1.12);
+        ctx.beginPath();
+        ctx.roundRect(-linkW * 0.5, -linkH * 0.5, linkW, linkH, linkH * 0.5);
+        ctx.stroke();
+
+        ctx.strokeStyle = i % 2 === 0 ? "#cbd5e1" : "#e2e8f0";
+        ctx.lineWidth = Math.max(1.2, ink * 0.58);
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
+
+    // Upper snug collar chain loop
+    const cHalf = half * 0.94;
+    drawChainArc(nx - cHalf, ny - 0.008 * S, nx, ny + dip * 0.95, nx + cHalf, ny - 0.008 * S, 9);
+    // Lower draped chain loop
+    const lowY = ny + dip * 1.65;
+    drawChainArc(nx - cHalf * 0.88, ny + 0.004 * S, nx, lowY, nx + cHalf * 0.88, ny + 0.004 * S, 11);
+
+    // Center silver jump ring + tiny safety-pin charm hanging at center
+    const charmX = nx;
+    const charmY = (ny + 0.004 * S) * 0.5 + lowY * 0.5;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1.8, ink * 0.85);
+    ctx.beginPath();
+    ctx.arc(charmX, charmY + 0.008 * S, Math.max(1.8, 0.013 * S), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = Math.max(0.9, ink * 0.45);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(charmX, charmY + 0.036 * S);
+    ctx.rotate(0.22);
+    const pinH = Math.max(6.5, 0.064 * S);
+    const pinW = Math.max(2.6, 0.021 * S);
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(2.2, ink * 1.05);
+    ctx.beginPath();
+    ctx.roundRect(-pinW * 0.5, -pinH * 0.5, pinW, pinH, pinW * 0.5);
+    ctx.stroke();
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = Math.max(1.1, ink * 0.55);
+    ctx.stroke();
+
+    // Silver clasp cap at top of safety pin
+    ctx.fillStyle = "#cbd5e1";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(0.8, ink * 0.48);
+    ctx.beginPath();
+    ctx.roundRect(-pinW * 0.68, -pinH * 0.52, pinW * 1.36, pinH * 0.24, pinW * 0.35);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+    return;
+  }
+
+  if (itemId === "hill-binoculars") {
+    ctx.save();
+    const sLeft = nx - half * 0.72;
+    const sRight = nx + half * 0.72;
+    const topY = ny - 0.014 * S;
+    const midY = ny + dip + 0.064 * S;
+
+    // Warm dark leather neck strap curving around (neckX, neckY)
+    const drawStrap = (w: number, col: string) => {
+      ctx.beginPath();
+      ctx.moveTo(sLeft, topY);
+      ctx.quadraticCurveTo(nx - half * 0.46, ny + dip + 0.035 * S, nx - 0.034 * S, midY);
+      ctx.moveTo(sRight, topY);
+      ctx.quadraticCurveTo(nx + half * 0.46, ny + dip + 0.035 * S, nx + 0.034 * S, midY);
+      ctx.lineWidth = w;
+      ctx.strokeStyle = col;
+      ctx.stroke();
+    };
+
+    drawStrap(Math.max(3.6, 0.034 * S), INK);
+    drawStrap(Math.max(2, 0.019 * S), "#5c3d28");
+
+    ctx.setLineDash([Math.max(1.5, 0.014 * S), Math.max(1.5, 0.014 * S)]);
+    drawStrap(Math.max(0.8, 0.007 * S), "rgba(214, 178, 134, 0.55)");
+    ctx.setLineDash([]);
+
+    // Twin brushed-brass stargazer binocular barrels resting on upper chest
+    const bx = nx;
+    const by = midY + 0.032 * S;
+    const barrelH = 0.092 * S;
+    const topR = 0.02 * S;
+    const botR = 0.029 * S;
+    const sep = 0.034 * S;
+
+    // Center focus hinge bridge & wheel
+    ctx.fillStyle = "#946a2c";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1.1, ink * 0.65);
+    ctx.beginPath();
+    ctx.roundRect(bx - sep * 0.72, by - barrelH * 0.2, sep * 1.44, barrelH * 0.36, 0.008 * S);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#3a322c";
+    ctx.beginPath();
+    ctx.roundRect(bx - 0.011 * S, by - barrelH * 0.34, 0.022 * S, barrelH * 0.36, 0.006 * S);
+    ctx.fill();
+    ctx.stroke();
+
+    // Left & right tapered brushed-brass barrels
+    for (const side of [-1, 1] as const) {
+      const cx = bx + side * sep;
+      ctx.beginPath();
+      ctx.moveTo(cx - topR, by - barrelH * 0.45);
+      ctx.lineTo(cx + topR, by - barrelH * 0.45);
+      ctx.lineTo(cx + botR, by + barrelH * 0.48);
+      ctx.quadraticCurveTo(cx, by + barrelH * 0.6, cx - botR, by + barrelH * 0.48);
+      ctx.closePath();
+
+      ctx.fillStyle = "#c79443";
+      ctx.fill();
+
+      // Brushed brass highlight & shadow strips clipped inside barrel
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = "#e6be74";
+      ctx.fillRect(cx - botR * 0.52, by - barrelH * 0.5, botR * 0.42, barrelH * 1.2);
+      ctx.fillStyle = "rgba(92, 60, 18, 0.35)";
+      ctx.fillRect(cx + botR * 0.25, by - barrelH * 0.5, botR * 0.85, barrelH * 1.2);
+      ctx.restore();
+
+      ctx.lineWidth = ink;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+
+      // Dark eyepiece cup at top
+      ctx.fillStyle = "#26242c";
+      ctx.beginPath();
+      ctx.roundRect(cx - topR * 1.05, by - barrelH * 0.56, topR * 2.1, barrelH * 0.16, 0.006 * S);
+      ctx.fill();
+      ctx.lineWidth = Math.max(0.9, ink * 0.55);
+      ctx.stroke();
+
+      // Dark objective rim + glass lens glint at bottom
+      ctx.fillStyle = "#26242c";
+      ctx.beginPath();
+      ctx.ellipse(cx, by + barrelH * 0.48, botR * 0.96, botR * 0.32, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#78c4e0";
+      ctx.beginPath();
+      ctx.ellipse(cx - botR * 0.14, by + barrelH * 0.48, botR * 0.5, botR * 0.16, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
   }
 }
 

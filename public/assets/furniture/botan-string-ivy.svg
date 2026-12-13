@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 165 85" width="165" height="85">
+  <defs>
+    <radialGradient id="bsi-bulb-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.95"/>
+      <stop offset="40%" stop-color="#f2b84b" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#c79443" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bsi-brass-hook" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e3ba68"/>
+      <stop offset="100%" stop-color="#946828"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft Wall Contact Shadow Beneath Draped Ivy Garland -->
+  <g id="bsi-wall-shadow" opacity="1">
+    <path d="M 18 22 Q 49 54, 83 21 Q 117 55, 149 22" fill="none" stroke="rgba(20,14,26,0.28)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M 15 24 C 12 40, 14 55, 18 68" fill="none" stroke="rgba(20,14,26,0.28)" stroke-width="12" stroke-linecap="round"/>
+    <path d="M 83 22 C 81 36, 84 48, 87 58" fill="none" stroke="rgba(20,14,26,0.28)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 150 24 C 153 39, 151 54, 147 67" fill="none" stroke="rgba(20,14,26,0.28)" stroke-width="12" stroke-linecap="round"/>
+  </g>
+
+  <!-- Main Draped Vine Stems & Trailing Ends -->
+  <g id="bsi-vine-stems" fill="none" stroke-linecap="round">
+    <!-- Main dual-swag catenary stem -->
+    <path d="M 16 15 Q 49 48, 82 14 Q 116 49, 149 15" stroke="#1d1822" stroke-width="5.2"/>
+    <path d="M 16 15 Q 49 48, 82 14 Q 116 49, 149 15" stroke="#46664a" stroke-width="2.2"/>
+    <!-- Left vertical trailing vine -->
+    <path d="M 16 16 C 12 31, 13 48, 17 65" stroke="#1d1822" stroke-width="4.4"/>
+    <path d="M 16 16 C 12 31, 13 48, 17 65" stroke="#46664a" stroke-width="1.8"/>
+    <!-- Center short trailing tendril -->
+    <path d="M 82 15 C 80 28, 82 40, 86 52" stroke="#1d1822" stroke-width="4"/>
+    <path d="M 82 15 C 80 28, 82 40, 86 52" stroke="#46664a" stroke-width="1.6"/>
+    <!-- Right vertical trailing vine -->
+    <path d="M 149 16 C 153 31, 151 48, 147 64" stroke="#1d1822" stroke-width="4.4"/>
+    <path d="M 149 16 C 153 31, 151 48, 147 64" stroke="#46664a" stroke-width="1.8"/>
+  </g>
+
+  <!-- Back Layer Darker Sage Ivy Leaves -->
+  <g id="bsi-leaves-back" fill="#46664a" stroke="#1d1822" stroke-width="2.8" stroke-linejoin="round">
+    <path d="M 24 22 C 20 14, 28 11, 33 17 C 37 14, 41 21, 35 26 C 30 29, 25 27, 24 22 Z"/>
+    <path d="M 43 33 C 39 26, 46 21, 51 27 C 56 24, 60 32, 54 36 C 49 39, 44 37, 43 33 Z"/>
+    <path d="M 67 27 C 64 19, 71 15, 76 21 C 80 18, 84 25, 78 30 C 73 33, 68 31, 67 27 Z"/>
+    <path d="M 94 23 C 91 15, 99 12, 103 18 C 108 15, 111 23, 105 27 C 100 30, 95 27, 94 23 Z"/>
+    <path d="M 114 34 C 110 26, 118 22, 123 28 C 127 25, 131 32, 125 37 C 120 39, 115 38, 114 34 Z"/>
+    <path d="M 134 25 C 131 17, 139 14, 143 20 C 147 17, 151 24, 145 29 C 140 31, 136 29, 134 25 Z"/>
+  </g>
+
+  <!-- Foreground Sage & Soft Leaf-Green Ivy Foliage -->
+  <g id="bsi-leaves-front" stroke="#1d1822" stroke-linejoin="round">
+    <!-- Left swag cluster -->
+    <path d="M 18 19 C 10 20, 9 29, 17 31 C 14 36, 21 41, 25 34 C 28 28, 24 21, 18 19 Z" fill="#5c8260" stroke-width="2.9"/>
+    <path d="M 32 27 C 24 31, 25 40, 33 41 C 32 47, 40 49, 42 42 C 44 35, 38 28, 32 27 Z" fill="#78a07a" stroke-width="2.9"/>
+    <path d="M 49 34 C 42 39, 45 48, 52 47 C 53 53, 61 53, 61 46 C 61 39, 55 34, 49 34 Z" fill="#5c8260" stroke-width="2.9"/>
+    <path d="M 64 29 C 58 34, 62 43, 69 41 C 71 46, 78 44, 76 37 C 75 31, 69 28, 64 29 Z" fill="#78a07a" stroke-width="2.8"/>
+
+    <!-- Center knot & tendril leaves -->
+    <path d="M 79 18 C 72 22, 74 30, 81 30 C 80 35, 87 37, 89 31 C 91 25, 85 18, 79 18 Z" fill="#8bb28a" stroke-width="2.8"/>
+    <path d="M 80 36 C 73 40, 75 48, 82 47 C 83 52, 90 52, 90 45 C 90 39, 85 35, 80 36 Z" fill="#5c8260" stroke-width="2.8"/>
+    <path d="M 84 49 C 80 54, 83 61, 88 59 C 92 57, 90 50, 84 49 Z" fill="#78a07a" stroke-width="2.6"/>
+
+    <!-- Right swag cluster -->
+    <path d="M 96 27 C 89 32, 92 41, 99 40 C 101 46, 108 45, 108 38 C 108 32, 102 26, 96 27 Z" fill="#5c8260" stroke-width="2.9"/>
+    <path d="M 111 35 C 104 41, 108 49, 115 47 C 117 53, 125 51, 124 44 C 123 37, 117 34, 111 35 Z" fill="#78a07a" stroke-width="2.9"/>
+    <path d="M 129 28 C 122 33, 125 42, 132 41 C 134 46, 141 44, 140 37 C 139 31, 134 27, 129 28 Z" fill="#5c8260" stroke-width="2.9"/>
+    <path d="M 145 19 C 139 22, 140 31, 147 32 C 146 37, 153 39, 155 32 C 156 26, 151 20, 145 19 Z" fill="#8bb28a" stroke-width="2.9"/>
+
+    <!-- Left trailing vine leaves -->
+    <path d="M 13 38 C 6 41, 6 49, 13 50 C 12 55, 19 56, 20 50 C 21 44, 17 38, 13 38 Z" fill="#78a07a" stroke-width="2.8"/>
+    <path d="M 16 55 C 11 59, 12 67, 18 66 C 21 69, 26 65, 23 59 C 21 55, 18 54, 16 55 Z" fill="#5c8260" stroke-width="2.6"/>
+
+    <!-- Right trailing vine leaves -->
+    <path d="M 148 39 C 142 42, 143 50, 149 51 C 149 56, 156 56, 156 50 C 156 44, 152 38, 148 39 Z" fill="#78a07a" stroke-width="2.8"/>
+    <path d="M 146 55 C 140 59, 142 66, 148 65 C 150 69, 155 65, 152 59 C 150 55, 147 54, 146 55 Z" fill="#5c8260" stroke-width="2.6"/>
+  </g>
+
+  <!-- Subtle Leaf Vein Accents -->
+  <g fill="none" stroke="#37543b" stroke-width="1.3" stroke-linecap="round" opacity="0.75">
+    <path d="M 33 32 L 37 41"/>
+    <path d="M 52 39 L 55 46"/>
+    <path d="M 114 39 L 118 46"/>
+    <path d="M 132 32 L 135 40"/>
+  </g>
+
+  <!-- Woven Fairy-Light Wire & Warm Glowing Amber Fairy Bulbs -->
+  <g id="bsi-fairy-lights">
+    <!-- Delicate dark copper/ink wire weaving around ivy -->
+    <path d="M 16 17 C 27 36, 44 43, 62 35 C 72 30, 77 20, 83 17 C 94 34, 111 44, 130 35 C 140 30, 145 21, 149 17" fill="none" stroke="#1d1822" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Bulb 1 (Left trail) -->
+    <circle cx="15" cy="45" r="10.5" fill="url(#bsi-bulb-halo)"/>
+    <rect x="13.5" y="39.5" width="3" height="2.6" rx="0.6" fill="#946828" stroke="#1d1822" stroke-width="1.3"/>
+    <ellipse cx="15" cy="44.8" rx="3" ry="3.8" fill="#ffd978" stroke="#1d1822" stroke-width="1.6"/>
+    <circle cx="14.3" cy="43.8" r="1.1" fill="#fff6d1"/>
+
+    <!-- Bulb 2 (Left swag mid-left) -->
+    <circle cx="30" cy="30" r="11" fill="url(#bsi-bulb-halo)"/>
+    <rect x="28.5" y="24.5" width="3" height="2.6" rx="0.6" fill="#946828" stroke="#1d1822" stroke-width="1.3"/>
+    <ellipse cx="30" cy="29.8" rx="3.1" ry="3.9" fill="#ffd978" stroke="#1d1822" stroke-width="1.6"/>
+    <circle cx="29.3" cy="28.8" r="1.1" fill="#fff6d1"/>
+
+    <!-- Bulb 3 (Left swag bottom) -->
+    <circle cx="51" cy="39" r="11.5" fill="url(#bsi-bulb-halo)"/>
+    <rect x="49.5" y="33.5" width="3" height="2.6" rx="0.6" fill="#946828" stroke="#1d1822" stroke-width="1.3"/>
+    <ellipse cx="51" cy="38.8" rx="3.2" ry="4" fill="#ffd978" stroke="#1d1822" stroke-width="1.6"/>
+    <circle cx="50.3" cy="37.8" r="1.2" fill="#fff6d1"/>
+
+    <!-- Bulb 4 (Left swag climbing) -->
+    <circle cx="71" cy="27" r="10.5" fill="url(#bsi-bulb-halo)"/>
+    <rect x="69.5" y="21.5" width="3" height="2.6" rx="0.6" fill="#946828" stroke="#1d1822" stroke-width="1.3"/>
+    <ellipse cx="71" cy="26.8" rx="3" ry="3.8" fill="#ffd978" stroke="#1d1822" stroke-width="1.6"/>
+    <circle cx="70.3" cy="25.8" r="1.1" fill="#fff6d1"/>
+
+    <!-- Bulb 5 (Center hang) -->
+    <circle cx="85" cy="43" r="10.5" fill="url(#bsi-bulb-halo)"/>
+    <rect x="83.5" y="37.5" width="3" height="2.6" rx="0.6" fill="#946828" stroke="#1d1822" stroke-width="1.3"/>
+    <ellipse cx="85" cy="42.8" rx="3" ry="3.8" fill="#ffd978" stroke="#1d1822" stroke-width="1.6"/>
+    <circle cx="84.3" cy="41.8" r="1.1" fill="#fff6d1"/>
+
+    <!-- Bulb 6 (Right swag mid-left) -->
+    <circle cx="101" cy="31" r="11" fill="url(#bsi-bulb-halo)"/>
+    <rect x="99.5" y="25.5" width="3" height="2.6" rx="0.6" fill="#946828" stroke="#1d1822" stroke-width="1.3"/>
+    <ellipse cx="101" cy="30.8" rx="3.1" ry="3.9" fill="#ffd978" stroke="#1d1822" stroke-width="1.6"/>
+    <circle cx="100.3" cy="29.8" r="1.1" fill="#fff6d1"/>
+
+    <!-- Bulb 7 (Right swag bottom) -->
+    <circle cx="121" cy="39" r="11.5" fill="url(#bsi-bulb-halo)"/>
+    <rect x="119.5" y="33.5" width="3" height="2.6" rx="0.6" fill="#946828" stroke="#1d1822" stroke-width="1.3"/>
+    <ellipse cx="121" cy="38.8" rx="3.2" ry="4" fill="#ffd978" stroke="#1d1822" stroke-width="1.6"/>
+    <circle cx="120.3" cy="37.8" r="1.2" fill="#fff6d1"/>
+
+    <!-- Bulb 8 (Right trail) -->
+    <circle cx="149" cy="43" r="10.5" fill="url(#bsi-bulb-halo)"/>
+    <rect x="147.5" y="37.5" width="3" height="2.6" rx="0.6" fill="#946828" stroke="#1d1822" stroke-width="1.3"/>
+    <ellipse cx="149" cy="42.8" rx="3" ry="3.8" fill="#ffd978" stroke="#1d1822" stroke-width="1.6"/>
+    <circle cx="148.3" cy="41.8" r="1.1" fill="#fff6d1"/>
+  </g>
+
+  <!-- Tiny Brass Wall Pin Hooks -->
+  <g id="bsi-brass-hooks" stroke="#1d1822" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left brass hook -->
+    <circle cx="16" cy="14" r="4" fill="url(#bsi-brass-hook)" stroke-width="2.6"/>
+    <circle cx="15" cy="13" r="1" fill="#fff4c4" stroke="none"/>
+    <!-- Center brass hook -->
+    <circle cx="82" cy="13" r="4" fill="url(#bsi-brass-hook)" stroke-width="2.6"/>
+    <circle cx="81" cy="12" r="1" fill="#fff4c4" stroke="none"/>
+    <!-- Right brass hook -->
+    <circle cx="149" cy="14" r="4" fill="url(#bsi-brass-hook)" stroke-width="2.6"/>
+    <circle cx="148" cy="13" r="1" fill="#fff4c4" stroke="none"/>
+  </g>
+</svg>

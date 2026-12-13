@@ -141,6 +141,48 @@ export function interactWithFurniture(
       ctx.say("humming like backstage at TRIC after midnight.");
       break;
     }
+    case "pier-ship-bottle": {
+      sfx.pop();
+      store.petActiveCritter();
+      ctx.spawnBurst(furn.x, furn.y - 26, "#3c8c99", "⛵");
+      ctx.say("watched the tiny rigged schooner rock inside sea-green glass...");
+      break;
+    }
+    case "coin-zine-rack": {
+      sfx.pop();
+      store.petActiveCritter();
+      ctx.spawnBurst(furn.x, furn.y - 34, "#f43f5e", "📰");
+      ctx.say("spun the wire rack and pulled a stapled 2AM poetry zine~");
+      break;
+    }
+    case "botan-terrarium": {
+      sfx.emote();
+      store.petActiveCritter();
+      ctx.spawnBurst(furn.x, furn.y - 32, "#4ade80", "🌿");
+      ctx.say("tiny fern fronds fogged up the Wardian dome from the inside...");
+      break;
+    }
+    case "botan-string-ivy": {
+      sfx.pop();
+      store.petActiveCritter();
+      ctx.spawnBurst(furn.x, furn.y - 28, "#86efac", "🍃");
+      ctx.say("brushed past the trailing ivy — smells like rain on wet brick~");
+      break;
+    }
+    case "cine-projector": {
+      sfx.shutter();
+      store.petActiveCritter();
+      ctx.spawnBurst(furn.x, furn.y - 34, "#fbbf24", "🎞️");
+      ctx.say("16mm sprockets whirred and threw a dusty amber beam across the attic...");
+      break;
+    }
+    case "hill-telescope": {
+      sfx.emote();
+      store.petActiveCritter();
+      ctx.spawnBurst(furn.x, furn.y - 38, "#fde68a", "🔭");
+      ctx.say("peered through the brass eyepiece at the harbor beacon and Orion's belt...");
+      break;
+    }
     default: {
       if (furn.itemId.startsWith("poster-")) {
         sfx.click();

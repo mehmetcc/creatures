@@ -477,12 +477,14 @@ function drawMotoJacket(ctx: CanvasRenderingContext2D, m: TorsoMetrics): void {
   }, { botY: effBotY });
 }
 
-function drawChunkyCardigan(ctx: CanvasRenderingContext2D, m: TorsoMetrics): void {
+function drawOpenCardigan(
+  ctx: CanvasRenderingContext2D,
+  m: TorsoMetrics,
+  opts: { body: string; trim: string; rib: string; btn: string; drawDetail?: () => void }
+): void {
   const { cx, topY, botY, h, halfH, neckHalf, S, ink } = m;
-
-  drawSleeves(ctx, m, "long", "#64735a", { cuffColor: "#505d47" });
-
-  drawTorsoShell(ctx, m, "#ebe3d2", () => {
+  drawSleeves(ctx, m, "long", opts.body, { cuffColor: opts.trim });
+  drawTorsoShell(ctx, m, "#efe6d5", () => {
     const vBotY = topY + h * 0.55;
     for (const side of [-1, 1] as const) {
       fillPoly(ctx, [
@@ -491,15 +493,13 @@ function drawChunkyCardigan(ctx: CanvasRenderingContext2D, m: TorsoMetrics): voi
         [cx + side * halfH * 1.15, botY + 0.05 * S],
         [cx, botY + 0.05 * S],
         [cx, vBotY],
-      ], "#64735a");
-
+      ], opts.body);
       for (let k = 1; k <= 2; k++) {
-        const rx = cx + side * halfH * 0.26 * k;
-        strokeSeg(ctx, rx, topY + h * 0.16, rx, botY, "rgba(42, 50, 38, 0.25)", Math.max(1, ink * 0.5));
+        const rx = cx + side * halfH * 0.27 * k;
+        strokeSeg(ctx, rx, topY + h * 0.16, rx, botY, opts.rib, Math.max(1, ink * 0.5));
       }
     }
-
-    for (const [w, col] of [[Math.max(2.4, 0.028 * S), "#505d47"], [Math.max(1, ink * 0.6), INK]] as const) {
+    for (const [w, col] of [[Math.max(2.4, 0.028 * S), opts.trim], [Math.max(1, ink * 0.6), INK]] as const) {
       ctx.strokeStyle = col;
       ctx.lineWidth = w;
       ctx.beginPath();
@@ -510,12 +510,15 @@ function drawChunkyCardigan(ctx: CanvasRenderingContext2D, m: TorsoMetrics): voi
       ctx.lineTo(cx, botY + 0.04 * S);
       ctx.stroke();
     }
-
+    opts.drawDetail?.();
     const btnR = Math.max(1.6, 0.014 * S);
-    for (const frac of [0.6, 0.75, 0.9]) drawDot(ctx, cx, topY + h * frac, btnR, "#c9a24b", Math.max(0.8, ink * 0.45));
+    for (const frac of [0.6, 0.75, 0.9]) drawDot(ctx, cx, topY + h * frac, btnR, opts.btn, Math.max(0.8, ink * 0.45));
   });
+  drawRibbedHem(ctx, m, opts.trim);
+}
 
-  drawRibbedHem(ctx, m, "#505d47");
+function drawChunkyCardigan(ctx: CanvasRenderingContext2D, m: TorsoMetrics): void {
+  drawOpenCardigan(ctx, m, { body: "#64735a", trim: "#505d47", rib: "rgba(42, 50, 38, 0.25)", btn: "#c9a24b" });
 }
 
 function drawHoodieZine(ctx: CanvasRenderingContext2D, m: TorsoMetrics): void {
@@ -630,6 +633,265 @@ function drawDenimVest(ctx: CanvasRenderingContext2D, m: TorsoMetrics): void {
   }, { sleeveless: true });
 }
 
+function drawPierFishermanKnit(ctx: CanvasRenderingContext2D, m: TorsoMetrics): void {
+  const { cx, topY, botY, halfH, neckHalf, collarDip, S, ink } = m;
+
+  drawSleeves(ctx, m, "long", "#efe6d5", {
+    cuffColor: "#dfd2ba",
+    drawPattern: (side, sx, sy, ex, ey) => {
+      const mx = (sx + ex) * 0.5;
+      strokeSeg(ctx, mx - side * 0.008 * S, sy + 0.02 * S, ex - side * 0.014 * S, ey - 0.02 * S, "rgba(155, 138, 112, 0.36)", Math.max(1, ink * 0.52));
+    },
+  });
+
+  drawTorsoShell(ctx, m, "#efe6d5", () => {
+    const ribCol = "rgba(150, 132, 104, 0.42)";
+    const ribW = Math.max(0.9, ink * 0.5);
+    for (let i = -3; i <= 3; i++) {
+      const rx = cx + (i / 3.4) * halfH * 0.88;
+      strokeSeg(ctx, rx, topY + collarDip * 0.5, rx, botY, ribCol, ribW);
+    }
+
+    // Chunky cable-knit rope braids along center and side columns
+    const cableCol = "rgba(132, 113, 86, 0.48)";
+    const hiCol = "rgba(255, 252, 245, 0.72)";
+    const step = Math.max(4, 0.036 * S);
+    for (const colX of [cx - halfH * 0.38, cx, cx + halfH * 0.38]) {
+      const cw = 0.018 * S;
+      for (let y = topY + collarDip * 0.75; y < botY - 0.02 * S; y += step) {
+        strokeSeg(ctx, colX - cw, y, colX + cw, y + step * 0.75, cableCol, Math.max(1.1, ink * 0.58));
+        strokeSeg(ctx, colX + cw * 0.7, y, colX - cw * 0.7, y + step * 0.75, hiCol, Math.max(0.9, ink * 0.45));
+      }
+    }
+  });
+
+  drawRibbedHem(ctx, m, "#dfd2ba");
+
+  // Rolled turtleneck collar hugging neckX, neckY
+  const colH = Math.max(0.038 * S, collarDip * 1.15);
+  const colW = neckHalf * 0.94;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx - colW, topY - colH * 0.35);
+  ctx.quadraticCurveTo(cx, topY + colH * 0.15, cx + colW, topY - colH * 0.35);
+  ctx.quadraticCurveTo(cx + colW * 1.06, topY + colH * 0.45, cx + colW * 0.96, topY + colH * 0.72);
+  ctx.quadraticCurveTo(cx, topY + colH * 1.15, cx - colW * 0.96, topY + colH * 0.72);
+  ctx.quadraticCurveTo(cx - colW * 1.06, topY + colH * 0.45, cx - colW, topY - colH * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = "#efe6d5";
+  ctx.fill();
+  ctx.lineWidth = ink;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+
+  // Subtle rolled knit crease + rib ticks
+  ctx.strokeStyle = "rgba(145, 127, 98, 0.45)";
+  ctx.lineWidth = Math.max(0.9, ink * 0.48);
+  for (let i = -2; i <= 2; i++) {
+    const rx = cx + (i / 2.6) * colW * 0.78;
+    const curve = (1 - (i / 2.6) ** 2) * colH * 0.25;
+    strokeSeg(ctx, rx, topY - colH * 0.14 + curve, rx, topY + colH * 0.65 + curve, "rgba(145, 127, 98, 0.45)", Math.max(0.9, ink * 0.48));
+  }
+  ctx.restore();
+}
+
+function drawCoinBleachTee(ctx: CanvasRenderingContext2D, m: TorsoMetrics): void {
+  const { cx, topY, botY, h, halfH, collarDip, S, ink } = m;
+
+  drawSleeves(ctx, m, "short", "#22253a", {
+    drawPattern: (side, sx, sy, ex, ey) => {
+      if (side === -1) {
+        drawDot(ctx, (sx + ex) * 0.52, (sy + ey) * 0.56, Math.max(1.6, 0.018 * S), "#efe6d5");
+      }
+    },
+  });
+
+  drawTorsoShell(ctx, m, "#22253a", () => {
+    const gy = topY + collarDip + (h - collarDip) * 0.52;
+
+    // Warm bleached halo edge behind main splatter blobs
+    const drawSplat = (ox: number, oy: number, rx: number, ry: number, rot: number) => {
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.rotate(rot);
+      ctx.fillStyle = "rgba(214, 184, 150, 0.34)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 1.24, ry * 1.24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#efe6d5";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.ellipse(rx * 0.62, -ry * 0.28, rx * 0.52, ry * 0.45, 0.4, 0, Math.PI * 2);
+      ctx.ellipse(-rx * 0.55, ry * 0.36, rx * 0.44, ry * 0.38, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    drawSplat(cx - halfH * 0.28, gy + h * 0.08, halfH * 0.3, h * 0.16, -0.35);
+    drawSplat(cx + halfH * 0.34, gy - h * 0.14, halfH * 0.2, h * 0.11, 0.42);
+
+    for (const [dx, dy, r] of [
+      [-halfH * 0.58, -h * 0.12, 0.013 * S],
+      [halfH * 0.12, h * 0.22, 0.015 * S],
+      [halfH * 0.58, h * 0.16, 0.011 * S],
+      [-halfH * 0.04, -h * 0.24, 0.01 * S],
+      [-halfH * 0.52, h * 0.28, 0.012 * S],
+    ]) {
+      drawDot(ctx, cx + dx, gy + dy, Math.max(1.2, r), "#efe6d5");
+    }
+  });
+
+  drawCrewCollarRib(ctx, m, "#181a2b");
+
+  // Silver safety-pin hem accent on front-right hem
+  const pinX = cx + halfH * 0.56;
+  const pinY = botY - 0.012 * S;
+  const pinW = Math.max(5, 0.052 * S);
+  const pinH = Math.max(2.2, 0.018 * S);
+  ctx.save();
+  ctx.translate(pinX, pinY);
+  ctx.rotate(-0.18);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(2.2, ink * 1.1);
+  ctx.beginPath();
+  ctx.roundRect(-pinW * 0.5, -pinH * 0.5, pinW, pinH, pinH * 0.5);
+  ctx.stroke();
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = Math.max(1.1, ink * 0.58);
+  ctx.stroke();
+  drawDot(ctx, pinW * 0.44, 0, Math.max(1.4, 0.01 * S), "#cbd5e1", Math.max(0.7, ink * 0.4));
+  ctx.restore();
+}
+
+function drawBotanMossCardigan(ctx: CanvasRenderingContext2D, m: TorsoMetrics): void {
+  const { cx, topY, h, halfS, S, ink } = m;
+  drawOpenCardigan(ctx, m, {
+    body: "#4a6b4f",
+    trim: "#38533c",
+    rib: "rgba(28, 44, 30, 0.28)",
+    btn: "#9c6b3f",
+    drawDetail: () => {
+      const sx = cx + halfS * 0.46;
+      const sy = topY + h * 0.42;
+      const sprigH = Math.min(0.052 * S, h * 0.25);
+      strokeSeg(ctx, sx - sprigH * 0.2, sy + sprigH * 0.45, sx + sprigH * 0.22, sy - sprigH * 0.45, "#cfe3b4", Math.max(1, ink * 0.52));
+      for (const [lx, ly, ang] of [[-0.08, 0.16, -0.75], [0.14, 0.08, 0.65], [-0.02, -0.14, -0.68], [0.18, -0.22, 0.58]]) {
+        ctx.save();
+        ctx.translate(sx + lx * sprigH, sy + ly * sprigH);
+        ctx.rotate(ang);
+        ctx.fillStyle = "#8eb87c";
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = Math.max(0.7, ink * 0.38);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sprigH * 0.22, sprigH * 0.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    },
+  });
+}
+
+function drawCineVarsityJacket(ctx: CanvasRenderingContext2D, m: TorsoMetrics): void {
+  const { cx, topY, botY, h, halfS, halfH, neckHalf, collarDip, hemDip, S, ink } = m;
+
+  // Cream bomber sleeves with striped burgundy-and-cream ribbed cuffs
+  drawSleeves(ctx, m, "long", "#efe6d5", {
+    cuffColor: "#7f2d3e",
+    drawPattern: (side, _sx, _sy, ex, ey) => {
+      const cuffBand = 0.028 * S;
+      const inCuffX = cx + side * (halfS + 0.104 * S * 0.32);
+      const inCuffY = ey + h * 0.12;
+      strokeSeg(ctx, ex - side * 0.004 * S, ey - cuffBand * 0.18, inCuffX - side * 0.004 * S, inCuffY - cuffBand * 0.18, "#efe6d5", Math.max(1.2, 0.009 * S));
+    },
+  });
+
+  drawTorsoShell(ctx, m, "#7f2d3e", () => {
+    // Center snap placket & buttons
+    strokeSeg(ctx, cx, topY + collarDip * 0.7, cx, botY + 0.04 * S, "#5d1f2d", Math.max(1.4, 0.016 * S));
+    const btnR = Math.max(1.5, 0.013 * S);
+    for (const frac of [0.3, 0.48, 0.66, 0.84]) {
+      drawDot(ctx, cx, topY + h * frac, btnR, "#efe6d5", Math.max(0.8, ink * 0.45));
+    }
+
+    // Cream angled welt pockets
+    const pktW = Math.max(1.5, 0.015 * S);
+    for (const side of [-1, 1] as const) {
+      const x1 = cx + side * halfH * 0.62;
+      const y1 = topY + h * 0.6;
+      const x2 = cx + side * halfH * 0.32;
+      const y2 = topY + h * 0.75;
+      strokeSeg(ctx, x1, y1, x2, y2, INK, pktW + ink * 0.65);
+      strokeSeg(ctx, x1, y1, x2, y2, "#efe6d5", pktW);
+    }
+
+    // Small retro varsity cream chest crest
+    const patchX = cx + halfS * 0.44;
+    const patchY = topY + h * 0.33;
+    const pr = Math.min(0.025 * S, h * 0.13);
+    drawFivePointStar(ctx, patchX, patchY, pr, pr * 0.46, "#efe6d5", Math.max(0.8, ink * 0.45));
+  });
+
+  // Striped ribbed hem
+  drawRibbedHem(ctx, m, "#7f2d3e");
+  const bandH = 0.026 * S;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx - halfH * 0.98, botY - bandH * 0.5);
+  ctx.quadraticCurveTo(cx, botY + hemDip - bandH * 0.5, cx + halfH * 0.98, botY - bandH * 0.5);
+  ctx.lineWidth = Math.max(1.2, 0.009 * S);
+  ctx.strokeStyle = "#efe6d5";
+  ctx.stroke();
+  ctx.restore();
+
+  // Striped ribbed collar
+  drawCrewCollarRib(ctx, m, "#7f2d3e");
+  const startY = topY + 0.004 * S;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx - neckHalf * 0.94, startY);
+  ctx.quadraticCurveTo(cx, startY + collarDip, cx + neckHalf * 0.94, startY);
+  ctx.lineWidth = Math.max(1, 0.007 * S);
+  ctx.strokeStyle = "#efe6d5";
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawHillStarSweater(ctx: CanvasRenderingContext2D, m: TorsoMetrics): void {
+  const { cx, topY, h, halfS, halfH, collarDip, S } = m;
+
+  drawSleeves(ctx, m, "long", "#1f2540", {
+    cuffColor: "#151a30",
+    drawPattern: (side, sx, sy, ex, ey) => {
+      drawDot(ctx, (sx + ex) * 0.5 - side * 0.004 * S, (sy + ey) * 0.52, Math.max(1.1, 0.011 * S), "#d4a23e");
+      drawDot(ctx, (sx + ex) * 0.55 + side * 0.006 * S, (sy + ey) * 0.66, Math.max(0.9, 0.008 * S), "#efe6d5");
+    },
+  });
+
+  drawTorsoShell(ctx, m, "#1f2540", () => {
+    const gy = topY + collarDip + (h - collarDip) * 0.5;
+    const w = halfS * 0.85;
+    const spanH = h * 0.32;
+    const chains: ReadonlyArray<ReadonlyArray<readonly [number, number, string]>> = [
+      [[cx - w * 0.72, gy - spanH * 0.45, "#efe6d5"], [cx - w * 0.32, gy - spanH * 0.68, "#d4a23e"], [cx - w * 0.05, gy - spanH * 0.25, "#efe6d5"], [cx - w * 0.44, gy + spanH * 0.22, "#d4a23e"]],
+      [[cx + w * 0.22, gy - spanH * 0.48, "#d4a23e"], [cx + w * 0.68, gy - spanH * 0.2, "#efe6d5"], [cx + w * 0.48, gy + spanH * 0.42, "#d4a23e"], [cx + w * 0.05, gy + spanH * 0.55, "#efe6d5"]],
+    ];
+    const lineW = Math.max(0.8, 0.007 * S);
+    for (const chain of chains) {
+      for (let i = 0; i < chain.length - 1; i++) {
+        strokeSeg(ctx, chain[i][0], chain[i][1], chain[i + 1][0], chain[i + 1][1], "rgba(212, 162, 62, 0.55)", lineW);
+      }
+      for (const [sx, sy, col] of chain) drawDot(ctx, sx, sy, Math.max(1.3, 0.012 * S), col);
+    }
+    for (const [dx, dy] of [[-halfH * 0.14, -spanH * 0.8], [halfH * 0.7, -spanH * 0.7], [-halfH * 0.62, spanH * 0.68]]) {
+      drawDot(ctx, cx + dx, gy + dy, Math.max(0.9, 0.008 * S), "rgba(239, 230, 213, 0.75)");
+    }
+  });
+
+  drawRibbedHem(ctx, m, "#151a30");
+  drawCrewCollarRib(ctx, m, "#151a30");
+}
+
 export function drawTopWearable(ctx: CanvasRenderingContext2D, itemId: string, g: DrawGeom): void {
   const m = getTorsoMetrics(g);
 
@@ -665,6 +927,21 @@ export function drawTopWearable(ctx: CanvasRenderingContext2D, itemId: string, g
       return;
     case "top-denim-vest":
       drawDenimVest(ctx, m);
+      return;
+    case "pier-fisherman-knit":
+      drawPierFishermanKnit(ctx, m);
+      return;
+    case "coin-bleach-tee":
+      drawCoinBleachTee(ctx, m);
+      return;
+    case "botan-moss-cardigan":
+      drawBotanMossCardigan(ctx, m);
+      return;
+    case "cine-varsity-jacket":
+      drawCineVarsityJacket(ctx, m);
+      return;
+    case "hill-star-sweater":
+      drawHillStarSweater(ctx, m);
       return;
   }
 }

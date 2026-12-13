@@ -20,7 +20,15 @@ export type RoomId =
   | "greenhouse"
   | "drivein";
 
-export type ShopId = "vinyl" | "thrift" | "tric";
+export type ShopId =
+  | "vinyl"
+  | "thrift"
+  | "tric"
+  | "pier"
+  | "laundromat"
+  | "greenhouse"
+  | "drivein"
+  | "overlook";
 
 export type ItemCategory =
   | "food"
@@ -40,7 +48,14 @@ export type PaintBrushId =
   | "zine"
   | "twilight";
 
-export type MinigameId = "berry-catch" | "bubble-pop" | "snowball-splat";
+export type MinigameId =
+  | "berry-catch"
+  | "bubble-pop"
+  | "snowball-splat"
+  | "pier-cast"
+  | "spin-cycle"
+  | "constellation-trace"
+  | "reel-focus";
 
 export type WeatherKind = "rain" | "clear" | "overcast" | "snow" | "storm";
 

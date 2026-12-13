@@ -13,8 +13,8 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
 - `src/sketchpad.ts` — 420×320 HTML5 Canvas Zine Sketchpad (Charcoal, Sharpie, Ink, White-Out, 20-step undo)
 - `src/data/` — Static catalogs (barrel `index.ts`):
   - `species.ts` — 8 playable species (`SPECIES`, `SPECIES_LIST`) & 6 `PAINT_BRUSHES`
-  - `items.ts` — `SHOP_ITEMS`, `ITEMS_BY_ID` across 3 distinct shops (`shop: "vinyl"` for Barnaby's band tees, 10 rock/90s/00s `poster` items, and studio/guitar vinyl furniture; `shop: "thrift"` for Velvet & Ink sweaters/tops, headwear, eyewear, neck/back, and paint brushes; `shop: "tric"` for TRIC Club bar drinks/snacks and club merch)
-  - `world.ts` — 10 traversable `ROOMS` (`den`, `plaza`, `shop`, `thrift`, `laundromat`, `arcade`, `overlook`, `drivein`, `cove`, `greenhouse`) & 10 named `LOCAL_CHARACTERS`
+  - `items.ts` — `SHOP_ITEMS`, `ITEMS_BY_ID` across 8 distinct shops (`vinyl`, `thrift`, `tric`, `pier`, `laundromat`, `greenhouse`, `drivein`, `overlook`) covering foods, 4-slot wearables, paint brushes, 10 rock/90s/00s `poster` items, and studio/location furniture
+  - `world.ts` — 10 traversable `ROOMS` (`den`, `plaza`, `shop`, `thrift`, `laundromat`, `arcade`, `overlook`, `drivein`, `cove`, `greenhouse`) & 13 named `LOCAL_CHARACTERS`
   - `lore.ts` — `STAMPS`, `MIX_TRACKS`, `MOOD_OPTIONS`, `SAFE_CHAT_PHRASES`, `EMOTES`
 - `src/store/` — Reactive state & persistence (`store` singleton, key `creatures_save_v3`):
   - `index.ts` — `GameStore` actions (pet care, shop, furniture, wearables, brushes, sketches, weather, profile)
@@ -35,16 +35,16 @@ Single-player, early-2000s indie-punk / zine virtual pet sanctuary & base-builde
   - `furniture.ts` — `FURNITURE_SPECS`, hand-inked SVG prop sprite cache (`public/assets/furniture/*.svg`)
   - `atmosphere.ts` — 5-mode weather FX (`rain`, `clear`, `overcast`, `snow`, `storm`), indoor tints, hover-only hotspots, pinned Polaroid wall
   - `interactions.ts` — furniture click behaviors, local/squad interactions, and hotspot actions
-- `src/minigames/` — 640×420 arcade host (`MinigameHost`):
+- `src/minigames/` — 640×420 arcade host (`MinigameHost`) for 7 minigames (3 at TRIC + 4 location games):
   - `index.ts` — host lifecycle, HUD, overlays, score saving
   - `shared.ts` — `MinigameRunner` interface, particles, floating text, zine chrome
-  - `vinylRescue.ts`, `staticBurst.ts`, `wheatpasteSplat.ts` — the 3 playable games
+  - `vinylRescue.ts`, `staticBurst.ts`, `wheatpasteSplat.ts` (TRIC) + 4 location runners (`pier-cast`, `spin-cycle`, `constellation-trace`, `reel-focus`)
 - `src/ui/` — Minimal zine UI shell (`CritterCoveUI`):
   - `index.ts` — DOM mount, store subscription, live Polaroid preview, global event delegation
   - `icons.ts` — hand-inked inline SVG icon library (`iconSvg`)
   - `shell.ts` — header, Mixtape, Weather popover, 224px pet Polaroid sidebar, thought bar
   - `modals.ts` — HTML builders for Adoption, 10-location `island-map.svg` Town Map, Sketchpad, Stamps, Profile, Arcade
-  - `shopWardrobeModals.ts` — HTML builders for the 3 shops (`vinyl`, `thrift`, `tric`) with multi-category tabs, 4-slot Wardrobe (`top`, `hat`, `eyewear`, `neck`), Paint Brushes, Snacks, and Studio/Posters
+  - `shopWardrobeModals.ts` — HTML builders for all 8 distinct shops (`vinyl`, `thrift`, `tric`, `pier`, `laundromat`, `greenhouse`, `drivein`, `overlook`) with multi-category tabs & live Try-On Mirror, 4-slot Wardrobe (`top`, `hat`, `eyewear`, `neck`), Paint Brushes, Snacks, and Studio/Posters
   - `modalControllers.ts` — modal event controllers, live Dress-Up & Try-On Mirror canvas previews, Sketchpad & Arcade mounting
 - `src/styles/` — Split CSS (`index.css` imports `tokens.css`, `layout.css`, `modals.css`)
 

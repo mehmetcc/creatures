@@ -371,7 +371,7 @@ export function mountWardrobeModal(ctx: ModalControllerContext, body: HTMLElemen
 }
 
 // =========================================================================
-// 4. 3 DISTINCT TRAVERSABLE SHOPS (BARNABY'S, VELVET & INK, TRIC CLUB)
+// 4. 8 TRAVERSABLE SHOPS
 // =========================================================================
 
 export function mountShopModal(ctx: ModalControllerContext, body: HTMLElement): void {
@@ -521,7 +521,7 @@ export function mountProfileModal(ctx: ModalControllerContext, body: HTMLElement
 }
 
 // =========================================================================
-// 6. 7-LOCATION SKETCHBOOK MAP
+// 6. 10-LOCATION SKETCHBOOK MAP
 // =========================================================================
 
 export function mountMapModal(ctx: ModalControllerContext, body: HTMLElement): void {
@@ -548,7 +548,7 @@ export function mountStampsModal(body: HTMLElement): void {
 }
 
 // =========================================================================
-// 8. TRIC ARCADE
+// 8. TRIC ARCADE & LOCATION MINIGAMES
 // =========================================================================
 
 export function mountArcadeModal(ctx: ModalControllerContext, body: HTMLElement): void {
@@ -564,6 +564,10 @@ export function mountArcadeModal(ctx: ModalControllerContext, body: HTMLElement)
         const hs = btn.querySelector(".cc-arcade-tab-hs");
         if (hs && gid) hs.textContent = `Best: ${latest[gid] ?? 0}`;
       });
+      const singleBest = body.querySelector("#cc-arcade-best");
+      if (singleBest) {
+        singleBest.textContent = `Best: ${latest[ctx.activeMinigame] ?? 0}`;
+      }
     });
     ctx.setMinigameHost(host);
     host.start(ctx.activeMinigame);

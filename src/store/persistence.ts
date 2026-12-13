@@ -112,6 +112,10 @@ export function createDefaultStats(): GameStats {
       "berry-catch": 0,
       "bubble-pop": 0,
       "snowball-splat": 0,
+      "pier-cast": 0,
+      "spin-cycle": 0,
+      "constellation-trace": 0,
+      "reel-focus": 0,
     },
   };
 }
@@ -294,6 +298,11 @@ export function loadPersistedState(): GameState {
         "bubble-pop": Number(rawStats.highScores?.["bubble-pop"] ?? 0) || 0,
         "snowball-splat":
           Number(rawStats.highScores?.["snowball-splat"] ?? 0) || 0,
+        "pier-cast": Number(rawStats.highScores?.["pier-cast"] ?? 0) || 0,
+        "spin-cycle": Number(rawStats.highScores?.["spin-cycle"] ?? 0) || 0,
+        "constellation-trace":
+          Number(rawStats.highScores?.["constellation-trace"] ?? 0) || 0,
+        "reel-focus": Number(rawStats.highScores?.["reel-focus"] ?? 0) || 0,
       },
     };
 

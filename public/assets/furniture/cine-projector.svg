@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 125 120" width="125" height="120">
+  <defs>
+    <linearGradient id="cp-beam-cone" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#ffe79e" stop-opacity="0.58"/>
+      <stop offset="45%" stop-color="#f7c865" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e5b35a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cp-brass-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e3ba68"/>
+      <stop offset="45%" stop-color="#c79443"/>
+      <stop offset="100%" stop-color="#875c21"/>
+    </linearGradient>
+    <linearGradient id="cp-charcoal-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3c3747"/>
+      <stop offset="55%" stop-color="#2b2733"/>
+      <stop offset="100%" stop-color="#1b1822"/>
+    </linearGradient>
+    <linearGradient id="cp-walnut-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#966747"/>
+      <stop offset="55%" stop-color="#7d5438"/>
+      <stop offset="100%" stop-color="#5a3a25"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground Contact Shadow -->
+  <ellipse cx="47" cy="110" rx="37" ry="6.5" fill="rgba(20,14,26,0.28)"/>
+
+  <!-- Soft Warm Translucent Projection Light Cone -->
+  <g id="cp-projection-beam">
+    <polygon points="73,53 123,28 123,90 73,63" fill="url(#cp-beam-cone)"/>
+    <!-- Subtle floating film dust motes inside beam -->
+    <circle cx="94" cy="54" r="1.2" fill="#fff4c4" opacity="0.65"/>
+    <circle cx="106" cy="63" r="1.5" fill="#fff4c4" opacity="0.45"/>
+    <circle cx="112" cy="48" r="1" fill="#fff4c4" opacity="0.4"/>
+  </g>
+
+  <!-- Low Walnut Side Stand -->
+  <g id="cp-walnut-stand" stroke="#1d1822" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Back splayed walnut legs -->
+    <path d="M 27 89 L 33 89 L 28 108 C 28 110, 22 110, 22 108 Z" fill="#5a3a25" stroke-width="3.2"/>
+    <path d="M 60 89 L 66 89 L 71 108 C 71 110, 65 110, 65 108 Z" fill="#5a3a25" stroke-width="3.2"/>
+    <!-- Lower wood stretcher -->
+    <rect x="24" y="97" width="43" height="5" rx="2" fill="#68442d" stroke-width="3"/>
+    <!-- Front splayed walnut legs -->
+    <path d="M 19 89 L 26 89 L 20 111 C 19 113, 14 113, 14 110 Z" fill="#7d5438" stroke-width="3.4"/>
+    <path d="M 68 89 L 75 89 L 81 110 C 81 113, 75 113, 74 111 Z" fill="#7d5438" stroke-width="3.4"/>
+    <!-- Stand top slab -->
+    <rect x="13" y="81" width="66" height="9" rx="2.5" fill="url(#cp-walnut-grad)" stroke-width="3.6"/>
+    <line x1="18" y1="84.5" x2="72" y2="84.5" stroke="#b07f5b" stroke-width="1.5" opacity="0.7"/>
+  </g>
+
+  <!-- Vintage Charcoal & Brass 16mm Twin-Reel Projector -->
+  <g id="cp-projector">
+    <!-- Angled Film Reel Arms -->
+    <g stroke="#1d1822" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Front upper reel arm -->
+      <path d="M 52 50 L 63 31 L 68 33 L 57 52 Z" fill="#3c3747" stroke-width="3"/>
+      <!-- Rear upper reel arm -->
+      <path d="M 39 48 L 28 28 L 23 30 L 34 50 Z" fill="#3c3747" stroke-width="3"/>
+    </g>
+
+    <!-- Rear Supply 16mm Film Reel (Left) -->
+    <g id="cp-reel-left">
+      <!-- Outer glossy metallic reel rim -->
+      <circle cx="25" cy="27" r="16.5" fill="#2b2733" stroke="#1d1822" stroke-width="3.4"/>
+      <!-- Wound dark 16mm film pack -->
+      <circle cx="25" cy="27" r="12.5" fill="#17141d" stroke="#4c4659" stroke-width="1.2"/>
+      <!-- Cutout metal reel spokes (charcoal/twilight negative slots) -->
+      <path d="M 25 14 L 28.5 22 L 21.5 22 Z" fill="#6b6478" opacity="0.65"/>
+      <path d="M 25 40 L 28.5 32 L 21.5 32 Z" fill="#6b6478" opacity="0.65"/>
+      <path d="M 12 27 L 20 23.5 L 20 30.5 Z" fill="#6b6478" opacity="0.65"/>
+      <path d="M 38 27 L 30 23.5 L 30 30.5 Z" fill="#6b6478" opacity="0.65"/>
+      <!-- Glossy rim arc highlight -->
+      <path d="M 14 19 A 14 14 0 0 1 32 15" fill="none" stroke="#efe6d5" stroke-width="1.7" stroke-linecap="round" opacity="0.52"/>
+      <!-- Brass center hub -->
+      <circle cx="25" cy="27" r="4.2" fill="url(#cp-brass-grad)" stroke="#1d1822" stroke-width="2.2"/>
+      <circle cx="25" cy="27" r="1.2" fill="#1d1822"/>
+    </g>
+
+    <!-- Front Take-Up 16mm Film Reel (Right) -->
+    <g id="cp-reel-right">
+      <circle cx="65" cy="29" r="16.5" fill="#2b2733" stroke="#1d1822" stroke-width="3.4"/>
+      <circle cx="65" cy="29" r="11.5" fill="#17141d" stroke="#4c4659" stroke-width="1.2"/>
+      <!-- Cutout metal reel spokes -->
+      <path d="M 65 16 L 68.5 24 L 61.5 24 Z" fill="#6b6478" opacity="0.65"/>
+      <path d="M 65 42 L 68.5 34 L 61.5 34 Z" fill="#6b6478" opacity="0.65"/>
+      <path d="M 52 29 L 60 25.5 L 60 32.5 Z" fill="#6b6478" opacity="0.65"/>
+      <path d="M 78 29 L 70 25.5 L 70 32.5 Z" fill="#6b6478" opacity="0.65"/>
+      <!-- Glossy rim arc highlight -->
+      <path d="M 54 21 A 14 14 0 0 1 72 17" fill="none" stroke="#efe6d5" stroke-width="1.7" stroke-linecap="round" opacity="0.52"/>
+      <!-- Brass center hub -->
+      <circle cx="65" cy="29" r="4.2" fill="url(#cp-brass-grad)" stroke="#1d1822" stroke-width="2.2"/>
+      <circle cx="65" cy="29" r="1.2" fill="#1d1822"/>
+    </g>
+
+    <!-- Threaded 16mm Film Strip Loop -->
+    <path d="M 27 42 C 33 48, 39 51, 44 50" fill="none" stroke="#1d1822" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 57 49 C 60 47, 63 45, 65 44" fill="none" stroke="#1d1822" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Top Brass Carrying Handle -->
+    <path d="M 38 49 L 38 44 C 38 42, 53 42, 53 44 L 53 49" fill="none" stroke="#1d1822" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 38 49 L 38 44 C 38 42, 53 42, 53 44 L 53 49" fill="none" stroke="#c79443" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Projector Charcoal Chassis & Base Foot -->
+    <g stroke="#1d1822" stroke-linejoin="round">
+      <!-- Projector rubber/brass feet -->
+      <rect x="26" y="77" width="8" height="4.5" rx="1.5" fill="#c79443" stroke-width="2.6"/>
+      <rect x="57" y="77" width="8" height="4.5" rx="1.5" fill="#c79443" stroke-width="2.6"/>
+      <!-- Main boxy charcoal projector housing -->
+      <rect x="22" y="48" width="46" height="30" rx="5" fill="url(#cp-charcoal-grad)" stroke-width="3.6"/>
+      <!-- Side lamp housing bulge with brass louvre vents -->
+      <rect x="27" y="53" width="22" height="20" rx="3" fill="#231f2b" stroke-width="2.4"/>
+      <line x1="31" y1="58" x2="45" y2="58" stroke="#c79443" stroke-width="2" stroke-linecap="round"/>
+      <line x1="31" y1="63" x2="45" y2="63" stroke="#c79443" stroke-width="2" stroke-linecap="round"/>
+      <line x1="31" y1="68" x2="45" y2="68" stroke="#c79443" stroke-width="2" stroke-linecap="round"/>
+      <!-- Brass sprocket & rotary dial controls -->
+      <circle cx="57" cy="57" r="4" fill="url(#cp-brass-grad)" stroke-width="2.2"/>
+      <circle cx="57" cy="68.5" r="3" fill="url(#cp-brass-grad)" stroke-width="2"/>
+      <!-- Warm amber pilot lamp jewel -->
+      <circle cx="63.5" cy="72" r="1.8" fill="#ffd978" stroke="#1d1822" stroke-width="1.2"/>
+      <!-- Top edge bevel highlight -->
+      <line x1="27" y1="50.5" x2="62" y2="50.5" stroke="#625b73" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+    </g>
+
+    <!-- Multi-Tiered Brass Projection Lens Barrel -->
+    <g id="cp-lens-barrel" stroke="#1d1822" stroke-linejoin="round">
+      <!-- Inner brass mount collar -->
+      <rect x="65" y="52" width="7" height="12" rx="1.5" fill="url(#cp-brass-grad)" stroke-width="3"/>
+      <!-- Flared brass lens barrel -->
+      <path d="M 71 53.5 L 79 51.5 L 79 64.5 L 71 62.5 Z" fill="url(#cp-brass-grad)" stroke-width="3"/>
+      <!-- Glowing warm amber-cream objective glass element -->
+      <ellipse cx="79" cy="58" rx="2.3" ry="5.5" fill="#fff2bd" stroke-width="2.4"/>
+      <!-- Brass highlight tick -->
+      <line x1="72.5" y1="55" x2="77" y2="54" stroke="#f7e2aa" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

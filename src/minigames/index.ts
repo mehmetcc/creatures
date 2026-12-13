@@ -49,6 +49,10 @@ import {
 import { VinylRescueGame } from "./vinylRescue";
 import { StaticBurstGame } from "./staticBurst";
 import { WheatpasteSplatGame } from "./wheatpasteSplat";
+import { PierCastGame } from "./pierCast";
+import { SpinCycleGame } from "./spinCycle";
+import { ConstellationTraceGame } from "./constellationTrace";
+import { ReelFocusGame } from "./reelFocus";
 
 export interface MinigameResult {
   game: MinigameId;
@@ -61,12 +65,25 @@ const RUNNERS: Record<MinigameId, () => MinigameRunner> = {
   "berry-catch": () => new VinylRescueGame(),
   "bubble-pop": () => new StaticBurstGame(),
   "snowball-splat": () => new WheatpasteSplatGame(),
+  "pier-cast": () => new PierCastGame(),
+  "spin-cycle": () => new SpinCycleGame(),
+  "constellation-trace": () => new ConstellationTraceGame(),
+  "reel-focus": () => new ReelFocusGame(),
 };
 
-/** GP payout per game (kept identical to the pre-refactor formula). */
+const GP_RATES: Record<MinigameId, number> = {
+  "berry-catch": 0.45,
+  "bubble-pop": 0.4,
+  "snowball-splat": 0.45,
+  "pier-cast": 0.45,
+  "spin-cycle": 0.45,
+  "constellation-trace": 0.45,
+  "reel-focus": 0.45,
+};
+
+/** GP payout per game (0.4 for bubble-pop, 0.45 for all other games). */
 function computeGp(game: MinigameId, score: number): number {
-  const rate = game === "bubble-pop" ? 0.4 : 0.45;
-  return Math.max(15, Math.floor(score * rate));
+  return Math.max(15, Math.floor(score * GP_RATES[game]));
 }
 
 const PREVENT_DEFAULT_KEYS = new Set(["arrowleft", "arrowright", "arrowup", "arrowdown", " "]);

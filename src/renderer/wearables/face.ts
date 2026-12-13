@@ -205,6 +205,93 @@ export function drawEyewear(
     ctx.stroke();
 
     ctx.restore();
+    return;
+  }
+
+  if (itemId === "cine-3d-glasses") {
+    ctx.save();
+    const frameW = span * 1.46;
+    const frameH = span * 0.54;
+    const halfW = frameW * 0.5;
+    const halfH = frameH * 0.5;
+    const armLen = span * 0.28;
+    const armH = frameH * 0.34;
+    const lineW = Math.max(1.4, ink * 0.82);
+
+    // Retro aged-cream cardboard temple arms
+    ctx.fillStyle = "#e3d6be";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = lineW;
+    for (const side of [-1, 1] as const) {
+      ctx.beginPath();
+      ctx.moveTo(ex + side * halfW, ey - halfH * 0.65);
+      ctx.lineTo(ex + side * (halfW + armLen), ey - halfH * 0.82);
+      ctx.lineTo(ex + side * (halfW + armLen), ey - halfH * 0.82 + armH);
+      ctx.lineTo(ex + side * halfW, ey - halfH * 0.65 + armH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Main aged-cream cardboard front frame with triangular nose notch
+    ctx.beginPath();
+    ctx.moveTo(ex - halfW + 0.01 * S, ey - halfH);
+    ctx.lineTo(ex + halfW - 0.01 * S, ey - halfH);
+    ctx.quadraticCurveTo(ex + halfW, ey - halfH, ex + halfW, ey - halfH + 0.01 * S);
+    ctx.lineTo(ex + halfW * 0.96, ey + halfH * 0.72);
+    ctx.quadraticCurveTo(ex + halfW * 0.92, ey + halfH, ex + halfW * 0.72, ey + halfH);
+    ctx.lineTo(ex + span * 0.14, ey + halfH);
+    ctx.lineTo(ex, ey + halfH * 0.24);
+    ctx.lineTo(ex - span * 0.14, ey + halfH);
+    ctx.lineTo(ex - halfW * 0.72, ey + halfH);
+    ctx.quadraticCurveTo(ex - halfW * 0.92, ey + halfH, ex - halfW * 0.96, ey + halfH * 0.72);
+    ctx.lineTo(ex - halfW, ey - halfH + 0.01 * S);
+    ctx.quadraticCurveTo(ex - halfW, ey - halfH, ex - halfW + 0.01 * S, ey - halfH);
+    ctx.closePath();
+
+    ctx.fillStyle = "#efe6d5";
+    ctx.fill();
+    ctx.lineWidth = lineW;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Subtle cardboard hinge crease ticks
+    ctx.strokeStyle = "rgba(24, 20, 30, 0.28)";
+    ctx.lineWidth = Math.max(0.8, ink * 0.42);
+    for (const side of [-1, 1] as const) {
+      const fx = ex + side * (halfW - 0.008 * S);
+      ctx.beginPath();
+      ctx.moveTo(fx, ey - halfH * 0.7);
+      ctx.lineTo(fx, ey + halfH * 0.4);
+      ctx.stroke();
+    }
+
+    // Translucent crimson-red left lens & cyan-blue right lens
+    const lensW = span * 0.5;
+    const lensH = frameH * 0.62;
+    const lenses: ReadonlyArray<readonly [number, string]> = [
+      [lx, "rgba(220, 38, 38, 0.52)"],
+      [rx, "rgba(34, 211, 238, 0.52)"],
+    ];
+    for (const [cx, tint] of lenses) {
+      ctx.beginPath();
+      ctx.roundRect(cx - lensW * 0.5, ey - lensH * 0.52, lensW, lensH, 0.01 * S);
+      ctx.fillStyle = tint;
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.1, ink * 0.62);
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+
+      // Crisp cellophane glare
+      ctx.beginPath();
+      ctx.moveTo(cx - lensW * 0.26, ey - lensH * 0.3);
+      ctx.lineTo(cx - lensW * 0.06, ey + lensH * 0.22);
+      ctx.lineWidth = Math.max(1, 0.01 * S);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.stroke();
+    }
+
+    ctx.restore();
   }
 }
 

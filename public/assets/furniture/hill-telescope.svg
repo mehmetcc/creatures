@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 115 145" width="115" height="145">
+  <defs>
+    <linearGradient id="ht-brass-tube" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#946828"/>
+      <stop offset="28%" stop-color="#f0d38c"/>
+      <stop offset="58%" stop-color="#c79443"/>
+      <stop offset="100%" stop-color="#754f1c"/>
+    </linearGradient>
+    <linearGradient id="ht-brass-vert" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#946828"/>
+      <stop offset="38%" stop-color="#e3ba68"/>
+      <stop offset="75%" stop-color="#c79443"/>
+      <stop offset="100%" stop-color="#754f1c"/>
+    </linearGradient>
+    <linearGradient id="ht-walnut-leg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8c5f40"/>
+      <stop offset="55%" stop-color="#7d5438"/>
+      <stop offset="100%" stop-color="#533522"/>
+    </linearGradient>
+    <radialGradient id="ht-glint-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#e3ba68" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#e3ba68" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Ground Contact Shadow -->
+  <ellipse cx="56" cy="136" rx="39" ry="7" fill="rgba(20,14,26,0.28)"/>
+
+  <!-- Dark-Walnut Tripod with Brass Leg Hinges & Ferrules -->
+  <g id="ht-tripod" stroke="#1d1822" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Rear center walnut leg -->
+    <path d="M 53 68 L 59 68 L 56 127 C 56 129, 51 129, 51 127 Z" fill="#533522" stroke-width="3.4"/>
+    <!-- Rear brass ferrule tip -->
+    <path d="M 51.5 123 L 55.8 123 L 54.8 131 C 54.5 132.5, 52.5 132.5, 52.2 131 Z" fill="#c79443" stroke-width="2.6"/>
+
+    <!-- Horizontal brass spreader ring / brace -->
+    <path d="M 41 101 Q 56 105 71 101" fill="none" stroke="#1d1822" stroke-width="5.5"/>
+    <path d="M 41 101 Q 56 105 71 101" fill="none" stroke="#c79443" stroke-width="2.4"/>
+
+    <!-- Front-left splayed walnut leg -->
+    <path d="M 47 68 L 54 70 L 30 132 C 29 134, 24 133, 24 130 Z" fill="url(#ht-walnut-leg)" stroke-width="3.6"/>
+    <!-- Woodgrain highlight -->
+    <line x1="47" y1="76" x2="32" y2="119" stroke="#a87954" stroke-width="1.5" opacity="0.65"/>
+    <!-- Left brass ferrule tip -->
+    <path d="M 25.5 126 L 31.2 128 L 27.5 136 C 26.8 137.5, 24.5 137, 24.5 135 Z" fill="#c79443" stroke-width="2.8"/>
+
+    <!-- Front-right splayed walnut leg -->
+    <path d="M 58 70 L 65 68 L 88 130 C 88 133, 83 134, 82 132 Z" fill="url(#ht-walnut-leg)" stroke-width="3.6"/>
+    <!-- Woodgrain highlight -->
+    <line x1="63" y1="76" x2="79" y2="119" stroke="#a87954" stroke-width="1.5" opacity="0.65"/>
+    <!-- Right brass ferrule tip -->
+    <path d="M 80.8 128 L 86.5 126 L 87.5 135 C 87.5 137, 85.2 137.5, 84.5 136 Z" fill="#c79443" stroke-width="2.8"/>
+
+    <!-- Brass Tripod Hub & Leg Hinge Brackets -->
+    <rect x="44" y="61" width="24" height="10" rx="3" fill="url(#ht-brass-vert)" stroke-width="3.4"/>
+    <!-- Left, center, right brass hinge knuckles -->
+    <circle cx="48" cy="68" r="4" fill="url(#ht-brass-vert)" stroke-width="2.6"/>
+    <circle cx="56" cy="69" r="3.6" fill="url(#ht-brass-vert)" stroke-width="2.6"/>
+    <circle cx="64" cy="68" r="4" fill="url(#ht-brass-vert)" stroke-width="2.6"/>
+
+    <!-- Brass Alt-Azimuth Mount Pillar & Yoke -->
+    <rect x="52" y="51" width="8" height="11" rx="2" fill="url(#ht-brass-vert)" stroke-width="3.2"/>
+    <path d="M 48 53 L 48 43 C 48 41, 64 41, 64 43 L 64 53 Z" fill="url(#ht-brass-vert)" stroke-width="3.2"/>
+    <circle cx="56" cy="45" r="4.2" fill="#e3ba68" stroke-width="2.6"/>
+  </g>
+
+  <!-- Brushed-Brass Refractor Optical Tube (angled ~32° upward right) -->
+  <g id="ht-telescope-tube" transform="rotate(-32 56 44)" stroke="#1d1822" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tiny Finder Scope Mounted Parallel Above Main Tube -->
+    <rect x="50" y="25" width="4" height="7" fill="#946828" stroke-width="2.2"/>
+    <rect x="66" y="25" width="4" height="7" fill="#946828" stroke-width="2.2"/>
+    <rect x="40" y="21" width="38" height="5.5" rx="2" fill="url(#ht-brass-tube)" stroke-width="2.6"/>
+
+    <!-- Eyepiece & Star Diagonal Assembly (Left / Lower End) -->
+    <rect x="11" y="40.5" width="14" height="7" rx="1.5" fill="url(#ht-brass-tube)" stroke-width="3"/>
+    <!-- Eyepiece cup -->
+    <path d="M 11 39 L 7 39 L 7 49 L 11 49 Z" fill="#2b2733" stroke-width="2.8"/>
+
+    <!-- Focuser Knobs -->
+    <circle cx="24" cy="51" r="3.6" fill="#e3ba68" stroke-width="2.4"/>
+
+    <!-- Tapered Rear Brass Barrel -->
+    <path d="M 24 38 L 36 36.5 L 36 51.5 L 24 50 Z" fill="url(#ht-brass-tube)" stroke-width="3.4"/>
+
+    <!-- Main Brushed-Brass Optical Tube -->
+    <rect x="35" y="35" width="48" height="18" rx="2" fill="url(#ht-brass-tube)" stroke-width="3.6"/>
+
+    <!-- Brass Mounting Saddle Ring around Tube -->
+    <rect x="51" y="33.5" width="10" height="21" rx="2" fill="url(#ht-brass-vert)" stroke-width="3"/>
+
+    <!-- Flared Objective Dew Shield Hood (Right / Skyward End) -->
+    <path d="M 82 34 L 101 32 L 101 56 L 82 54 Z" fill="url(#ht-brass-tube)" stroke-width="3.6"/>
+    <!-- Deep Twilight-Teal Glass Objective Lens -->
+    <ellipse cx="101" cy="44" rx="3.2" ry="11.5" fill="#3c8c99" stroke-width="3"/>
+    <path d="M 100 37 C 101.8 40, 101.8 46, 100 49" fill="none" stroke="#efe6d5" stroke-width="1.6" opacity="0.8"/>
+
+    <!-- Brushed Brass Specular Highlights -->
+    <line x1="39" y1="39.5" x2="79" y2="39.5" stroke="#fff4c4" stroke-width="2" opacity="0.78"/>
+    <line x1="85" y1="38" x2="97" y2="37" stroke="#fff4c4" stroke-width="2" opacity="0.78"/>
+  </g>
+
+  <!-- Skyward Glint & 4-Point Storybook Star Sparkle -->
+  <g id="ht-skyward-glint">
+    <circle cx="99" cy="18" r="12" fill="url(#ht-glint-aura)"/>
+    <path d="M 99 8 L 101 16 L 109 18 L 101 20 L 99 28 L 97 20 L 89 18 L 97 16 Z" fill="#fff6d1" stroke="#1d1822" stroke-width="1.6" stroke-linejoin="round"/>
+    <!-- Tiny secondary pinpoint star -->
+    <circle cx="87" cy="11" r="1.6" fill="#efe6d5"/>
+  </g>
+</svg>

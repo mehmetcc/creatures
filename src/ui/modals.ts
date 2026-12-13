@@ -97,29 +97,65 @@ export const MAP_PINS: {
   { room: "greenhouse", label: "Conservatory", icon: "heart", left: "84%", top: "74%" },
 ];
 
-export const MINIGAME_META: {
+export type MinigameVenue = "tric" | "pier" | "laundromat" | "overlook" | "drivein";
+
+export interface MinigameMeta {
   id: MinigameId;
   label: string;
   subtitle: string;
   icon: IconName;
-}[] = [
+  venue: MinigameVenue;
+}
+
+export const MINIGAME_META: MinigameMeta[] = [
   {
     id: "berry-catch",
     label: "Vinyl Rescue",
     subtitle: "Catch falling 7-inch pressings, dodge static.",
     icon: "vinyl",
+    venue: "tric",
   },
   {
     id: "bubble-pop",
     label: "Static Burst",
     subtitle: "Pop floating CRT orbs before the signal drops.",
     icon: "star",
+    venue: "tric",
   },
   {
     id: "snowball-splat",
     label: "Wheatpaste Splat",
     subtitle: "Slap gig flyers onto moving alley posters.",
     icon: "brush",
+    venue: "tric",
+  },
+  {
+    id: "pier-cast",
+    label: "Midnight Pier Cast",
+    subtitle: "Time your cast into misty ripples and reel in oddities.",
+    icon: "moon",
+    venue: "pier",
+  },
+  {
+    id: "spin-cycle",
+    label: "Spin Cycle Sort",
+    subtitle: "Sort tumbling band tees and socks before the dryer buzzer.",
+    icon: "shuffle",
+    venue: "laundromat",
+  },
+  {
+    id: "constellation-trace",
+    label: "Starlight Trace",
+    subtitle: "Link wet-sky stars above the water tower before clouds roll in.",
+    icon: "star",
+    venue: "overlook",
+  },
+  {
+    id: "reel-focus",
+    label: "16mm Reel Sync",
+    subtitle: "Hold the flickering midnight projector in frame and focus.",
+    icon: "play",
+    venue: "drivein",
   },
 ];
 
@@ -454,7 +490,7 @@ export function buildStampsModalHtml(unlockedStamps: string[]): string {
 }
 
 // =========================================================================
-// 8. TRIC ARCADE
+// 8. TRIC ARCADE & LOCATION MINIGAMES
 // =========================================================================
 
 export function buildArcadeModalHtml(
@@ -464,8 +500,30 @@ export function buildArcadeModalHtml(
   const currentMeta =
     MINIGAME_META.find((m) => m.id === activeMinigame) ?? MINIGAME_META[0];
 
-  const tabsHtml = MINIGAME_META.map(
-    (g) => `
+  const screenHtml = `
+    <div class="cc-arcade-screen">
+      <canvas id="minigame-canvas" width="640" height="420"></canvas>
+    </div>
+  `;
+
+  if (currentMeta.venue !== "tric") {
+    const bestScore = highScores[currentMeta.id] ?? 0;
+    return `
+      <div class="cc-arcade-single-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ink-deep);border:1.5px solid var(--border-bright);padding:8px 11px;">
+        <span id="cc-arcade-desc" style="font-family:var(--font-mono);font-size:11.5px;color:var(--cream-aged);flex:1;min-width:180px;">${escapeHtml(currentMeta.subtitle)}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="cc-arcade-best" class="cc-item-price" style="padding:3px 8px;">Best: ${bestScore}</span>
+          <button type="button" class="cc-btn is-primary" id="cc-arcade-restart">Restart</button>
+        </div>
+      </div>
+      ${screenHtml}
+    `;
+  }
+
+  const tricGames = MINIGAME_META.filter((g) => g.venue === "tric");
+  const tabsHtml = tricGames
+    .map(
+      (g) => `
       <button
         type="button"
         class="cc-arcade-tab ${g.id === activeMinigame ? "is-active" : ""}"
@@ -475,13 +533,12 @@ export function buildArcadeModalHtml(
         <span class="cc-arcade-tab-hs">Best: ${highScores[g.id] ?? 0}</span>
       </button>
     `
-  ).join("");
+    )
+    .join("");
 
   return `
     <div class="cc-arcade-tabs">${tabsHtml}</div>
-    <div class="cc-arcade-screen">
-      <canvas id="minigame-canvas" width="640" height="420"></canvas>
-    </div>
+    ${screenHtml}
     <div class="cc-arcade-footer">
       <span id="cc-arcade-desc">${escapeHtml(currentMeta.subtitle)}</span>
       <button type="button" class="cc-btn is-primary" id="cc-arcade-restart">Restart</button>

@@ -21,7 +21,7 @@ import type { MinigameHost } from "../minigames";
 import type { ZineSketchpad, SketchTool } from "../sketchpad";
 import { renderCritterPreview } from "../renderer";
 import { fetchLocalWeather, applyWeatherTheme } from "../weather";
-import { escapeHtml, iconSvg } from "./icons";
+import { escapeHtml, iconSvg, type IconName } from "./icons";
 import {
   buildCritterPanelHtml,
   buildDecorateBarHtml,
@@ -32,6 +32,7 @@ import {
 } from "./shell";
 import {
   BADGE_COLORS,
+  MINIGAME_META,
   SHOP_CONFIG,
   SKETCH_SWATCHES,
   buildToastInnerHtml,
@@ -40,6 +41,17 @@ import {
   type OpenModalOptions,
   type ShopTabId,
 } from "./modals";
+
+const SHOP_TITLE_ICONS: Record<ShopId, IconName> = {
+  vinyl: "shop",
+  thrift: "brush",
+  tric: "arcade",
+  pier: "moon",
+  laundromat: "bag",
+  greenhouse: "heart",
+  drivein: "play",
+  overlook: "star",
+};
 import {
   mountAdoptModal,
   mountArcadeModal,
@@ -625,7 +637,8 @@ export class CritterCoveUI {
     this.activeModal = kind;
 
     if (kind === "shop") {
-      const targetShop = options?.shopId ?? this.activeShopId;
+      const requested = options?.shopId ?? this.activeShopId;
+      const targetShop: ShopId = SHOP_CONFIG[requested] ? requested : "vinyl";
       this.activeShopId = targetShop;
       this.tryOnItemId = null;
       const cfg = SHOP_CONFIG[targetShop];
@@ -706,8 +719,8 @@ export class CritterCoveUI {
         this.renderWardrobeModal(bodyEl);
         break;
       case "shop": {
-        const cfg = SHOP_CONFIG[this.activeShopId];
-        const ico = this.activeShopId === "thrift" ? "brush" : this.activeShopId === "tric" ? "arcade" : "shop";
+        const cfg = SHOP_CONFIG[this.activeShopId] ?? SHOP_CONFIG.vinyl;
+        const ico = SHOP_TITLE_ICONS[this.activeShopId] ?? "shop";
         titleEl.innerHTML = `${iconSvg(ico)} ${escapeHtml(cfg.title)}`;
         this.renderShopModal(bodyEl);
         break;
@@ -724,10 +737,15 @@ export class CritterCoveUI {
         titleEl.innerHTML = `${iconSvg("stamp")} Stamps`;
         this.renderStampsModal(bodyEl);
         break;
-      case "arcade":
-        titleEl.innerHTML = `${iconSvg("arcade")} TRIC Arcade`;
+      case "arcade": {
+        const meta =
+          MINIGAME_META.find((m) => m.id === this.activeMinigame) ?? MINIGAME_META[0];
+        const titleText = meta.venue === "tric" ? "TRIC Arcade" : meta.label;
+        const titleIcon = meta.venue === "tric" ? "arcade" : meta.icon;
+        titleEl.innerHTML = `${iconSvg(titleIcon)} ${escapeHtml(titleText)}`;
         this.renderArcadeModal(bodyEl);
         break;
+      }
       default:
         break;
     }

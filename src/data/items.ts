@@ -1,4 +1,5 @@
 import type { ShopItem } from "../types";
+import { LOCATION_SHOP_ITEMS } from "./locationItems";
 
 export const SHOP_ITEMS: ShopItem[] = [
   // --- FOODS (6, tric) ---
@@ -828,6 +829,7 @@ export const SHOP_ITEMS: ShopItem[] = [
     color: "#b8324a",
     secondaryColor: "#3c8c99",
   },
+  ...LOCATION_SHOP_ITEMS,
 ];
 
 export const ITEMS_BY_ID: Record<string, ShopItem> = Object.fromEntries(
